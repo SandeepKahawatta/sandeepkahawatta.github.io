@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Sheet from './Sheet';
 import Envelope from './Envelope';
 import { trackEvent } from '../../lib/analytics';
@@ -48,9 +48,36 @@ const ContactSheet = ({ profile }) => {
   const t = c.telegram;
   const [form, setForm] = useState({ from: '', company: '', project: t.projectTypes[0], budget: '', message: '' });
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  // Tear-off tabs: which tab is mid-tear, and the timers that finish it.
+  const [tornId, setTornId] = useState(null);
+  const resetTimer = useRef(null);
+  const navTimer = useRef(null);
+  useEffect(() => () => { clearTimeout(resetTimer.current); clearTimeout(navTimer.current); }, []);
+
+  const tearTab = (e, tab, link) => {
+    trackEvent(link.event);
+    trackEvent(`click_tear_tab:${tab.id}`);
+    // New-tab / download / modified clicks are the browser's business: no animation.
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    // Reduced motion: no animation, navigate immediately (native behaviour).
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (tornId === tab.id) { e.preventDefault(); return; }
+    setTornId(tab.id);
+    clearTimeout(resetTimer.current);
+    resetTimer.current = setTimeout(() => setTornId(null), 1200);
+    // External links open natively and at once (popup blockers); mailto:/tel: wait for the tear.
+    if (!link.external) {
+      e.preventDefault();
+      clearTimeout(navTimer.current);
+      navTimer.current = setTimeout(() => { window.location.href = link.href; }, 350);
+    }
+  };
   const place = profile.location.split(',')[0];
   const realLetters = letters.filter(isRealLetter);
   const hasLetters = realLetters.length > 0;
+  // The gap does not count, so peel directions alternate along the visible tabs.
+  const visibleTabIds = c.tabs.filter((tab) => tabLink(tab, profile.contact)).map((tab) => tab.id);
   const head = hasLetters ? c.withLetters : c.noLetters;
 
   const handleSubmit = (e) => {
@@ -100,13 +127,18 @@ const ContactSheet = ({ profile }) => {
               {c.tabs.map((tab) => {
                 const link = tabLink(tab, profile.contact);
                 if (!link) return <li key={tab.id} className="ed-tabs__gap" aria-hidden="true" />;
+                const cls = [
+                  'ed-tabs__item',
+                  visibleTabIds.indexOf(tab.id) % 2 === 0 ? 'ed-tabs__item--odd' : 'ed-tabs__item--even',
+                  tab.tilted ? 'ed-tabs__item--tilt' : '',
+                ].filter(Boolean).join(' ');
                 return (
-                  <li key={tab.id} className={`ed-tabs__item${tab.tilted ? ' ed-tabs__item--tilt' : ''}`}>
+                  <li key={tab.id} className={cls}>
                     <a
-                      className="ed-tabs__link"
+                      className={`ed-tabs__link${tornId === tab.id ? ' is-torn' : ''}`}
                       href={link.href}
                       aria-label={link.name}
-                      onClick={() => { trackEvent(link.event); trackEvent('click_tear_tab'); }}
+                      onClick={(e) => tearTab(e, tab, link)}
                       {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                     >
                       <span className="ed-tabs__text">{link.text}</span>

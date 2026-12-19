@@ -2535,29 +2535,62 @@ html.dark .ed-ct {
   color: var(--ed-muted);
 }
 
-/* Tear-off tabs: real links, vertical text, one already torn off, one hanging crooked */
+/* Tear-off tabs: real links, vertical text, one already torn off, one hanging crooked.
+   Each tab peels from its top edge (transform-origin top centre); the top never leaves the poster. */
 .ed-tabs {
+  position: relative;
   display: flex;
   height: 220px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+/* The perforation: one continuous dashed line across the poster bottom. It sits behind the
+   tabs (their own dashed top edge lies exactly on it) and above the stub in the gap. */
+.ed-tabs::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed var(--ed-ink);
+  pointer-events: none;
+}
 .ed-tabs__item,
 .ed-tabs__gap {
   flex: 1 1 0;
   min-width: 0;
 }
+.ed-tabs__item {
+  --peel: -8deg;
+  --tear: -18deg;
+}
+.ed-tabs__item--even {
+  --peel: 7deg;
+  --tear: 18deg;
+}
+/* The torn-off tab leaves a ragged stub hanging from the perforation; the rest of the gap is desk */
 .ed-tabs__gap {
-  border-top: 2px dashed var(--ct-poster-edge); /* readable on the dark desk in both modes */
-  /* the ragged stub left where the tab was torn away */
-  background: linear-gradient(180deg, var(--ct-poster) 0 7px, transparent 7px);
+  position: relative;
+}
+.ed-tabs__gap::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: var(--ct-poster);
+  clip-path: polygon(0 0, 100% 0, 100% 55%, 90% 100%, 80% 50%, 70% 100%, 60% 55%, 50% 100%, 40% 50%, 30% 100%, 20% 55%, 10% 100%, 0 60%);
 }
 .ed-tabs__item--tilt {
-  transform: rotate(4deg);
+  transform: rotate(4deg); /* resting tilt: the link peels on top of it */
   transform-origin: 50% 0;
 }
 .ed-tabs__link {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2570,7 +2603,12 @@ html.dark .ed-ct {
   box-shadow: 0 10px 18px rgba(0, 0, 0, 0.4);
   color: var(--ed-ink);
   text-decoration: none;
-  transition: background-color 0.15s ease, transform 0.15s ease;
+  transform-origin: 50% 0;
+  transition:
+    transform 250ms cubic-bezier(0.3, 1.4, 0.5, 1),
+    box-shadow 250ms cubic-bezier(0.3, 1.4, 0.5, 1),
+    opacity 250ms ease-out,
+    background-color 0.15s ease;
 }
 .ed-tabs__text {
   writing-mode: vertical-rl;
@@ -2582,15 +2620,30 @@ html.dark .ed-ct {
   white-space: nowrap;
 }
 .ed-tabs__link[href^="mailto"] .ed-tabs__text { font-size: 12px; letter-spacing: 0; }
+/* Peel */
 @media (hover: hover) {
-  .ed-tabs__link:hover { transform: translateY(6px); }
+  .ed-tabs__link:hover {
+    transform: rotate(var(--peel));
+    box-shadow: 0 14px 18px rgba(0, 0, 0, 0.45);
+  }
+}
+.ed-tabs__link:focus-visible {
+  transform: rotate(var(--peel));
+  box-shadow: 0 14px 18px rgba(0, 0, 0, 0.45), 0 0 0 3px var(--ed-ink);
+}
+/* Tear: ±18deg, drops 60px and fades out; removing the class resets it in place */
+.ed-tabs__link.is-torn {
+  transform: translateY(60px) rotate(var(--tear));
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 350ms ease-in, opacity 350ms ease-in, box-shadow 350ms ease-in;
 }
 .ed-tabs__link:focus-visible,
 .ed-tg__send:focus-visible {
   outline: 3px solid var(--ed-yellow);
   outline-offset: 2px;
-  box-shadow: 0 0 0 3px var(--ed-ink);
 }
+.ed-tg__send:focus-visible { box-shadow: 0 0 0 3px var(--ed-ink); }
 
 /* Telegram */
 .ed-tg {
@@ -2749,13 +2802,20 @@ html.dark .ed-ct {
   .ed-tg__send { align-self: stretch; }
 }
 
-/* ---- Reduced motion: nothing slides, lifts or fades in ---- */
+/* ---- Reduced motion: nothing slides, lifts, peels, drops or fades in ---- */
 @media (prefers-reduced-motion: reduce) {
   .ed-env__letter,
   .ed-tabs__link,
+  .ed-tabs__link.is-torn,
   .ed-tg__send { transition: none; }
   .ed-tabs__link:hover,
+  .ed-tabs__link:focus-visible,
+  .ed-tabs__link.is-torn { transform: none; opacity: 1; box-shadow: 0 10px 18px rgba(0, 0, 0, 0.4); }
+  .ed-tabs__link:focus-visible { box-shadow: 0 10px 18px rgba(0, 0, 0, 0.4), 0 0 0 3px var(--ed-ink); }
   .ed-tg__send:hover { transform: none; box-shadow: none; }
+  /* hover and focus show an underline (plus the focus ring) instead of moving */
+  .ed-tabs__link:hover .ed-tabs__text,
+  .ed-tabs__link:focus-visible .ed-tabs__text { text-decoration: underline; text-underline-offset: 4px; }
 }
 
 /* ==========================================================================
