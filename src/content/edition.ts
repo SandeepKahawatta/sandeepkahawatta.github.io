@@ -699,3 +699,12 @@ export const contactSection = {
     note: 'Opens your mail app with the telegram filled in. Nothing is stored on this site.',
   },
 };
+
+/** Footer (Step 8). Only the Print Edition box and the cut line are new copy. */
+export const footerSection = {
+  printEdition: {
+    title: 'Print Edition',
+    note: 'Recruiters: take the full record with you',
+    cta: 'Download CV',
+  },
+};

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Sheet, Clipping, Stamp, Halftone } from './index';
 import { frontPage } from '../../content/edition';
 import { trackEvent } from '../../lib/analytics';
-import profileImage from '../../assets/my/profile.jpg';
+import profileImage from '../../assets/my/profile.webp';
 
 // Mirrors WelcomeSplash: on a visitor's first load of the session the splash
 // covers the page for ~3s, so the print animation waits for it to lift.
@@ -68,6 +68,8 @@ const FrontPage = () => {
                   alt={c.portrait.alt}
                   width="376"
                   height="464"
+                  fetchPriority="high"
+                  decoding="async"
                   className="ed-front__photo"
                 />
               </Halftone>
@@ -101,7 +103,7 @@ const FrontPage = () => {
               <a
                 className="ed-btn ed-btn--red"
                 href={c.actions.primary.href}
-                onClick={() => trackEvent('hire-me-front-page')}
+                onClick={() => { trackEvent('hire-me-front-page'); trackEvent('click_start_project'); }}
               >
                 {c.actions.primary.label}
               </a>

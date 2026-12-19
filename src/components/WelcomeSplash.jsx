@@ -32,7 +32,6 @@ const WelcomeSplash = () => {
       clearTimeout(timer);
       document.body.style.overflow = '';
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
   const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });

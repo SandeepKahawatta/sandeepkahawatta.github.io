@@ -56,6 +56,7 @@ const ContactSheet = ({ profile }) => {
   const handleSubmit = (e) => {
     e.preventDefault();
     trackEvent('contact-letter-composed');
+    trackEvent('submit_telegram');
     window.location.href = buildMailto({ to: profile.contact.email, ...form });
   };
 
@@ -105,7 +106,7 @@ const ContactSheet = ({ profile }) => {
                       className="ed-tabs__link"
                       href={link.href}
                       aria-label={link.name}
-                      onClick={() => trackEvent(link.event)}
+                      onClick={() => { trackEvent(link.event); trackEvent('click_tear_tab'); }}
                       {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                     >
                       <span className="ed-tabs__text">{link.text}</span>

@@ -16,7 +16,7 @@ const ResearchDesk = () => {
         <div className="ed-ai__figure ed-rv">
           <Clipping rotate="-2.2deg" paperClassName="ed-ai__paper">
             <Halftone strength={0.12} className="ed-ai__shot">
-              <img src={r.image.src} alt={r.image.alt} width="1584" height="783" loading="lazy" decoding="async" />
+              <img src={r.image.src} alt={r.image.alt} width="1240" height="613" loading="lazy" decoding="async" />
             </Halftone>
           </Clipping>
           <Stamp rotate="-6deg" className="ed-ai__stamp">

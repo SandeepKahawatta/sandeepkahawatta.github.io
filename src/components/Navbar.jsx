@@ -31,7 +31,7 @@ const Navbar = ({ activeSection, theme, onToggleTheme }) => {
           ))}
           <a
             href={navCta.href}
-            onClick={() => trackEvent('hire-me-nav')}
+            onClick={() => { trackEvent('hire-me-nav'); trackEvent('click_start_project'); }}
             className="bg-red-600 text-white px-4 py-1 text-xs md:text-sm hover:bg-black transition-colors"
           >
             {navCta.label}

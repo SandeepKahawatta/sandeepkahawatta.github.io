@@ -28,7 +28,10 @@ const LiveLink = ({ project }) => (
     href={project.liveUrl}
     target="_blank"
     rel="noopener noreferrer"
-    onClick={() => trackEvent(`project-demo-${slugify(project.title)}`)}
+    onClick={() => {
+      trackEvent(`project-demo-${slugify(project.title)}`);
+      if (project.id === 'elber') trackEvent('click_visit_elber');
+    }}
   >
     {caseBoard.actions.live}
     <span className="sr-only"> for {project.title} (opens in a new tab)</span>
@@ -141,7 +144,7 @@ const CaseBoard = ({ onOpenProject }) => {
             className="ed-clip ed-rv ed-sticky"
             style={{ '--r': '-4deg' }}
             href={c.sticky.href}
-            onClick={() => trackEvent('work-brief-cta')}
+            onClick={() => { trackEvent('work-brief-cta'); trackEvent('click_start_project'); }}
           >
             {c.sticky.lead} <strong>{c.sticky.emphasis}</strong>
             <span className="ed-sticky__cta">{c.sticky.cta}</span>

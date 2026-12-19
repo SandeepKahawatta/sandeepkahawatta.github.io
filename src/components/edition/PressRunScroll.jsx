@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
 import { processCta, processSection, processSteps } from '../../content/edition';
+import { trackEvent } from '../../lib/analytics';
 
 const DIR = `${import.meta.env.BASE_URL}images/press-run`;
 const MOBILE_MAX = 767;
@@ -85,7 +86,7 @@ const StageCard = ({ beat, step, index }) => (
 
 const CtaBlock = () => (
   <>
-    <a className="ed-prs__cta" href={processCta.href}>
+    <a className="ed-prs__cta" href={processCta.href} onClick={() => trackEvent('click_start_project')}>
       {processCta.label}
     </a>
     {processCta.weeks && (

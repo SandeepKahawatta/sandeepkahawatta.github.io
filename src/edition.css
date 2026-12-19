@@ -2757,3 +2757,55 @@ html.dark .ed-ct {
   .ed-tabs__link:hover,
   .ed-tg__send:hover { transform: none; box-shadow: none; }
 }
+
+/* ==========================================================================
+   Footer (Step 8): the dashed cut line, the paper plane and the AA-contrast text.
+   The footer plate is dark (#1a1a1a) in BOTH editions, so these colours are fixed
+   rather than tied to the --ed-* tokens (whose light values are for paper).
+   #A89F90 on #1a1a1a is about 6.6:1.
+   ========================================================================== */
+.ed-foot__muted,
+.ed-foot__colophon { color: #A89F90; }
+
+.ed-cut {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  margin-bottom: 20px;
+  color: #A89F90;
+  container-type: inline-size;
+}
+.ed-cut__scissors { flex: none; }
+.ed-cut__line {
+  flex: 1;
+  height: 0;
+  border-top: 2px dashed #7D766A;
+}
+.ed-cut__plane {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  color: #EDE6D6;
+  opacity: 0;
+  transform: translate(34px, -50%);
+  animation: ed-cut-fly 12s linear infinite;
+}
+@keyframes ed-cut-fly {
+  0%   { opacity: 0; transform: translate(34px, -50%) rotate(0deg); }
+  6%   { opacity: 1; }
+  25%  { transform: translate(calc(25cqw + 8px), calc(-50% - 10px)) rotate(-8deg); }
+  50%  { transform: translate(calc(50cqw), calc(-50% + 4px)) rotate(4deg); }
+  75%  { transform: translate(calc(75cqw - 8px), calc(-50% - 8px)) rotate(-6deg); }
+  94%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(100cqw - 22px), -50%) rotate(0deg); }
+}
+/* Reduced motion: the plane stops, parked at the end of the line */
+@media (prefers-reduced-motion: reduce) {
+  .ed-cut__plane {
+    animation: none;
+    opacity: 1;
+    transform: translate(calc(100cqw - 22px), -50%);
+  }
+}
