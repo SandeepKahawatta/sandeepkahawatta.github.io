@@ -142,6 +142,8 @@ export interface Award {
 /** A client testimonial ("Letters to the Editor"). */
 export interface Letter {
   id: string;
+  /** Which envelope the letter sticks out of. */
+  envelope: 'kraft' | 'airmail';
   quote: string;
   author: string;
   role?: string;
@@ -622,4 +624,78 @@ export const awards: Award[] = [
     detail: 'Education',
   },
 ];
+
+/**
+ * Client letters ("Letters to the Editor", Section E1). Leave this empty until real quotes
+ * arrive: with no real letter the letters block and its heading are not rendered at all
+ * (the section becomes "Contact the Desk"). A letter is only printed if it has a real
+ * quote AND a real author. Never invent a quote, a name or a company.
+ *
+ * Example entry:
+ *   { id: 'letter-1', envelope: 'kraft', quote: '...', author: '...', role: '...', company: '...' }
+ */
 export const letters: Letter[] = [];
+
+/** A tear-off tab on the Wanted poster. `kind` picks the contact detail from the profile. */
+export interface ContactTab {
+  id: string;
+  kind: 'email' | 'linkedin' | 'phone' | 'github';
+  /** Short label for the link types that print a name instead of the detail itself. */
+  label?: string;
+  /** Print this tab tilted, as if half torn. */
+  tilted?: boolean;
+}
+
+/** "Letters to the Editor" (#contact): letters, Wanted poster, telegram form. */
+export const contactSection = {
+  /** Heading when at least one real letter exists (Section E1). */
+  withLetters: {
+    kicker: 'Section E1',
+    title: 'Letters to the Editor',
+    strap: 'What clients write in, and how to write back.',
+  },
+  /** Heading when there are no real letters yet (Section F1, the Wanted poster's own section). */
+  noLetters: {
+    kicker: 'Section F1 \u00B7 Wanted',
+    title: 'Contact the Desk',
+    strap: 'Tear off a tab or send a telegram. Replies within 24 hours.',
+  },
+  lettersLabel: 'Letters from clients',
+  airmailLabel: 'Par avion \u00B7 By air mail',
+  stampLabel: 'Postage stamp',
+  postmarkLabel: 'Postmark',
+  wanted: {
+    section: '\u2014 SECTION F1 \u2014',
+    title: 'Wanted',
+    subtitle: 'Businesses with an app worth shipping',
+    line: 'Last seen with a half-built prototype and a launch date. Approach with a brief.',
+    reward: 'Reward: software your customers actually use',
+    note: 'Replies within 24 hours, with a scope, a price range and a timeline. Tear off a tab below.',
+    tabsLabel: 'Tear-off contact tabs',
+  },
+  /** Tab order. The gap after the second tab is the one that has already been torn off. */
+  tabs: [
+    { id: 'email', kind: 'email' },
+    { id: 'linkedin', kind: 'linkedin', label: 'LinkedIn \u2197' },
+    { id: 'gap', kind: 'gap' },
+    { id: 'phone', kind: 'phone', tilted: true },
+    { id: 'github', kind: 'github', label: 'GitHub \u2197' },
+  ] as Array<ContactTab | { id: string; kind: 'gap' }>,
+  telegram: {
+    ariaLabel: 'Project enquiry telegram',
+    title: 'Telegram',
+    meta: ['Priority', 'Reply within 24h'],
+    toLabel: 'To:',
+    toName: 'Sandeep Kahawaththa, The Daily Dev',
+    fields: {
+      from: { label: 'From', placeholder: 'Your name' },
+      company: { label: 'Company', placeholder: 'Company name' },
+      project: { label: 'Project type' },
+      budget: { label: 'Budget', placeholder: 'A range, or \u201Cnot sure yet\u201D' },
+      message: { label: 'Message', placeholder: 'What are you building STOP When must it launch STOP' },
+    },
+    projectTypes: ['Web app', 'Online store', 'Mobile app', 'AI feature', 'Not sure'],
+    submit: 'Send telegram \u2192',
+    note: 'Opens your mail app with the telegram filled in. Nothing is stored on this site.',
+  },
+};

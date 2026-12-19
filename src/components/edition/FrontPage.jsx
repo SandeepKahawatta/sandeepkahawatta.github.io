@@ -31,7 +31,7 @@ const FrontPage = () => {
   const [delay] = useState(() => (splashWillPlay() ? `${SPLASH_WAIT_S}s` : '0s'));
 
   return (
-    <Sheet as="section" id="front-page" className="ed-front" aria-labelledby="front-headline" style={{ '--front-delay': delay }}>
+    <Sheet as="section" id="front-page" crease className="ed-front" aria-labelledby="front-headline" style={{ '--front-delay': delay }}>
       <div className="ed-front__inner">
         {/* 1 + 2. Kicker and headline */}
         <div className="ed-front__head">

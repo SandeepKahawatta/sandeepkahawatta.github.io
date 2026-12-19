@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import Header from './Header';
 import Navbar from './Navbar';
-import ContactSection from './ContactSection';
+import ContactSheet from './edition/ContactSheet';
 import ProjectModal from './ProjectModal';
 import Footer from './Footer';
 import WelcomeSplash from './WelcomeSplash';
@@ -52,16 +52,12 @@ const NewPortfolio = ({ profile }) => {
           <ResearchDesk />
           <PressRunScroll />
 
-          {/* Page D1: Commission the Engineer (#services), back on the desk */}
+          {/* Pages D1 + F1: Commission the Engineer (#services), then Letters to the Editor (#contact) */}
           <div className="ed-desk">
             <ServicesSheet />
-          </div>
 
-          {/* Contact is not yet moved onto a Sheet (Step 7) and keeps its paper band */}
-          <div className="bg-[#fcfbf9]">
-            <div className="max-w-[1200px] mx-auto px-4 md:px-8 py-12">
-              <ContactSection profile={profile} />
-            </div>
+            {/* Page F1: Letters to the Editor (#contact), on the same desk */}
+            <ContactSheet profile={profile} />
           </div>
         </main>
 

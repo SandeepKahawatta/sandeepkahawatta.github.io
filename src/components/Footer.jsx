@@ -30,7 +30,7 @@ const Footer = ({ profile }) => {
               <li><a href="#editorial" className="hover:text-white hover:underline decoration-1 underline-offset-4 transition-colors">About & Cover Story</a></li>
               <li><a href="#work" className="hover:text-white hover:underline decoration-1 underline-offset-4 transition-colors">Work (The Case Board)</a></li>
               <li><a href="#services" className="hover:text-white hover:underline decoration-1 underline-offset-4 transition-colors">Skills (Services)</a></li>
-              <li><a href="#contact" className="hover:text-white hover:underline decoration-1 underline-offset-4 transition-colors">Contact (Letters to the Editor)</a></li>
+              <li><a href="#contact" className="hover:text-white hover:underline decoration-1 underline-offset-4 transition-colors">Contact</a></li>
             </ul>
           </div>
 

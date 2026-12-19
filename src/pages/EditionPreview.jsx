@@ -63,7 +63,7 @@ const EditionPreview = () => {
       <Navbar activeSection="" theme={theme} onToggleTheme={toggleTheme} />
 
       <main>
-        <Sheet as="div">
+        <Sheet as="div" crease>
           <div style={{ padding: '2.5rem 1.25rem' }}>
             <p style={label}>Step 1 · Foundation · temporary preview</p>
             <h2 style={{ ...h2, fontSize: 'clamp(2.2rem, 7vw, 4.5rem)' }}>
