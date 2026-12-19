@@ -2759,14 +2759,242 @@ html.dark .ed-ct {
 }
 
 /* ==========================================================================
-   Footer (Step 8): the dashed cut line, the paper plane and the AA-contrast text.
-   The footer plate is dark (#1a1a1a) in BOTH editions, so these colours are fixed
+   Footer (Step 8 + Fix 8A): client CTA, paper-plane back-to-top, the dashed cut
+   line and warm AA-contrast text.
+   The footer plate is dark (#1C1A17) in BOTH editions, so these colours are fixed
    rather than tied to the --ed-* tokens (whose light values are for paper).
-   #A89F90 on #1a1a1a is about 6.6:1.
+   #CFC6B4 on #1C1A17 is about 10:1; the dashes (#8C8273) are decorative.
    ========================================================================== */
+.ed-foot {
+  overflow-x: clip; /* the plane's flight must never create sideways scroll */
+}
 .ed-foot__muted,
-.ed-foot__colophon { color: #A89F90; }
+.ed-foot__colophon { color: #CFC6B4; }
+.ed-foot a:focus-visible {
+  outline: 3px solid var(--ed-yellow);
+  outline-offset: 3px;
+}
 
+/* ---- Social chips: monochrome ---- */
+.ed-foot__chip { background: #2A2622; color: #CFC6B4; }
+
+/* ---- Client CTA ---- */
+.ed-foot__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  padding: 28px 0;
+  border-top: 1px solid #3A3631;
+}
+.ed-foot__cta-line {
+  margin: 0;
+  font-family: var(--ed-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.25;
+  color: #FBFAF7;
+}
+.ed-foot__cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+.ed-foot__cta-btn {
+  border-color: var(--ed-red); /* the shared button border uses ink, which is a light colour in Night Ed. */
+  color: #ffffff;
+}
+@media (hover: hover) {
+  .ed-foot__cta-btn:hover { box-shadow: 4px 4px 0 #FBFAF7; }
+}
+.ed-foot__cta-mail {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--ed-mono);
+  font-size: 15px;
+  color: #CFC6B4;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  overflow-wrap: anywhere;
+}
+.ed-foot__cta-mail:hover { color: #FBFAF7; }
+@media (max-width: 640px) {
+  .ed-foot__cta-actions { flex-direction: column; align-items: stretch; width: 100%; }
+  .ed-foot__cta-btn { width: 100%; }
+  .ed-foot__cta-mail { justify-content: center; }
+}
+
+/* ---- Paper plane (back to top), resting just above the right end of the cut line ----
+   Row states (classes are added by JS only; with no class the plane simply sits at rest):
+   .is-pre-flight  hidden, waiting for the footer to come into view
+   .is-flying      the 1.8s entrance flight and its dashed trail
+   .is-landed      float starts, the trail fades out over 0.6s */
+.ed-plane-row {
+  --fly-d: 100vw;      /* flight distance: starts fully off-screen left */
+  --fly-rise: 20px;    /* arc height: the plane rests 26px below the CTA row, so 20px keeps ~8px clear of the button and email */
+  --fly-base: 28px;    /* plane centre, measured from the top of the row */
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  height: 64px;
+  margin-bottom: -30px; /* the plane's base rests on the cut line below */
+  pointer-events: none;
+}
+.ed-plane__flyer {
+  align-self: flex-end;
+  margin-right: 8px;
+  transform-origin: 50% 50%;
+}
+.ed-plane {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 72px;
+  min-height: 56px;
+  padding: 4px 4px 12px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transform: rotate(-12deg);
+  transform-origin: 50% 70%;
+  transition: transform 0.25s ease, opacity 0.45s ease;
+}
+.ed-plane__float {
+  display: block;
+  line-height: 0;
+}
+/* Rest: a clearly visible float, ±6px and -12deg <-> -9deg. Runs whenever no entrance is pending or in progress. */
+.ed-plane-row:not(.is-pre-flight):not(.is-flying) .ed-plane__float {
+  animation: ed-plane-float 3.2s ease-in-out -0.8s infinite; /* -0.8s: starts mid-stroke, so no jump at landing */
+}
+.ed-plane__svg {
+  display: block;
+  width: 64px;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55));
+}
+@keyframes ed-plane-float {
+  0%, 100% { transform: translateY(6px) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(3deg); }
+}
+.ed-plane:focus-visible {
+  outline: 3px solid var(--ed-yellow);
+  outline-offset: 2px;
+  border-radius: 4px;
+  transform: rotate(-25deg) translateY(-4px);
+}
+@media (hover: hover) {
+  .ed-plane--idle:hover { transform: rotate(-25deg) translateY(-4px); }
+}
+/* Click: fly up-right off the screen (600ms), park back in place invisible, then fade in */
+.ed-plane--flying {
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(min(60vw, 720px), -80vh) rotate(-32deg) scale(0.85);
+  transition: transform 0.6s cubic-bezier(0.5, 0, 0.9, 0.6), opacity 0.25s linear 0.35s;
+}
+.ed-plane--reset {
+  pointer-events: none;
+  opacity: 0;
+  transition: none;
+}
+
+/* ---- Entrance flight (once per page load) ---- */
+.ed-plane-row.is-pre-flight .ed-plane__flyer { visibility: hidden; }
+.ed-plane-row.is-pre-flight .ed-plane,
+.ed-plane-row.is-flying .ed-plane { pointer-events: none; }
+.ed-plane-row.is-flying .ed-plane__flyer {
+  animation: ed-plane-fly 1.8s linear forwards;
+}
+/* The tilt lives on the inner wrapper: the individual `rotate` property is applied before `transform`,
+   so on the flyer it would rotate the whole travel vector. The float uses the same wrapper once landed. */
+.ed-plane-row.is-flying .ed-plane__float {
+  animation: ed-plane-tilt 1.8s ease-in-out forwards;
+}
+/* Dashed trail along the same arc, revealed left to right as the plane passes */
+.ed-plane-trail {
+  position: absolute;
+  z-index: 0;
+  top: calc(var(--fly-base) - var(--fly-rise));
+  left: calc(100% - 44px - var(--fly-d));
+  width: var(--fly-d);
+  height: var(--fly-rise);
+  overflow: visible;
+  opacity: 0.4;
+  visibility: hidden;
+  pointer-events: none;
+}
+.ed-plane-row.is-flying .ed-plane-trail {
+  visibility: visible;
+  animation: ed-plane-trail 1.8s linear forwards;
+}
+.ed-plane-row.is-landed .ed-plane-trail {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s ease, visibility 0s linear 0.6s;
+}
+.ed-plane__flyer { position: relative; z-index: 1; }
+
+/* The arc is a parabola flown with a single ease-out (cubic-bezier(0, 0, 0.58, 1)).
+   The 17 stops below are that curve sampled once: x = -(1 - u), y = -4u(1 - u), with u the
+   eased progress. Transform only, so it runs on the compositor. The trail's reveal uses the
+   same u, so the trail and the plane always agree. */
+@keyframes ed-plane-fly {
+  0% { transform: translate(calc(var(--fly-d) * -1.0000), calc(var(--fly-rise) * -0.0000)); }
+  6.25% { transform: translate(calc(var(--fly-d) * -0.8979), calc(var(--fly-rise) * -0.3668)); }
+  12.5% { transform: translate(calc(var(--fly-d) * -0.8014), calc(var(--fly-rise) * -0.6366)); }
+  18.75% { transform: translate(calc(var(--fly-d) * -0.7095), calc(var(--fly-rise) * -0.8244)); }
+  25% { transform: translate(calc(var(--fly-d) * -0.6219), calc(var(--fly-rise) * -0.9406)); }
+  31.25% { transform: translate(calc(var(--fly-d) * -0.5385), calc(var(--fly-rise) * -0.9941)); }
+  37.5% { transform: translate(calc(var(--fly-d) * -0.4595), calc(var(--fly-rise) * -0.9934)); }
+  43.75% { transform: translate(calc(var(--fly-d) * -0.3850), calc(var(--fly-rise) * -0.9471)); }
+  50% { transform: translate(calc(var(--fly-d) * -0.3154), calc(var(--fly-rise) * -0.8636)); }
+  56.25% { transform: translate(calc(var(--fly-d) * -0.2509), calc(var(--fly-rise) * -0.7518)); }
+  62.5% { transform: translate(calc(var(--fly-d) * -0.1920), calc(var(--fly-rise) * -0.6206)); }
+  68.75% { transform: translate(calc(var(--fly-d) * -0.1393), calc(var(--fly-rise) * -0.4796)); }
+  75% { transform: translate(calc(var(--fly-d) * -0.0935), calc(var(--fly-rise) * -0.3389)); }
+  81.25% { transform: translate(calc(var(--fly-d) * -0.0553), calc(var(--fly-rise) * -0.2090)); }
+  87.5% { transform: translate(calc(var(--fly-d) * -0.0260), calc(var(--fly-rise) * -0.1012)); }
+  93.75% { transform: translate(calc(var(--fly-d) * -0.0069), calc(var(--fly-rise) * -0.0274)); }
+  100% { transform: translate(calc(var(--fly-d) * -0.0000), calc(var(--fly-rise) * -0.0000)); }
+}
+@keyframes ed-plane-trail {
+  0% { clip-path: inset(-4px 100.00% -4px 0); }
+  6.25% { clip-path: inset(-4px 89.79% -4px 0); }
+  12.5% { clip-path: inset(-4px 80.14% -4px 0); }
+  18.75% { clip-path: inset(-4px 70.95% -4px 0); }
+  25% { clip-path: inset(-4px 62.19% -4px 0); }
+  31.25% { clip-path: inset(-4px 53.85% -4px 0); }
+  37.5% { clip-path: inset(-4px 45.95% -4px 0); }
+  43.75% { clip-path: inset(-4px 38.50% -4px 0); }
+  50% { clip-path: inset(-4px 31.54% -4px 0); }
+  56.25% { clip-path: inset(-4px 25.09% -4px 0); }
+  62.5% { clip-path: inset(-4px 19.20% -4px 0); }
+  68.75% { clip-path: inset(-4px 13.93% -4px 0); }
+  75% { clip-path: inset(-4px 9.35% -4px 0); }
+  81.25% { clip-path: inset(-4px 5.53% -4px 0); }
+  87.5% { clip-path: inset(-4px 2.60% -4px 0); }
+  93.75% { clip-path: inset(-4px 0.69% -4px 0); }
+  100% { clip-path: inset(-4px 0.00% -4px 0); }
+}
+/* Tilt relative to the resting -12deg: nose up on the climb, level at the top, a slight dive, then settle */
+@keyframes ed-plane-tilt {
+  0%   { rotate: -10deg; }
+  20%  { rotate: 0deg; }
+  45%  { rotate: 10deg; }
+  75%  { rotate: 12deg; }
+  100% { rotate: 0deg; }
+}
+
+/* ---- Cut line: one continuous dashed rule, scissors at the start ---- */
 .ed-cut {
   position: relative;
   display: flex;
@@ -2774,38 +3002,21 @@ html.dark .ed-ct {
   gap: 10px;
   height: 44px;
   margin-bottom: 20px;
-  color: #A89F90;
-  container-type: inline-size;
+  color: #CFC6B4;
 }
 .ed-cut__scissors { flex: none; }
 .ed-cut__line {
   flex: 1;
   height: 0;
-  border-top: 2px dashed #7D766A;
+  border-top: 2px dashed #8C8273;
 }
-.ed-cut__plane {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  color: #EDE6D6;
-  opacity: 0;
-  transform: translate(34px, -50%);
-  animation: ed-cut-fly 12s linear infinite;
-}
-@keyframes ed-cut-fly {
-  0%   { opacity: 0; transform: translate(34px, -50%) rotate(0deg); }
-  6%   { opacity: 1; }
-  25%  { transform: translate(calc(25cqw + 8px), calc(-50% - 10px)) rotate(-8deg); }
-  50%  { transform: translate(calc(50cqw), calc(-50% + 4px)) rotate(4deg); }
-  75%  { transform: translate(calc(75cqw - 8px), calc(-50% - 8px)) rotate(-6deg); }
-  94%  { opacity: 1; }
-  100% { opacity: 0; transform: translate(calc(100cqw - 22px), -50%) rotate(0deg); }
-}
-/* Reduced motion: the plane stops, parked at the end of the line */
+
+/* Reduced motion: no entrance, no trail, no float, no flight, no easing.
+   The plane just sits at rest; a click jumps straight to #front. */
 @media (prefers-reduced-motion: reduce) {
-  .ed-cut__plane {
-    animation: none;
-    opacity: 1;
-    transform: translate(calc(100cqw - 22px), -50%);
-  }
+  .ed-plane-row.is-pre-flight .ed-plane__flyer { visibility: visible; }
+  .ed-plane-row .ed-plane__flyer { animation: none !important; }
+  .ed-plane-trail { display: none; }
+  .ed-plane-row .ed-plane__float { animation: none !important; }
+  .ed-plane { transition: none; }
 }

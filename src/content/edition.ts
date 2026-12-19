@@ -700,8 +700,39 @@ export const contactSection = {
   },
 };
 
-/** Footer (Step 8). Only the Print Edition box and the cut line are new copy. */
+/** A footer index link. `href` must be a real anchor. */
+export interface FooterLink {
+  label: string;
+  href: string;
+}
+
+/** Footer (Step 8 + Fix 8A). Index links, client CTA, social labels and the Print Edition box. */
 export const footerSection = {
+  /** Same order as the nav row, led by the front page. */
+  index: [
+    { label: 'Front Page', href: '#front' },
+    { label: 'Work \u2014 The Case Board', href: '#work' },
+    { label: 'AI Desk', href: '#research' },
+    { label: 'Process', href: '#process' },
+    { label: 'Services', href: '#services' },
+    { label: 'Contact', href: '#contact' },
+  ] as FooterLink[],
+  /** Client call to action above the cut line. The email itself comes from profile.contact.email. */
+  cta: {
+    headline: 'Have a project worth printing?',
+    button: 'Start a project \u2192',
+    href: '#contact',
+  },
+  social: {
+    github: 'GitHub Repository',
+    linkedin: 'LinkedIn Registry',
+    email: 'Letter to Editor',
+  },
+  backToTop: {
+    label: 'Back to top',
+    link: 'Back to front page \u2191',
+    href: '#front',
+  },
   printEdition: {
     title: 'Print Edition',
     note: 'Recruiters: take the full record with you',

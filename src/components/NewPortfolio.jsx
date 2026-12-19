@@ -33,7 +33,7 @@ const NewPortfolio = ({ profile }) => {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen text-[#0d121b] font-news selection:bg-black selection:text-white">
+      <div id="front" className="min-h-screen text-[#0d121b] font-news selection:bg-black selection:text-white">
         <WelcomeSplash />
         <Header theme={theme} onToggleTheme={toggleTheme} />
         <Navbar activeSection={activeSection} theme={theme} onToggleTheme={toggleTheme} />
