@@ -10,7 +10,7 @@ import FrontPage from './edition/FrontPage';
 import PressTapes from './edition/PressTapes';
 import CaseBoard from './edition/CaseBoard';
 import ResearchDesk from './edition/ResearchDesk';
-import PressRun from './edition/PressRun';
+import PressRunScroll from './edition/PressRunScroll';
 import ServicesSheet from './edition/ServicesSheet';
 import { useActiveSection } from '../hooks/useActiveSection';
 import { useTheme } from '../hooks/useTheme';
@@ -50,7 +50,7 @@ const NewPortfolio = ({ profile }) => {
 
           {/* Pages B4 + C1: two dark sections, the AI Desk and the press run */}
           <ResearchDesk />
-          <PressRun />
+          <PressRunScroll />
 
           {/* Page D1: Commission the Engineer (#services), back on the desk */}
           <div className="ed-desk">

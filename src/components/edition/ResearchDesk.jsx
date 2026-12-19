@@ -5,7 +5,7 @@ import { trackEvent } from '../../lib/analytics';
 /**
  * Special report: The AI Desk (#research), a dark section.
  * All copy comes from content/edition.ts. With no `cta.href` yet the
- * call-to-action is printed as a plain [PLACEHOLDER] label, never a dead link.
+ * call-to-action is not printed at all until it has a real link (never a dead link).
  */
 const ResearchDesk = () => {
   const r = research;
@@ -54,11 +54,7 @@ const ResearchDesk = () => {
               {r.cta.label}
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
-          ) : (
-            <p className="ed-ai__cta ed-ai__cta--pending">
-              {r.cta.label} <span>[PLACEHOLDER: paper link]</span>
-            </p>
-          )}
+          ) : null}
         </div>
       </div>
     </section>

@@ -16,7 +16,7 @@ const Navbar = ({ activeSection, theme, onToggleTheme }) => {
   }, []);
 
   return (
-    <div className="sticky top-0 z-50 bg-[#fcfbf9] border-b border-black">
+    <div data-sticky-header className="sticky top-0 z-50 bg-[#fcfbf9] border-b border-black">
       <div className="relative">
         <div className="w-full border-t border-black border-b border-black py-2 pl-4 pr-12 md:px-4 flex items-center justify-start md:justify-center gap-4 md:gap-12 text-sm md:text-base font-bold uppercase tracking-wide font-sans bg-[#fcfbf9] overflow-x-auto whitespace-nowrap">
           {NAV_ITEMS.map(({ id, label }) => (

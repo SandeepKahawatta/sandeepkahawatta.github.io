@@ -90,7 +90,7 @@ const ServicesSheet = () => {
               <p className="ed-ad__text">{svc.description}</p>
               <p className="ed-ad__meta">
                 <span>{s.receiptLabel} {svc.receipt}</span>
-                <span>{s.priceLead} {svc.price}</span>
+                {svc.price && <span>{s.priceLead} {svc.price}</span>}
               </p>
             </li>
           ))}

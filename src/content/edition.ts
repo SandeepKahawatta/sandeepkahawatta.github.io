@@ -2,7 +2,8 @@
  * Content for the Client Edition sections.
  *
  * Typed, empty shapes for now: later steps fill these in. Never invent facts;
- * anything not yet known is written as "[PLACEHOLDER]".
+ * anything not yet known is left out (the field is optional or unset), and whatever
+ * renders it prints nothing: no placeholder text ever reaches the page.
  */
 
 import elberImage from '../assets/projects/elber-ecommerce.webp';
@@ -39,7 +40,7 @@ export interface Project {
   summary: string;
   /** Full write-up, shown in the "Read the full case" modal. */
   description?: string;
-  /** Outcome line. Missing data is written as "[PLACEHOLDER]". */
+  /** Outcome line. Leave unset until it is a real figure: nothing is printed without it. */
   result?: string;
   stack: string[];
   image?: EditionImage;
@@ -75,7 +76,7 @@ export interface ResearchEntry {
   image: EditionImage;
   /** Red rubber stamp on the clipping. */
   stamp: string;
-  /** No `href` yet = printed as a plain "[PLACEHOLDER]" label, never a dead link. */
+  /** No `href` yet = the call to action is not printed at all (never a dead link). */
   cta: { label: string; href?: string };
 }
 
@@ -86,8 +87,8 @@ export interface Service {
   description: string;
   /** The "receipt": proof it has been done, e.g. a shipped project. */
   receipt: string;
-  /** Printed as "From <price>". Missing data = "[PRICE]". */
-  price: string;
+  /** Printed as "From <price>". Leave unset until it is a real figure: no price is printed. */
+  price?: string;
   /** Inverted (ink background) display ad. */
   inverted?: boolean;
 }
@@ -100,6 +101,10 @@ export interface ProcessStep {
   phase: string;
   title: string;
   description: string;
+  /** The "YOU GET:" line: what the client holds at the end of this stage. */
+  youGet: string;
+  /** e.g. "1 week". Leave unset until it is a real figure: no chip is rendered without it. */
+  duration?: string;
   colour: 'cyan' | 'magenta' | 'yellow' | 'ink';
 }
 
@@ -200,12 +205,18 @@ export interface FrontPageContent {
   index: IndexEntry[];
 }
 
+/**
+ * Month the books are open from, e.g. "January 2027". Leave unset until it is real: the
+ * "Now booking" ticker item is not shown without it.
+ */
+export const bookingMonth: string | undefined = undefined;
+
 /** Breaking-news ticker items, in display order. */
 export const ticker: string[] = [
   'Elber e-commerce platform live in production',
   'Multi-role LMS ships with real-time chat & anti-fraud QR attendance',
   'Research: AI signal control cuts simulated waiting time by 81.8%',
-  'Now booking client projects for [MONTH YEAR]',
+  ...(bookingMonth ? [`Now booking client projects for ${bookingMonth}`] : []),
 ];
 
 /** Front page (Page A1). The masthead and date row live in the header, not here. */
@@ -272,7 +283,6 @@ export const projects: Project[] = [
       'Built on a NestJS RESTful API with Mongoose and Firebase Storage for product media, with a Next.js storefront.',
     description:
       'Developed a production-ready e-commerce platform covering product catalog, shopping cart, and checkout workflows. Built a NestJS RESTful API with Mongoose ORM and integrated Firebase Storage for product media hosting.',
-    result: '[PLACEHOLDER]',
     stack: ['NestJS', 'Next.js', 'React', 'MongoDB', 'TypeScript', 'Firebase Storage'],
     image: {
       src: elberImage,
@@ -419,9 +429,8 @@ export const caseBoard = {
   title: 'The Case Board',
   strap: 'Shipped work',
   strapWide: 'follow the red string',
-  /** Items from `ticker` that still hold a [PLACEHOLDER] are never printed on the tape. */
   tapes: {
-    red: { lead: 'Breaking', items: ticker.filter((t) => !t.includes('[')) },
+    red: { lead: 'Breaking', items: ticker },
     yellow: {
       items: ['Stop the presses', 'Now booking client projects', 'All the code that’s fit to commit'],
     },
@@ -471,28 +480,24 @@ export const services: Service[] = [
     title: 'Web Apps & Online Stores',
     description: 'React, Next.js and NestJS products with sign-in, payments and admin dashboards.',
     receipt: 'Elber, live',
-    price: '[PRICE]',
   },
   {
     id: 'mobile',
     title: 'Mobile Apps',
     description: 'React Native apps for iOS and Android from one codebase, with reminders and offline-friendly screens.',
     receipt: 'MiniMed',
-    price: '[PRICE]',
   },
   {
     id: 'api',
     title: 'APIs & Backends',
     description: 'Secure REST APIs with role-based access, real-time WebSockets and tests with Jest.',
     receipt: 'Techart RFID',
-    price: '[PRICE]',
   },
   {
     id: 'ai',
     title: 'AI Features',
     description: 'Forecasting, recommendations and automation added to an existing product.',
     receipt: '\u221281.8% wait time',
-    price: '[PRICE]',
     inverted: true,
   },
 ];
@@ -501,10 +506,18 @@ export const services: Service[] = [
 export const processSection = {
   kicker: 'Section C1',
   title: 'Stop the presses.',
-  subhead: 'Section C1. How your project goes from brief to launch, one colour plate at a time.',
-  /** Scrolls on the paper strip behind the rollers (decorative). */
-  strip: ['The Daily Dev', 'Extra', 'All the code that\u2019s fit to commit'],
+  deck: 'How your project goes from brief to launch, one colour plate at a time.',
   listLabel: 'The four stages of a project',
+};
+
+/**
+ * The closing call to action of the press run. `weeks` is the typical brief-to-launch
+ * range, e.g. "4\u20136". Leave it unset until it is a real figure: the note is not
+ * rendered without it.
+ */
+export const processCta: { label: string; href: string; weeks?: string } = {
+  label: 'Start the press run \u2192',
+  href: '#contact',
 };
 
 export const processSteps: ProcessStep[] = [
@@ -514,7 +527,8 @@ export const processSteps: ProcessStep[] = [
     phase: 'Plate C \u00B7 The copy desk',
     title: 'Brief & scope',
     description:
-      'A call, then a written scope: features, timeline and [PLACEHOLDER] pricing terms for you to sign off.',
+      'A call, then a written scope: features, timeline and pricing terms for you to sign off.',
+    youGet: 'A written scope you sign off',
     colour: 'cyan',
   },
   {
@@ -523,6 +537,7 @@ export const processSteps: ProcessStep[] = [
     phase: 'Plate M \u00B7 Typesetting',
     title: 'Design & architecture',
     description: 'Screens and a data plan, approved by you before any code is written.',
+    youGet: 'Screens and a data plan, approved before any code',
     colour: 'magenta',
   },
   {
@@ -531,6 +546,7 @@ export const processSteps: ProcessStep[] = [
     phase: 'Plate Y \u00B7 The press run',
     title: 'Build in weekly runs',
     description: 'A working link to review every week. You see proofs, not promises.',
+    youGet: 'A working link to review every week',
     colour: 'yellow',
   },
   {
@@ -538,7 +554,8 @@ export const processSteps: ProcessStep[] = [
     numeral: 'IV',
     phase: 'Plate K \u00B7 Distribution',
     title: 'Launch & handover',
-    description: 'Deployment, documentation and [PLACEHOLDER] days of fixes after launch.',
+    description: 'Deployment, documentation and a period of fixes after launch.',
+    youGet: 'The deployed app, documentation and post-launch fixes',
     colour: 'ink',
   },
 ];
