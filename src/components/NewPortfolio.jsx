@@ -2,24 +2,25 @@ import { useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import Header from './Header';
 import Navbar from './Navbar';
-import Hero from './Hero';
-import Sidebar from './Sidebar';
-import TechnicalSection from './TechnicalSection';
-import ExperienceSection from './ExperienceSection';
-import ProjectSection from './ProjectSection';
-import ClassifiedsSection from './ClassifiedsSection';
 import ContactSection from './ContactSection';
 import ProjectModal from './ProjectModal';
 import Footer from './Footer';
 import WelcomeSplash from './WelcomeSplash';
-import RecordsSection from './RecordsSection';
+import FrontPage from './edition/FrontPage';
+import PressTapes from './edition/PressTapes';
+import CaseBoard from './edition/CaseBoard';
+import ResearchDesk from './edition/ResearchDesk';
+import PressRun from './edition/PressRun';
+import ServicesSheet from './edition/ServicesSheet';
 import { useActiveSection } from '../hooks/useActiveSection';
 import { useTheme } from '../hooks/useTheme';
 import { trackEvent, slugify } from '../lib/analytics';
+import { nav } from '../content/edition';
 
-const SECTION_IDS = ['editorial', 'experience', 'projects', 'classifieds', 'contact'];
+// Scroll-spy follows the nav (single source: content/edition.ts)
+const SECTION_IDS = nav.map((item) => item.id);
 
-const NewPortfolio = ({ projects, profile, skills, education, achievements, experience }) => {
+const NewPortfolio = ({ profile }) => {
   const [selectedProject, setSelectedProject] = useState(null);
   const activeSection = useActiveSection(SECTION_IDS);
   const [theme, toggleTheme] = useTheme();
@@ -32,37 +33,43 @@ const NewPortfolio = ({ projects, profile, skills, education, achievements, expe
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#fcfbf9] text-[#0d121b] font-news selection:bg-black selection:text-white">
+      <div className="min-h-screen text-[#0d121b] font-news selection:bg-black selection:text-white">
         <WelcomeSplash />
         <Header theme={theme} onToggleTheme={toggleTheme} />
         <Navbar activeSection={activeSection} theme={theme} onToggleTheme={toggleTheme} />
 
-        <main className="max-w-[1200px] mx-auto px-4 md:px-8 py-12">
-          {/* Cover Story + Technical Review + Sidebar */}
-          <section id="editorial" className="mb-20 scroll-mt-24">
-            <div className="grid lg:grid-cols-12 gap-8">
-              <div className="lg:col-span-9 flex flex-col">
-                <Hero profile={profile} />
-                <TechnicalSection skills={skills} />
-              </div>
-              <Sidebar education={education} achievements={achievements} profile={profile} />
+        <main>
+          {/* Page A1: sits on the desk, directly below the header */}
+          <div className="ed-desk">
+            <FrontPage />
+          </div>
+
+          {/* Page B1: crossed press tapes, then the cork Case Board (#work) */}
+          <PressTapes />
+          <CaseBoard onOpenProject={openProject} />
+
+          {/* Pages B4 + C1: two dark sections, the AI Desk and the press run */}
+          <ResearchDesk />
+          <PressRun />
+
+          {/* Page D1: Commission the Engineer (#services), back on the desk */}
+          <div className="ed-desk">
+            <ServicesSheet />
+          </div>
+
+          {/* Contact is not yet moved onto a Sheet (Step 7) and keeps its paper band */}
+          <div className="bg-[#fcfbf9]">
+            <div className="max-w-[1200px] mx-auto px-4 md:px-8 py-12">
+              <ContactSection profile={profile} />
             </div>
-          </section>
-
-          <ExperienceSection experience={experience} />
-          <ProjectSection projects={projects} onProjectClick={openProject} />
-          <ClassifiedsSection skills={skills} profile={profile} />
-          <ContactSection profile={profile} />
-
-          {/* Education & recognition — mobile only (lives in the sidebar on desktop) */}
-          <RecordsSection education={education} achievements={achievements} />
-
-          <ProjectModal
-            project={selectedProject}
-            isOpen={!!selectedProject}
-            onClose={() => setSelectedProject(null)}
-          />
+          </div>
         </main>
+
+        <ProjectModal
+          project={selectedProject}
+          isOpen={!!selectedProject}
+          onClose={() => setSelectedProject(null)}
+        />
 
         <Footer profile={profile} />
       </div>

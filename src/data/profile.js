@@ -14,28 +14,4 @@ export const profile = {
   }
 };
 
-export const education = [
-  {
-    degree: "BSc (Hons) in Information Technology Specialization in Software Engineering",
-    institution: "Sri Lanka Institute of Information Technology (SLIIT)",
-    year: "2022 – Expected 2026"
-  }
-];
-
-export const achievements = [
-  {
-    title: "Educational Achievement Certificate — IDEALIZE 2024 (Open Category Teams)",
-    org: "AIESEC in University of Moratuwa",
-    year: "2024"
-  },
-  {
-    title: "Python for Beginners Certificate",
-    org: "CODL, University of Moratuwa",
-    year: null
-  },
-  {
-    title: "Python Programming E-Certificate",
-    org: "CODL, University of Moratuwa",
-    year: null
-  }
-];
+// Education, awards and certificates now live in src/content/edition.ts (`awards`).

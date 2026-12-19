@@ -74,9 +74,7 @@
 html.dark {
     color-scheme: dark;
 }
-html.dark body {
-    background: #131313;
-}
+/* Body background (the "desk") now comes from --ed-desk in edition.css */
 
 /* Paper & surfaces */
 .dark .bg-\[\#fcfbf9\] { background-color: #131313; }
@@ -184,6 +182,9 @@ html.dark body {
     *::after {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
+        /* No waiting on a delayed "from" keyframe (e.g. stamp-in) */
+        animation-delay: 0s !important;
         animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
     }
 }

@@ -28,9 +28,8 @@ const Footer = ({ profile }) => {
             <h3 className="text-sm font-bold uppercase tracking-widest mb-6 border-b border-gray-700 pb-2 text-gray-300">Index</h3>
             <ul className="space-y-3 font-serif text-sm text-gray-400">
               <li><a href="#editorial" className="hover:text-white hover:underline decoration-1 underline-offset-4 transition-colors">About & Cover Story</a></li>
-              <li><a href="#experience" className="hover:text-white hover:underline decoration-1 underline-offset-4 transition-colors">Experience (Field Reports)</a></li>
-              <li><a href="#projects" className="hover:text-white hover:underline decoration-1 underline-offset-4 transition-colors">Projects (Latest Stories)</a></li>
-              <li><a href="#classifieds" className="hover:text-white hover:underline decoration-1 underline-offset-4 transition-colors">Skills (Classifieds)</a></li>
+              <li><a href="#work" className="hover:text-white hover:underline decoration-1 underline-offset-4 transition-colors">Work (The Case Board)</a></li>
+              <li><a href="#services" className="hover:text-white hover:underline decoration-1 underline-offset-4 transition-colors">Skills (Services)</a></li>
               <li><a href="#contact" className="hover:text-white hover:underline decoration-1 underline-offset-4 transition-colors">Contact (Letters to the Editor)</a></li>
             </ul>
           </div>

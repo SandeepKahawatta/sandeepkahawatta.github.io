@@ -1,14 +1,7 @@
 import { useEffect, useState } from 'react';
 import BreakingNews from './BreakingNews';
 import { trackEvent } from '../lib/analytics';
-
-const NAV_ITEMS = [
-  { id: 'editorial', label: 'About' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'classifieds', label: 'Skills' },
-  { id: 'contact', label: 'Contact' }
-];
+import { nav as NAV_ITEMS, navCta } from '../content/edition';
 
 const Navbar = ({ activeSection, theme, onToggleTheme }) => {
   // On phones the ticker hides once the reader is past the fold,
@@ -37,11 +30,11 @@ const Navbar = ({ activeSection, theme, onToggleTheme }) => {
             </a>
           ))}
           <a
-            href="#contact"
+            href={navCta.href}
             onClick={() => trackEvent('hire-me-nav')}
             className="bg-red-600 text-white px-4 py-1 text-xs md:text-sm hover:bg-black transition-colors"
           >
-            Hire Me
+            {navCta.label}
           </a>
           <button
             onClick={onToggleTheme}

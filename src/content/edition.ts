@@ -1,0 +1,608 @@
+/**
+ * Content for the Client Edition sections.
+ *
+ * Typed, empty shapes for now: later steps fill these in. Never invent facts;
+ * anything not yet known is written as "[PLACEHOLDER]".
+ */
+
+import elberImage from '../assets/projects/elber-ecommerce.webp';
+import lmsImage from '../assets/projects/lms-platform.webp';
+import rfidImage from '../assets/projects/rfid-app.webp';
+import ceylonImage from '../assets/projects/ceylon-herb-care.webp';
+import financeImage from '../assets/projects/finance-tracker.webp';
+import evotingImage from '../assets/projects/evoting.webp';
+import minimedImage from '../assets/projects/minimed.webp';
+import trafficImage from '../assets/projects/traffic-research.webp';
+
+export interface EditionImage {
+  src: string;
+  /** Required: describe what the image shows. */
+  alt: string;
+}
+
+/** A project on the Case Board. */
+export interface Project {
+  id: string;
+  /** Official project name (also the modal title and analytics key). */
+  title: string;
+  /** Small label above the headline, e.g. its category. */
+  kicker: string;
+  /** Badge on the clipping, e.g. "PRODUCTION". */
+  tag?: string;
+  /** Sandeep's role on the project. */
+  role: string;
+  /** Newspaper-style heading printed on the clipping. */
+  headline: string;
+  /** Italic standfirst under the headline (lead story only). */
+  deck?: string;
+  /** Short clipping copy. */
+  summary: string;
+  /** Full write-up, shown in the "Read the full case" modal. */
+  description?: string;
+  /** Outcome line. Missing data is written as "[PLACEHOLDER]". */
+  result?: string;
+  stack: string[];
+  image?: EditionImage;
+  /** Set false to keep the image for the modal but not print it on the board. */
+  boardImage?: boolean;
+  liveUrl?: string;
+  repoUrl?: string;
+  /** Lead stories get a large clipping; archive items get a small one. */
+  placement: 'lead' | 'secondary' | 'archive';
+  /** Opens the project modal from a "Read the full case" button. */
+  hasCase?: boolean;
+}
+
+/** A headline number on the AI Desk. */
+export interface ResearchStat {
+  value: string;
+  label: string;
+}
+
+/** Published research (printed on the AI Desk, Step 5). */
+export interface ResearchEntry {
+  id: string;
+  org: string;
+  role: string;
+  summary: string;
+  stack: string[];
+  link?: string;
+  kicker: string;
+  headline: string;
+  stats: ResearchStat[];
+  /** The "what it means for you" line aimed at a client. */
+  clientAngle: string;
+  image: EditionImage;
+  /** Red rubber stamp on the clipping. */
+  stamp: string;
+  /** No `href` yet = printed as a plain "[PLACEHOLDER]" label, never a dead link. */
+  cta: { label: string; href?: string };
+}
+
+/** A commissionable service (Classified Display). */
+export interface Service {
+  id: string;
+  title: string;
+  description: string;
+  /** The "receipt": proof it has been done, e.g. a shipped project. */
+  receipt: string;
+  /** Printed as "From <price>". Missing data = "[PRICE]". */
+  price: string;
+  /** Inverted (ink background) display ad. */
+  inverted?: boolean;
+}
+
+/** One phase of "how your project goes from brief to launch". */
+export interface ProcessStep {
+  id: string;
+  /** Roman numeral shown large, e.g. "I". */
+  numeral: string;
+  phase: string;
+  title: string;
+  description: string;
+  colour: 'cyan' | 'magenta' | 'yellow' | 'ink';
+}
+
+export interface CrosswordEntry {
+  id: string;
+  number: number;
+  direction: 'across' | 'down';
+  clue: string;
+  answer: string;
+  /** Zero-based grid position of the first letter. */
+  row: number;
+  col: number;
+  /** The shipped project (or research) this answer was used in. */
+  projectId: string;
+}
+
+/** The Skills Crossword. */
+export interface Crossword {
+  size: { rows: number; cols: number };
+  entries: CrosswordEntry[];
+  /** "Also in the toolbox": skills that do not fit the grid. */
+  toolbox: string[];
+}
+
+/** Hall of Fame / awards and certificates. */
+export interface Award {
+  id: string;
+  title: string;
+  issuer: string;
+  /** Omitted when the source record carries no year (never invent one). */
+  year?: string;
+  detail?: string;
+}
+
+/** A client testimonial ("Letters to the Editor"). */
+export interface Letter {
+  id: string;
+  quote: string;
+  author: string;
+  role?: string;
+  company?: string;
+  /** Optional link to the project the letter is about. */
+  projectId?: string;
+}
+
+/** A link in the sticky nav row. `id` is the section anchor (and scroll-spy target). */
+export interface NavItem {
+  id: string;
+  label: string;
+}
+
+export const nav: NavItem[] = [
+  { id: 'work', label: 'Work' },
+  { id: 'research', label: 'AI Desk' },
+  { id: 'process', label: 'Process' },
+  { id: 'services', label: 'Services' },
+  { id: 'contact', label: 'Contact' },
+];
+
+/** The red call-to-action button at the end of the nav row. */
+export const navCta = { label: 'Start a project', href: '#contact' };
+
+/** One row of the "in brief" list on the front page. */
+export interface BriefRow {
+  label: string;
+  text: string;
+}
+
+export interface ProofStat {
+  value: string;
+  label: string;
+  /** Show the value in red (used for the "Live" stat). */
+  accent?: boolean;
+}
+
+/** A line in "Inside this edition". `href` must be a real anchor. */
+export interface IndexEntry {
+  label: string;
+  page: string;
+  href: string;
+}
+
+export interface FrontPageContent {
+  kicker: string;
+  /** Two headline lines; the second one is struck through. */
+  headline: [string, string];
+  handwritten: string;
+  deck: string;
+  byline: { by: string; role: string };
+  portrait: { alt: string; caption: string; stamp: [string, string] };
+  opening: string;
+  brief: BriefRow[];
+  continued: { label: string; href: string };
+  actions: { primary: { label: string; href: string }; secondary: { label: string; href: string } };
+  proofTitle: string;
+  proof: ProofStat[];
+  indexTitle: string;
+  index: IndexEntry[];
+}
+
+/** Breaking-news ticker items, in display order. */
+export const ticker: string[] = [
+  'Elber e-commerce platform live in production',
+  'Multi-role LMS ships with real-time chat & anti-fraud QR attendance',
+  'Research: AI signal control cuts simulated waiting time by 81.8%',
+  'Now booking client projects for [MONTH YEAR]',
+];
+
+/** Front page (Page A1). The masthead and date row live in the header, not here. */
+export const frontPage: FrontPageContent = {
+  kicker: 'Correction · Page A1',
+  headline: ['Your app is', 'still a draft'],
+  handwritten: '↳ live, with real users.',
+  deck:
+    'Sandeep Kahawaththa builds web apps, online stores, learning platforms and mobile apps for businesses that need software running for real customers, not stuck in a demo.',
+  byline: { by: 'Sandeep Kahawaththa', role: 'Full-stack developer · AI/ML engineer' },
+  portrait: {
+    alt: 'Portrait of Sandeep Kahawaththa',
+    caption: 'Sandeep Kahawaththa, full-stack developer.',
+    stamp: ['Verified', 'in production'],
+  },
+  opening:
+    'Plenty of developers can show you a mockup. Fewer can point to software that real customers use every day. Kahawaththa can, and the receipts are printed below.',
+  brief: [
+    {
+      label: 'Live work',
+      text: 'An online store taking real orders, an enterprise RFID system for a client, and an LMS with anti-fraud QR attendance.',
+    },
+    {
+      label: 'Full stack',
+      text: 'React and Next.js on screen, NestJS and Node.js behind it, React Native for mobile. Sign-in, roles and tests built in.',
+    },
+    {
+      label: 'AI in-house',
+      text: 'Published research at SLIIT that cut simulated traffic waiting time by 81.8%.',
+    },
+  ],
+  continued: { label: 'Continued on C1: how a brief becomes a launch →', href: '#process' },
+  actions: {
+    primary: { label: 'Start a project →', href: '#contact' },
+    secondary: { label: 'See live work', href: '#work' },
+  },
+  proofTitle: 'Proof, by the numbers',
+  proof: [
+    { value: '10+', label: 'Projects shipped' },
+    { value: 'Live', label: 'Store, real orders', accent: true },
+    { value: 'B2B', label: 'Enterprise client' },
+    { value: '81.8%', label: 'AI wait-time cut' },
+  ],
+  indexTitle: 'Inside this edition',
+  index: [
+    { label: 'The case board', page: 'B1', href: '#work' },
+    { label: 'Special report: the AI desk', page: 'B4', href: '#research' },
+    { label: 'How your project is printed', page: 'C1', href: '#process' },
+    { label: 'Services & crossword', page: 'D1', href: '#services' },
+    { label: 'Wanted: your project', page: 'F1', href: '#contact' },
+  ],
+};
+
+export const projects: Project[] = [
+  {
+    id: 'elber',
+    title: 'Elber E-commerce Platform',
+    kicker: 'E-commerce',
+    tag: 'PRODUCTION',
+    role: 'Full-Stack Developer',
+    headline: 'Elber Online Store Goes Live, Takes Real Orders',
+    deck: 'Product catalogue, shopping cart and checkout, serving real customers in production.',
+    summary:
+      'Built on a NestJS RESTful API with Mongoose and Firebase Storage for product media, with a Next.js storefront.',
+    description:
+      'Developed a production-ready e-commerce platform covering product catalog, shopping cart, and checkout workflows. Built a NestJS RESTful API with Mongoose ORM and integrated Firebase Storage for product media hosting.',
+    result: '[PLACEHOLDER]',
+    stack: ['NestJS', 'Next.js', 'React', 'MongoDB', 'TypeScript', 'Firebase Storage'],
+    image: {
+      src: elberImage,
+      alt: 'Laptop on a desk showing an e-commerce sales dashboard with a chart and a grid of products',
+    },
+    liveUrl: 'https://www.elber.lk/',
+    placement: 'lead',
+    hasCase: true,
+  },
+  {
+    id: 'techart-rfid',
+    title: 'Techart Solutions — RFID Web App',
+    kicker: 'Enterprise RFID',
+    tag: 'CLIENT WORK',
+    role: 'Developer',
+    headline: 'Enterprise RFID System Built for Techart Solutions',
+    summary:
+      'Device configuration, tap processing and a full audit history, integrated with the client’s database.',
+    description:
+      'Built an enterprise RFID management system covering device configuration, tap processing, and full audit-history management with seamless database integration.',
+    stack: ['Laravel', 'MySQL'],
+    image: {
+      src: rfidImage,
+      alt: 'Illustration of a hand-held RFID reader beside a screen listing scan records',
+    },
+    boardImage: false,
+    repoUrl: 'https://github.com/SandeepKahawatta/rfid-reader',
+    placement: 'secondary',
+    hasCase: true,
+  },
+  {
+    id: 'lms',
+    title: 'Learning Management System',
+    kicker: 'Education · Web app',
+    role: 'Full-Stack Developer',
+    headline: 'Multi-Role LMS Ships With Real-Time Chat',
+    summary:
+      'Separate roles for admins, teachers and students, live chat, and anti-fraud QR attendance with rotating codes.',
+    description:
+      'Architected a multi-role LMS from scratch with Admin, Teacher, and Student portals secured by JWT authentication and role-based access control. Implemented real-time batch chat, live notifications, a dual-mode anti-fraud QR attendance engine with rotating codes, a timed exam engine with auto-graded MCQs and PDF certificate generation, and analytics dashboards for attendance and grade insights.',
+    stack: ['Next.js', 'Supabase', 'WebSockets', 'Chart.js', 'Recharts'],
+    image: {
+      src: lmsImage,
+      alt: 'Landing page of the learning management system: “The Next-Generation Learning Management System” with Access Portal and Explore Courses buttons',
+    },
+    liveUrl: 'https://learning-management-system-1cq4ic41u.vercel.app/',
+    placement: 'secondary',
+    hasCase: true,
+  },
+  {
+    id: 'ceylon-herb-care',
+    title: 'Ceylon Herb Care',
+    kicker: 'E-commerce',
+    role: 'Full-Stack Developer',
+    headline: 'Ceylon Herb Care',
+    summary:
+      'Seller partnership module: onboarding, sign-in, automated emails and performance reports.',
+    stack: ['MongoDB', 'Express', 'React', 'Node.js'],
+    image: {
+      src: ceylonImage,
+      alt: 'Laptop showing an online herbal-products store with a hero banner and a row of best-selling jars',
+    },
+    repoUrl: 'https://github.com/SandeepKahawatta/herb-care',
+    placement: 'archive',
+  },
+  {
+    id: 'finance-tracker',
+    title: 'Personal Finance Tracker',
+    kicker: 'Backend · Fintech',
+    role: 'Backend Engineer',
+    headline: 'Personal Finance Tracker',
+    summary:
+      'Income, expenses, budgets and goals, with JWT sign-in and multi-currency support.',
+    stack: ['Node.js', 'Express', 'MongoDB', 'JWT', 'Jest', 'Supertest'],
+    image: {
+      src: financeImage,
+      alt: 'Desktop monitor showing a personal finance dashboard with budget and savings-growth charts',
+    },
+    repoUrl: 'https://github.com/SandeepKahawatta/project-SandeepKahawatta',
+    placement: 'archive',
+  },
+  {
+    id: 'e-voting',
+    title: 'Secure Multilingual E-Voting System',
+    kicker: 'Full-stack · Govtech',
+    role: 'Full-Stack Developer',
+    headline: 'Secure Multilingual E-Voting System',
+    summary:
+      'Sinhala, Tamil and English, NIC-based sign-in, one vote per voter, stress-tested for high traffic.',
+    stack: ['React', 'Node.js', 'Express', 'MongoDB', 'JWT'],
+    image: {
+      src: evotingImage,
+      alt: 'Tablet showing a secure e-voting portal with a padlock icon and a list of candidates',
+    },
+    repoUrl: 'https://github.com/SandeepKahawatta/Secure_E-voting_System',
+    placement: 'archive',
+  },
+  {
+    id: 'minimed',
+    title: 'MiniMed — Mobile Health App',
+    kicker: 'Mobile · Health',
+    role: 'Mobile Developer',
+    headline: 'MiniMed — Mobile Health App',
+    summary:
+      'Developed an age- and medical-history-based Vaccination Management System with push notifications for upcoming doses, user confirmation flows, and allergy and health-condition management with clinical alerts.',
+    stack: ['React Native', 'Push Notifications'],
+    image: {
+      src: minimedImage,
+      alt: 'Two phones showing a vaccination calendar with an upcoming flu shot and a notification bell',
+    },
+    repoUrl: 'https://github.com/SandeepKahawatta/MiniMed-Infant-Healthcare-App-MidwifeInterface',
+    placement: 'archive',
+  },
+];
+
+/** Moved from the old Field Reports section (data/experience.js) and data/projects.js. */
+export const research: ResearchEntry = {
+  id: 'sliit-research',
+  org: 'SLIIT — Published AI Research',
+  role: 'Final Year Researcher',
+  kicker: 'Special report · The AI Desk',
+  headline: 'AI That Cut Traffic Waiting Time by 81.8%',
+  summary:
+    'UQ-RecurrentHGAT combines heterogeneous graph attention networks with multi-agent reinforcement learning (MAPPO) to adapt traffic signals across a whole city network in real time, benchmarked against SUMO’s standard actuated signals.',
+  stats: [
+    { value: '\u221281.8%', label: 'Waiting time' },
+    { value: '\u221262.2%', label: 'Queue length' },
+    { value: '~3.17ms', label: 'P50 inference' },
+  ],
+  clientAngle:
+    'What it means for your product: forecasting, recommendations or automation, built by someone who has shipped a model that runs in milliseconds.',
+  stack: ['Python', 'PyTorch', 'PyTorch Geometric', 'MAPPO', 'Flask'],
+  image: {
+    src: trafficImage,
+    alt: 'Dashboard of the GNN Optimizer traffic-control system: live queue, speed, emissions and throughput tiles above a queue-length chart and a network speed-flow chart',
+  },
+  stamp: 'Peer-published',
+  cta: { label: 'Read the full paper \u2192' },
+};
+
+/** Case Board (Page B1) copy. Project clippings come from `projects` above. */
+export const caseBoard = {
+  kicker: 'Section B1 · Field reports',
+  title: 'The Case Board',
+  strap: 'Shipped work',
+  strapWide: 'follow the red string',
+  /** Items from `ticker` that still hold a [PLACEHOLDER] are never printed on the tape. */
+  tapes: {
+    red: { lead: 'Breaking', items: ticker.filter((t) => !t.includes('[')) },
+    yellow: {
+      items: ['Stop the presses', 'Now booking client projects', 'All the code that’s fit to commit'],
+    },
+  },
+  actions: { live: 'Visit live site →', fullCase: 'Read the full case →' },
+  resultLabel: 'Result',
+  sticky: {
+    lead: 'Next headline:',
+    emphasis: 'your project.',
+    cta: '→ send the brief',
+    href: '#contact',
+  },
+  archive: {
+    label: 'More from the archive',
+    link: {
+      label: 'Browse the full archive on GitHub →',
+      href: 'https://github.com/SandeepKahawatta?tab=repositories',
+    },
+  },
+};
+
+/** "Commission the Engineer" (#services): four classified display ads. */
+export const servicesSection = {
+  kicker: 'Section D1 \u00B7 Classified display',
+  title: 'Commission the Engineer',
+  strap: 'Four services, each with a receipt from the archive.',
+  listLabel: 'Services you can commission',
+  receiptLabel: 'RECEIPT:',
+  priceLead: 'From',
+  crosswordTitle: 'The Skills Crossword',
+  crosswordStrap: 'Solved in blue ink. Every answer was used in a shipped project.',
+  across: 'Across',
+  down: 'Down',
+  toolboxLead: 'Also in the toolbox:',
+  toolboxTail: { label: 'Full list in the CV \u2192', href: '/resume.pdf' },
+  hallTitle: 'Hall of Fame',
+  horoscope: {
+    title: 'Engineering Horoscope',
+    tag: 'Satire',
+    text: 'Today: your div will center perfectly on the first try. A deployment will succeed without warnings. Expect good fortune in code reviews.',
+  },
+};
+
+export const services: Service[] = [
+  {
+    id: 'web',
+    title: 'Web Apps & Online Stores',
+    description: 'React, Next.js and NestJS products with sign-in, payments and admin dashboards.',
+    receipt: 'Elber, live',
+    price: '[PRICE]',
+  },
+  {
+    id: 'mobile',
+    title: 'Mobile Apps',
+    description: 'React Native apps for iOS and Android from one codebase, with reminders and offline-friendly screens.',
+    receipt: 'MiniMed',
+    price: '[PRICE]',
+  },
+  {
+    id: 'api',
+    title: 'APIs & Backends',
+    description: 'Secure REST APIs with role-based access, real-time WebSockets and tests with Jest.',
+    receipt: 'Techart RFID',
+    price: '[PRICE]',
+  },
+  {
+    id: 'ai',
+    title: 'AI Features',
+    description: 'Forecasting, recommendations and automation added to an existing product.',
+    receipt: '\u221281.8% wait time',
+    price: '[PRICE]',
+    inverted: true,
+  },
+];
+
+/** "Stop the presses." (#process): four colour plates, brief to launch. */
+export const processSection = {
+  kicker: 'Section C1',
+  title: 'Stop the presses.',
+  subhead: 'Section C1. How your project goes from brief to launch, one colour plate at a time.',
+  /** Scrolls on the paper strip behind the rollers (decorative). */
+  strip: ['The Daily Dev', 'Extra', 'All the code that\u2019s fit to commit'],
+  listLabel: 'The four stages of a project',
+};
+
+export const processSteps: ProcessStep[] = [
+  {
+    id: 'brief',
+    numeral: 'I',
+    phase: 'Plate C \u00B7 The copy desk',
+    title: 'Brief & scope',
+    description:
+      'A call, then a written scope: features, timeline and [PLACEHOLDER] pricing terms for you to sign off.',
+    colour: 'cyan',
+  },
+  {
+    id: 'design',
+    numeral: 'II',
+    phase: 'Plate M \u00B7 Typesetting',
+    title: 'Design & architecture',
+    description: 'Screens and a data plan, approved by you before any code is written.',
+    colour: 'magenta',
+  },
+  {
+    id: 'build',
+    numeral: 'III',
+    phase: 'Plate Y \u00B7 The press run',
+    title: 'Build in weekly runs',
+    description: 'A working link to review every week. You see proofs, not promises.',
+    colour: 'yellow',
+  },
+  {
+    id: 'launch',
+    numeral: 'IV',
+    phase: 'Plate K \u00B7 Distribution',
+    title: 'Launch & handover',
+    description: 'Deployment, documentation and [PLACEHOLDER] days of fixes after launch.',
+    colour: 'ink',
+  },
+];
+/**
+ * The Skills Crossword. The grid is GENERATED from `entries` (see
+ * components/edition/ServicesSheet.jsx), never hand-placed.
+ *
+ *   row 0  . . . N . . . .      1 down  NEST
+ *   row 1  . . N E X T . .      2 across NEXT
+ *   row 2  . . . S . . . .      3 across PYTORCH
+ *   row 3  . P Y T O R C H      4 down  REACT
+ *   row 4  . . . . . E . .      5 across API
+ *   row 5  . . . . . A P I      6 across JWT
+ *   row 6  . . . . . C . .
+ *   row 7  . . . J W T . .
+ */
+export const crossword: Crossword = {
+  size: { rows: 8, cols: 8 },
+  entries: [
+    { id: 'nest', number: 1, direction: 'down', answer: 'NEST', row: 0, col: 3, projectId: 'elber',
+      clue: 'Backend framework running Elber\u2019s API (4)' },
+    { id: 'next', number: 2, direction: 'across', answer: 'NEXT', row: 1, col: 2, projectId: 'elber',
+      clue: 'Framework behind the Elber storefront (4)' },
+    { id: 'pytorch', number: 3, direction: 'across', answer: 'PYTORCH', row: 3, col: 1, projectId: 'sliit-research',
+      clue: 'Library that trained the traffic-signal AI (7)' },
+    { id: 'react', number: 4, direction: 'down', answer: 'REACT', row: 3, col: 5, projectId: 'ceylon-herb-care',
+      clue: 'UI library behind Ceylon Herb Care and the e-voting system (5)' },
+    { id: 'api', number: 5, direction: 'across', answer: 'API', row: 5, col: 5, projectId: 'finance-tracker',
+      clue: 'What the finance tracker exposes to its app (3)' },
+    { id: 'jwt', number: 6, direction: 'across', answer: 'JWT', row: 7, col: 3, projectId: 'lms',
+      clue: 'Token that guards role-based access in the LMS (3)' },
+  ],
+  toolbox: [
+    'TypeScript', 'React Native', 'Express', 'Laravel', 'MySQL', 'Firebase',
+    'Redis', 'Supabase', 'Docker', 'WebSockets', 'Jest', 'Figma',
+  ],
+};
+/**
+ * Awards, certificates and education (Hall of Fame, Step 6).
+ * Moved from the old "Academic Annals" / "Hall of Fame" sidebar (data/profile.js).
+ */
+export const awards: Award[] = [
+  {
+    id: 'idealize-2024',
+    title: 'Educational Achievement Certificate — IDEALIZE 2024 (Open Category Teams)',
+    issuer: 'AIESEC in University of Moratuwa',
+    year: '2024',
+  },
+  {
+    id: 'python-beginners',
+    title: 'Python for Beginners Certificate',
+    issuer: 'CODL, University of Moratuwa',
+  },
+  {
+    id: 'python-programming',
+    title: 'Python Programming E-Certificate',
+    issuer: 'CODL, University of Moratuwa',
+  },
+  {
+    id: 'bsc-sliit',
+    title: 'BSc (Hons) in Information Technology Specialization in Software Engineering',
+    issuer: 'Sri Lanka Institute of Information Technology (SLIIT)',
+    year: '2022 – Expected 2026',
+    detail: 'Education',
+  },
+];
+export const letters: Letter[] = [];

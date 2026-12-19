@@ -97,18 +97,20 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
                 <span>By Sandeep Kahawaththa</span>
                 <span className="hidden md:inline">•</span>
                 <span>{project.role}</span>
-                {project.category && (
+                {project.kicker && (
                   <>
                     <span className="hidden md:inline">•</span>
-                    <span>{project.category}</span>
+                    <span>{project.kicker}</span>
                   </>
                 )}
               </div>
 
-              <div className="border-2 border-black p-1 mb-8 relative">
-                <img src={project.image} alt={`Screenshot of ${project.title}`} className="w-full h-auto" />
-                <div className="absolute inset-0 bg-gray-200/30 mix-blend-multiply pointer-events-none"></div>
-              </div>
+              {project.image && (
+                <div className="border-2 border-black p-1 mb-8 relative">
+                  <img src={project.image.src} alt={project.image.alt} className="w-full h-auto" />
+                  <div className="absolute inset-0 bg-gray-200/30 mix-blend-multiply pointer-events-none"></div>
+                </div>
+              )}
 
               {project.stats && (
                 <div className="grid grid-cols-3 gap-3 mb-8">
@@ -122,25 +124,25 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
               )}
 
               <div className="columns-1 md:columns-2 gap-8 font-serif text-justify leading-relaxed">
-                <p className="drop-cap text-lg mb-4">{project.description}</p>
+                <p className="drop-cap text-lg mb-4">{project.description ?? project.summary}</p>
                 <div className="mt-6 p-4 bg-gray-100 border-l-4 border-black">
                    <span className="font-bold uppercase text-xs tracking-widest block mb-2">Technical Stack</span>
                    <span className="flex flex-wrap gap-2">
-                     {project.tech.map(t => (
+                     {project.stack.map(t => (
                        <span key={t} className="text-[10px] border border-black bg-white px-2 py-0.5 font-mono uppercase">{t}</span>
                      ))}
                    </span>
                 </div>
-                {(project.github || project.link) && (
+                {(project.repoUrl || project.liveUrl) && (
                   <div className="mt-8 flex flex-col gap-4">
                     <h4 className="font-bold uppercase tracking-widest border-b border-black text-xs">Repository Access</h4>
-                    {project.github && (
-                      <a href={project.github} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent(`project-source-${slugify(project.title)}`)} className="bg-black text-white text-center py-3 text-xs font-bold uppercase tracking-widest hover:bg-red-600 transition-colors">
+                    {project.repoUrl && (
+                      <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent(`project-source-${slugify(project.title)}`)} className="bg-black text-white text-center py-3 text-xs font-bold uppercase tracking-widest hover:bg-red-600 transition-colors">
                         Visit Source Code &rarr;
                       </a>
                     )}
-                    {project.link && (
-                      <a href={project.link} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent(`project-demo-${slugify(project.title)}`)} className="border-2 border-black text-center py-3 text-xs font-bold uppercase tracking-widest hover:bg-black hover:text-white transition-colors">
+                    {project.liveUrl && (
+                      <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent(`project-demo-${slugify(project.title)}`)} className="border-2 border-black text-center py-3 text-xs font-bold uppercase tracking-widest hover:bg-black hover:text-white transition-colors">
                         View Live Demo &rarr;
                       </a>
                     )}

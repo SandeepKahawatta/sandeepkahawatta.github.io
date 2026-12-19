@@ -1,18 +1,8 @@
 import NewPortfolio from './components/NewPortfolio';
-import { profile, education, achievements } from './data/profile';
-import { skills } from './data/skills';
-import { experience } from './data/experience';
-import { projects } from './data/projects';
+import { profile } from './data/profile';
 
 const App = () => (
-  <NewPortfolio
-    projects={projects}
-    profile={profile}
-    skills={skills}
-    education={education}
-    achievements={achievements}
-    experience={experience}
-  />
+  <NewPortfolio profile={profile} />
 );
 
 export default App;

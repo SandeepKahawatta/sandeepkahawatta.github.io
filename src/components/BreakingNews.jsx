@@ -1,4 +1,7 @@
-const HEADLINES = "RESEARCH: NOVEL AI SIGNAL CONTROL CUTS SIMULATED URBAN TRAFFIC WAITING TIME BY 81.8% — ELBER E-COMMERCE PLATFORM LIVE IN PRODUCTION — MULTI-ROLE LMS SHIPS WITH REAL-TIME CHAT & ANTI-FRAUD QR ATTENDANCE — NOW ACCEPTING FREELANCE & FULL-TIME OPPORTUNITIES —";
+import { ticker } from '../content/edition';
+
+// Items come from content/edition.ts; the span below uppercases them to match the print look.
+const HEADLINES = `${ticker.join(' — ')} —`;
 
 const BreakingNews = () => {
   return (
@@ -12,7 +15,7 @@ const BreakingNews = () => {
       <div className="flex overflow-hidden w-full relative">
         <div className="animate-marquee whitespace-nowrap flex items-center gap-8 py-2">
           {[0, 1, 2].map((i) => (
-            <span key={i} className="text-sm font-mono tracking-wider">
+            <span key={i} className="text-sm font-mono tracking-wider uppercase">
               {HEADLINES}
             </span>
           ))}
