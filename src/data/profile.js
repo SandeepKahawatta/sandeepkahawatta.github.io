@@ -8,7 +8,7 @@ export const profile = {
   bio: "Results-driven Software Engineering graduate of SLIIT (2026) specializing in full-stack web and mobile development. Expert in the MERN stack, NestJS, TypeScript, and React Native with production-grade experience across web applications, LMS, mobile, e-commerce, and real-time dashboard platforms. Final-year researcher in Multi-Agent Reinforcement Learning and Graph Neural Networks, achieving an 81.8% reduction in simulated urban traffic waiting time.",
   contact: {
     phone: "+94 710 511 207",
-    email: "sandeepkahawatta9@gmail.com",
+    // email: lives in content/edition.ts (`contact.email`), the one place it is written
     linkedin: "https://www.linkedin.com/in/sandeep-kahawatta-a7b5a8216",
     github: "https://github.com/SandeepKahawatta"
   }

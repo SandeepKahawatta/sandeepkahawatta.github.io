@@ -1,7 +1,6 @@
 import { Component } from 'react';
 import MountFlag from './MountFlag';
-import { brand, frontPage } from '../content/edition';
-import { profile } from '../data/profile';
+import { brand, frontPage, contact } from '../content/edition';
 
 /**
  * What the visitor sees if the app crashes: the same "Late edition" notice as the static page's
@@ -9,7 +8,7 @@ import { profile } from '../data/profile';
  * styled by critical.css, so it needs nothing else to have loaded.
  */
 const LateEdition = () => {
-  const { email } = profile.contact;
+  const { email } = contact;
   return (
     <div className="ed-desk ed-desk--top">
       <MountFlag />

@@ -41,7 +41,7 @@ const tabLink = (tab, contact) => {
  * telegram form lie on the dark desk below it, outside the Sheet. All copy is in content/edition.ts.
  *
  * The form keeps the original behaviour: no backend, so submitting composes a mailto: link
- * to the profile email and opens the visitor's mail app. Nothing is stored.
+ * to the contact email (content/edition.ts) and opens the visitor's mail app. Nothing is stored.
  */
 const ContactSheet = ({ profile }) => {
   const c = contactSection;

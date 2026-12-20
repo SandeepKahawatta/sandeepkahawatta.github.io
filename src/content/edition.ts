@@ -953,6 +953,16 @@ export const awards: Award[] = [
  */
 export const letters: Letter[] = [];
 
+/**
+ * THE contact email: the one place the address is written. Everything reads it from here: the contact tabs and
+ * the telegram form's mailto, the footer, the crash notice (ErrorBoundary), the static shell's "Late edition"
+ * failsafe, and the JSON-LD in index.html (the {{CONTACT_EMAIL}} token, filled in by vite.config.js).
+ * Only files that cannot import it carry a typed copy: README.md and design-reference/ (not shipped).
+ */
+export const contact = {
+  email: 'sandeep@sandeepkahawatta.me',
+};
+
 /** A tear-off tab on the Wanted poster. `kind` picks the contact detail from the profile. */
 export interface ContactTab {
   id: string;
@@ -1042,7 +1052,7 @@ export const footerSection = {
     { label: 'Services', href: '#services' },
     { label: 'Contact', href: '#contact' },
   ] as FooterLink[],
-  /** Client call to action above the cut line. The email itself comes from profile.contact.email. */
+  /** Client call to action above the cut line. The email itself comes from `contact.email` above. */
   cta: {
     headline: 'Have a project worth printing?',
     button: 'Start a project \u2192',

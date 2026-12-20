@@ -4,16 +4,14 @@ import { defineConfig, transformWithEsbuild } from 'vite'
 import react from '@vitejs/plugin-react'
 import { renderShell } from './scripts/edition-shell.mjs'
 
-/** Loads src/content/edition.ts (and the contact email from src/data/profile.js) for the HTML plugins. */
+/** Loads src/content/edition.ts (text, and `contact.email`) for the HTML plugins. */
 async function loadContent() {
   const source = readFileSync(new URL('./src/content/edition.ts', import.meta.url), 'utf8')
     // image imports are stubbed: only the text is needed
     .replace(/^import (\w+) from '[^']+';?$/gm, "const $1 = '';")
   const { code } = await transformWithEsbuild(source, 'edition.ts', { loader: 'ts' })
   const edition = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'))
-  const profileSource = readFileSync(new URL('./src/data/profile.js', import.meta.url), 'utf8')
-  const { profile } = await import('data:text/javascript;base64,' + Buffer.from(profileSource).toString('base64'))
-  return { ...edition, email: profile.contact.email }
+  return { ...edition, email: edition.contact.email }
 }
 
 /**
@@ -26,7 +24,9 @@ function editionShell() {
   return {
     name: 'edition-shell',
     async transformIndexHtml(html) {
-      return html.replace(placeholder, renderShell(await loadContent()))
+      const content = await loadContent()
+      // {{CONTACT_EMAIL}} (the JSON-LD in index.html) is filled in from content/edition.ts, like the shell
+      return html.replace(placeholder, renderShell(content)).replaceAll('{{CONTACT_EMAIL}}', content.email)
     },
   }
 }
