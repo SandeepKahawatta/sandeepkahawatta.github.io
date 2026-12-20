@@ -18,6 +18,8 @@ const TACK_R = 4.5; // fallback tack (used only where an item cannot fit); a cli
 const TACK_MARGIN = 10; // a pin sits at least this far from any paper: bare cork
 const MIN_ANGLE = 25; // strings leaving one pin or tack part by at least this many degrees
 const BEAM = 8;
+const ARM_MARGIN = '150% 0px 150% 0px'; // the board is measured and followed only from this close (1.5 viewports)
+const FONTS_EVENT = 'ed:fonts'; // lib/boot.js (FONTS_EVENT) fires it after the late fonts have been added in one batch
 
 const PIN_DROP = 6; // an item's pin is this far below its top edge
 const ITEM_CLEAR = 8; // an item stays this far from every text, link and screenshot
@@ -510,8 +512,29 @@ const RedString = ({ web }) => {
     typeof window === 'undefined' || typeof IntersectionObserver === 'undefined' || prefersReduced() ? 'done' : 'idle'
   );
 
+  // ---- armed: no work at all until the board is within 1.5 viewports of the screen ----
+  // (the web is measured, planned and followed with every hover/scroll frame: nothing to do for a board far away)
+  const [armed, setArmed] = useState(() => typeof window === 'undefined' || typeof IntersectionObserver === 'undefined');
+  useEffect(() => {
+    if (armed) return undefined;
+    const board = svgRef.current?.parentElement;
+    if (!board) return undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setArmed(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: ARM_MARGIN }
+    );
+    io.observe(board);
+    return () => io.disconnect();
+  }, [armed]);
+
   // ---- measure, plan ----
   useEffect(() => {
+    if (!armed) return undefined;
     const svg = svgRef.current;
     const board = svg?.parentElement;
     if (!board) return undefined;
@@ -521,6 +544,8 @@ const RedString = ({ web }) => {
 
     const measure = () => {
       if (cancelled) return;
+      // Hidden by CSS below 1080px: nothing to plan (it measures again when the board is resized past that)
+      if (!svg.getClientRects().length) return;
       // Never recalculate while the reader is hovering a clipping
       if (board.querySelector('.ed-clip:hover')) {
         timer = window.setTimeout(measure, DEBOUNCE_MS);
@@ -610,14 +635,16 @@ const RedString = ({ web }) => {
     ro.observe(board);
     board.addEventListener('load', schedule, true); // image loads (capture: load does not bubble)
     document.fonts?.ready.then(schedule);
+    window.addEventListener(FONTS_EVENT, schedule); // the late fonts went in (lib/boot.js: loadLateFonts)
 
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
       ro.disconnect();
       board.removeEventListener('load', schedule, true);
+      window.removeEventListener(FONTS_EVENT, schedule);
     };
-  }, [web]);
+  }, [web, armed]);
 
   // ---- draw in once, when the board comes into view ----
   useEffect(() => {
@@ -649,6 +676,7 @@ const RedString = ({ web }) => {
 
   // ---- live: the pin heads, strings, texture and loops follow the clippings' pins (hover lift, scroll-in) ----
   useEffect(() => {
+    if (!armed) return undefined;
     const svg = svgRef.current;
     const board = svg?.parentElement;
     if (!board) return undefined;
@@ -657,9 +685,13 @@ const RedString = ({ web }) => {
     let raf = 0;
     let until = 0;
 
+    // Reads first, writes after: one layout read pass, then one write pass (no style or layout recalculation
+    // forced in between, as it was when each pin was read and its head written in turn).
     const paint = () => {
+      if (!svg.getClientRects().length) return; // hidden by CSS (narrow screens)
       const b = board.getBoundingClientRect();
       const live = {};
+      const heads = [];
       board.querySelectorAll('[data-string-pin]').forEach((el) => {
         const pin = el.querySelector(':scope > .ed-clip__pin');
         if (!pin) return;
@@ -667,11 +699,13 @@ const RedString = ({ web }) => {
         const at = { x: r.left + r.width / 2 - b.left, y: r.top + r.height / 2 - b.top };
         live[el.dataset.stringPin] = at;
         const head = headRefs.current[el.dataset.stringPin];
-        if (head) {
-          head.style.transform = `translate(${fmt(at.x - 9)}px, ${fmt(at.y - 9)}px)`;
-          head.style.opacity = getComputedStyle(el).opacity;
-          head.style.setProperty('--pin', getComputedStyle(pin).getPropertyValue('--pin'));
-        }
+        if (head) heads.push({ head, at, opacity: getComputedStyle(el).opacity, pinColour: getComputedStyle(pin).getPropertyValue('--pin') });
+      });
+      // ---- writes ----
+      heads.forEach(({ head, at, opacity, pinColour }) => {
+        head.style.transform = `translate(${fmt(at.x - 9)}px, ${fmt(at.y - 9)}px)`;
+        head.style.opacity = opacity;
+        head.style.setProperty('--pin', pinColour);
       });
       // the clippings' own CSS pins give way to the heads drawn above the string (CSS, wide screens only)
       if (Object.values(headRefs.current).some(Boolean)) board.setAttribute('data-pins-drawn', '');
@@ -733,7 +767,7 @@ const RedString = ({ web }) => {
       window.removeEventListener('resize', onScroll);
       board.removeAttribute('data-pins-drawn');
     };
-  }, []);
+  }, [armed]);
   // a new plan: read the live positions again
   useEffect(() => {
     model.current.kick();

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, MotionConfig, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
-import { processSection, processSteps } from '../../content/edition';
+import { processSection, processSteps } from '../../content/edition-below';
 import { BEAT, CARD_BEATS, DIR, FADE } from './pressRunBeats';
 import { StageCard, CtaBlock } from './pressRunParts';
 

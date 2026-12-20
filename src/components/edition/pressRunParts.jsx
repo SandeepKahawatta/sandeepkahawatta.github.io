@@ -1,4 +1,4 @@
-import { processCta, processSection } from '../../content/edition';
+import { processCta, processSection } from '../../content/edition-below';
 import { trackEvent } from '../../lib/analytics';
 import { CARD_BEATS } from './pressRunBeats';
 

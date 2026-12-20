@@ -1,4 +1,4 @@
-import { contactSection } from '../../content/edition';
+import { contactSection } from '../../content/edition-below';
 
 /**
  * Postmark: a ring of text with wavy cancellation lines. Decorative only.

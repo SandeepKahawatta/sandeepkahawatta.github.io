@@ -1,6 +1,6 @@
 import Sheet from './Sheet';
 import { trackEvent } from '../../lib/analytics';
-import { servicesSection, services, crossword, awards, cvAvailable } from '../../content/edition';
+import { servicesSection, services, crossword, awards, cvAvailable } from '../../content/edition-below';
 
 /**
  * Build the crossword grid from the entries. Nothing is hand-placed: each

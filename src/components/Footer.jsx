@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Github, Linkedin, Mail, Scissors } from 'lucide-react';
 import { trackEvent } from '../lib/analytics';
-import { footerSection, cvAvailable } from '../content/edition';
+import { footerSection, cvAvailable } from '../content/edition-below';
 
 const FRONT_ID = 'front';
 const FLIGHT_MS = 600;

@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import './case-article.css';
 import Halftone from './edition/Halftone';
-import { caseArticle as t, letters, projectKindLabel } from '../content/edition';
+import { caseArticle as t, letters, projectKindLabel } from '../content/edition-below';
 import { nextProject } from '../lib/caseRoute';
 import { slugify, trackEvent } from '../lib/analytics';
 

@@ -1,5 +1,5 @@
 import { Clipping, Halftone, Stamp } from './index';
-import { research } from '../../content/edition';
+import { research } from '../../content/edition-below';
 import { findProject } from '../../lib/caseRoute';
 
 /**

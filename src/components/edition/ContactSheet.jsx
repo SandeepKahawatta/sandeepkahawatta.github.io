@@ -3,7 +3,8 @@ import Sheet from './Sheet';
 import Envelope from './Envelope';
 import { trackEvent } from '../../lib/analytics';
 import { buildBrief, buildMailto, buildSubject } from '../../lib/mailto';
-import { contact as contactConfig, contactSection, letters } from '../../content/edition';
+import { contact as contactConfig } from '../../content/edition';
+import { contactSection, letters } from '../../content/edition-below';
 
 /** A letter is printed only if it has a real quote AND a real author (never a placeholder). */
 const isReal = (text) => typeof text === 'string' && text.trim() !== '' && !text.includes('[PLACEHOLDER]');

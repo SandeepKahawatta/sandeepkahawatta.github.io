@@ -143,7 +143,7 @@
        paints with (src/fonts.css, inlined by the edition-critical plugin): the headline and deck (Playfair 900 and
        italic), the masthead subset, the date row / nav / kicker / buttons (Courier Prime 700) and the ticker items
        (400), the ticker label subset, the pen note (Caveat) and, from 1024px up only, the "above the fold" note
-       (Special Elite). Everything else (src/fonts-late.css) is declared after first render, when the browser is idle. -->
+       (Special Elite). Everything else (LATE_FONTS in src/lib/boot.js) is loaded after first render with the FontFace API and added in one batch. -->
   <link rel="preload" href="/fonts/playfair-display.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/playfair-display-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/newsreader-masthead.woff2" as="font" type="font/woff2" crossorigin>

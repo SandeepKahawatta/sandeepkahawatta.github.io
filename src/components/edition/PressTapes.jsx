@@ -1,4 +1,4 @@
-import { caseBoard } from '../../content/edition';
+import { caseBoard } from '../../content/edition-below';
 
 const SEP = ' \u25AA ';
 

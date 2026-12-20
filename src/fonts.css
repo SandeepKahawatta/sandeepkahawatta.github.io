@@ -2,7 +2,8 @@
    edition-critical plugin in vite.config.js, so text never waits on a stylesheet. Only the faces the first screen
    paints with are declared here: Playfair Display, Courier Prime 400/700, Caveat, the two small header subsets
    (masthead, ticker label), Special Elite on desktop (the "above the fold" note), and the metric-matched fallbacks.
-   Everything else is in fonts-late.css, injected after the page has mounted (see loadLateFonts in lib/boot.js).
+   Everything else (Source Serif 4, the full Newsreader, Special Elite on phones) is loaded after the first render
+   with the FontFace API, in one batch (loadLateFonts in lib/boot.js).
    The files are subset to the characters the site uses by `npm run fonts` (scripts/build-fonts.mjs), which also
    rewrites the two unicode-range lines below. Preloaded in index.html: the same set. */
 @font-face { font-family: "Caveat"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/caveat-700.woff2") format("woff2"); }
@@ -37,5 +38,5 @@
 @font-face { font-family: "Playfair Fallback Android"; font-style: italic; font-weight: 400 900; src: local("Noto Serif Italic"), local("NotoSerif-Italic"); size-adjust: 91%; ascent-override: 118.9%; descent-override: 27.6%; line-gap-override: 0%; }
 @font-face { font-family: "Playfair Fallback Android"; font-style: normal; font-weight: 700 900; src: local("Noto Serif Bold"), local("NotoSerif-Bold"); size-adjust: 98.2%; ascent-override: 110.2%; descent-override: 25.6%; line-gap-override: 0%; }
 @font-face { font-family: "Caveat Fallback Android"; font-style: normal; font-weight: 700; src: local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 75.8%; ascent-override: 126.6%; descent-override: 39.6%; line-gap-override: 0%; }
-/* Special Elite is only above the fold from 1024px up (the "above the fold" note); on phones it is in fonts-late.css. */
+/* Special Elite is only above the fold from 1024px up (the "above the fold" note); on phones it is added late by loadLateFonts (lib/boot.js). */
 @media (min-width: 1024px) { @font-face { font-family: "Special Elite"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/special-elite-400.woff2") format("woff2"); } }

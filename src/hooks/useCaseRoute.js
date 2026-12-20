@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { caseIdFromHash, findProject, hashFor, nextProject, stripHash } from '../lib/caseRoute';
+import { caseDataReady, caseIdFromHash, findProject, hashFor, loadCaseData, nextProject, stripHash } from '../lib/caseRoute';
 import { slugify, trackCaseEvent, trackEvent } from '../lib/analytics';
 
 /**
@@ -57,6 +57,7 @@ export const useCaseRoute = ({ ready }) => {
     const from = live.current.activeId;
     if (!from || live.current.closing) return;
     const to = nextProject(from);
+    if (!to) return;
     trackCaseEvent('click_next_story', from);
     trackCaseEvent('open_case', to.id);
     window.history.replaceState({ ...window.history.state, edCase: to.id }, '', hashFor(to.id));
@@ -89,15 +90,11 @@ export const useCaseRoute = ({ ready }) => {
     }
   }, []);
 
-  // Back / Forward and a hand-edited hash: the hash decides
+  // Back / Forward and a hand-edited hash: the hash decides. The projects are in a lazy chunk, so an id is looked up
+  // once that has loaded (at once, when it already has).
   useEffect(() => {
-    const sync = () => {
-      const id = caseIdFromHash();
+    const apply = (id) => {
       const { activeId: current, closing: isClosing } = live.current;
-      if (id === null) {
-        if (current && !isClosing) setClosing('fold');
-        return;
-      }
       const project = findProject(id);
       if (!project) {
         stripHash();
@@ -112,6 +109,20 @@ export const useCaseRoute = ({ ready }) => {
         show(project.id);
       }
     };
+    const sync = () => {
+      const id = caseIdFromHash();
+      if (id === null) {
+        const { activeId: current, closing: isClosing } = live.current;
+        if (current && !isClosing) setClosing('fold');
+        return;
+      }
+      if (caseDataReady()) return apply(id);
+      loadCaseData()
+        .catch(() => {})
+        .then(() => {
+          if (caseIdFromHash() === id) apply(id); // the hash may have moved on meanwhile
+        });
+    };
     window.addEventListener('popstate', sync);
     window.addEventListener('hashchange', sync);
     return () => {
@@ -125,20 +136,28 @@ export const useCaseRoute = ({ ready }) => {
     if (!ready) return undefined;
     const id = caseIdFromHash();
     if (id === null) return undefined;
-    const project = findProject(id);
-    if (!project) {
-      stripHash();
-      return undefined;
-    }
-    window.history.replaceState({ edCase: project.id, deep: true }, '', hashFor(project.id));
+    let first = 0;
     let second = 0;
-    const first = window.requestAnimationFrame(() => {
-      second = window.requestAnimationFrame(() => {
-        trackCaseEvent('open_case', project.id);
-        show(project.id);
+    let cancelled = false;
+    loadCaseData()
+      .catch(() => {})
+      .then(() => {
+        if (cancelled) return;
+        const project = findProject(id);
+        if (!project) {
+          stripHash();
+          return;
+        }
+        window.history.replaceState({ edCase: project.id, deep: true }, '', hashFor(project.id));
+        first = window.requestAnimationFrame(() => {
+          second = window.requestAnimationFrame(() => {
+            trackCaseEvent('open_case', project.id);
+            show(project.id);
+          });
+        });
       });
-    });
     return () => {
+      cancelled = true;
       window.cancelAnimationFrame(first);
       window.cancelAnimationFrame(second);
     };

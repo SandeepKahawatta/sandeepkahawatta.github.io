@@ -7,11 +7,15 @@ import App from './App.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import MountFlag from './components/MountFlag.jsx'
 import { captureBootSheet } from './lib/entrance'
-import { loadLateFonts, whenShellPainted, whenStylesReady } from './lib/boot'
+import { whenShellPainted, whenStylesReady } from './lib/boot'
 import { installChunkReload } from './lib/chunkLoad'
+import { installScrollMemory } from './lib/scrollMemory'
 
 // A stale deploy (a lazy chunk that no longer exists) reloads the page once; see lib/chunkLoad.js
 installChunkReload()
+
+// A reload or Back/Forward puts the visitor back where they were (the sections below the fold mount later)
+installScrollMemory()
 
 // Remember how far the static shell's entrance has got, so the real sheet can carry on from there
 captureBootSheet()
@@ -28,6 +32,4 @@ Promise.all([whenStylesReady(), whenShellPainted()]).then(() => {
       </ErrorBoundary>
     </StrictMode>,
   )
-  // The fonts the first screen does not use are declared (and so fetched) only now, once the browser is idle
-  loadLateFonts()
 })

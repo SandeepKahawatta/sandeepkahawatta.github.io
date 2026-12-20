@@ -1,6 +1,6 @@
 import { Clipping, Halftone, Plate } from './index';
 import RedString from './RedString';
-import { caseBoard, projects } from '../../content/edition';
+import { caseBoard, projects } from '../../content/edition-below';
 import { trackEvent, slugify } from '../../lib/analytics';
 
 const byId = (id) => projects.find((p) => p.id === id);

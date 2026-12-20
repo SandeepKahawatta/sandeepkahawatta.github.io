@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { processSection, processSteps } from '../../content/edition';
+import { processSection, processSteps } from '../../content/edition-below';
 import { BEATS, CARD_BEATS, DIR, POSTER_ALT, STILL_ALT } from './pressRunBeats';
 import { CtaBlock, StageCard, StaticIntro } from './pressRunParts';
 import SectionBoundary, { SectionError } from '../SectionBoundary';
