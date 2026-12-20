@@ -7,7 +7,7 @@ import { brand, masthead, navCta, availability } from '../content/edition';
 /**
  * The masthead, printed on the front-page sheet (rendered inside FrontPage's <Sheet>):
  *   date row, "The Daily Dev", thick rule, section index (nav row), breaking-news strip.
- * Type and layout are the old header's; the paper, margins and crease now belong to the sheet.
+ * Type and layout are the old header's; the paper, margins and fold now belong to the sheet.
  * The nav row is not sticky: the condensed bar in Navbar.jsx takes over once this scrolls away.
  */
 const Header = ({ theme, onToggleTheme, activeSection }) => {

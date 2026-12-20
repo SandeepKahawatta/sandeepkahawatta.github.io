@@ -9,7 +9,8 @@ import profileImage from '../../assets/my/profile.webp';
 /**
  * Page A1: the front page. The whole sheet is one newspaper: the masthead (date row, title,
  * section index, breaking-news strip) is printed at the top of it, then the story.
- * The fold crease and the NOW BOOKING ribbon belong to the sheet, so they cover the masthead too.
+ * The paper texture and the NOW BOOKING ribbon belong to the sheet, so they cover the masthead too.
+ * The fold lies in the gap under the byline bar, so the first screen ends on a fold.
  * All copy comes from content/edition.ts.
  */
 const FrontPage = ({ theme, onToggleTheme, activeSection }) => {
@@ -22,7 +23,7 @@ const FrontPage = ({ theme, onToggleTheme, activeSection }) => {
   }, []);
 
   return (
-    <Sheet as="section" id="front" crease className="ed-front" aria-labelledby="front-headline" ref={sheetRef}>
+    <Sheet as="section" id="front" paper className="ed-front" aria-labelledby="front-headline" ref={sheetRef}>
       <div className="ed-front__masthead">
         <Header theme={theme} onToggleTheme={onToggleTheme} activeSection={activeSection} />
       </div>
@@ -67,6 +68,18 @@ const FrontPage = ({ theme, onToggleTheme, activeSection }) => {
               {c.actions.secondary.label}
             </a>
           </div>
+
+          {/* The fold, in the gap under the bar (decorative; same markup as the static shell) */}
+          <span className="ed-fold" aria-hidden="true">
+            <span className="ed-fold__shadow" />
+            <span className="ed-fold__ridge" />
+            <span className="ed-fold__dip ed-fold__dip--l" />
+            <span className="ed-fold__dip ed-fold__dip--r" />
+            <span className="ed-fold__note">
+              <span>▲</span>
+              <span>above the fold</span>
+            </span>
+          </span>
         </div>
 
         {/* 4. Three columns */}

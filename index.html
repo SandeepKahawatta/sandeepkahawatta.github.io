@@ -42,6 +42,13 @@
       } catch (e) { /* storage unavailable: no entrance */ }
     })();
   </script>
+  <!-- Paper texture: the big layers (grain, warm edges) fade in after the first frame, so they cannot
+       delay the first paint (see "PAPER AND THE FOLD" in critical.css). -->
+  <script>
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { document.documentElement.classList.add('ed-paper-ready'); });
+    });
+  </script>
   <!-- Failsafe. The static first paint is already a complete, readable page, so slowness is never a
        failure. Only a REAL failure of the page script shows "Late edition: please refresh": the main
        module failing to load, or an uncaught error of ours before React mounted (src/main.jsx sets

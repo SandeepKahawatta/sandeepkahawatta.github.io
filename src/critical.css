@@ -214,7 +214,8 @@ body {
    (kicker, headline, deck, byline, buttons)
    ============================================================ */
 
-/* Fold crease: a soft shadow, not a line. z-index -1 inside the Sheet's own
+/* Fold crease of the case article's paper (the front page has its own fold, see PAPER AND THE FOLD below):
+   a soft shadow, not a line. z-index -1 inside the paper's own
    stacking context (isolation: isolate) = above the paper, below all content. */
 .ed-sheet__crease {
   position: absolute;
@@ -410,7 +411,9 @@ body {
   .ed-front__pen { margin-top: 10px; line-height: 0.8; }
   .ed-front__deck { max-width: none; margin-top: 16px; }
   .ed-front__bar {
+    position: relative; /* anchors the fold (.ed-fold) */
     margin-top: 16px;
+    margin-bottom: 52px; /* room for the fold: 12px clear of the bar and of the portrait's tape */
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -957,3 +960,172 @@ html:not(.ed-enter) .ed-front__stamp.ed-stamp--animate {
 .ed-late-note a { text-decoration: underline; text-underline-offset: 3px; }
 .ed-late-note .ed-btn { min-height: 44px; padding: 0 18px; font-size: 13px; }
 
+
+/* ============================================================
+   PAPER AND THE FOLD (10E): the front sheet reads as real paper. Grain, warmer edges and one lifted
+   corner (tablet and up), and a horizontal fold in the gap between the byline bar and the three columns
+   (desktop). Markup: .ed-paper in Sheet.jsx, .ed-fold in FrontPage.jsx, both printed into the static
+   shell by scripts/edition-shell.mjs.
+   Every layer is decorative (aria-hidden, no pointer events) and sits at z-index -1 inside the Sheet:
+   above the paper, BEHIND all text, buttons and the ticker. Nothing here animates or takes up layout
+   (the one layout change is the bar's margin, in the front-page rules above).
+   ============================================================ */
+:root {
+  --ed-fold-rgb: 70 48 20;      /* the shade of the fold's shadow: warm brown on day paper */
+  --ed-fold-peak: 0.075;        /* darkest point of the shadow, as a share of the paper */
+  --ed-fold-side: 0.045;
+  --ed-grain-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .43 0 0 0 0 .31 0 0 0 0 .16 1.4 0 0 0 -.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --ed-grain-a: 0.17;
+  --ed-warm-a: rgb(150 105 40 / 0.06);
+  --ed-warm-b: rgb(150 105 40 / 0.05);
+  /* The desk as it looks just outside the sheet's side edge and top-left corner (desk + the sheet's own
+     shadow): the notches in the outline are painted in these, so no seam shows. Sampled from screenshots. */
+  --ed-edge-s: #141311;
+  --ed-edge-c: #1A1815;
+  --ed-flap-a: #FFFFFF;
+  --ed-flap-b: #EFE9DB;
+  --ed-flap-shadow: rgb(0 0 0 / 0.38);
+}
+html.dark {
+  --ed-fold-rgb: 0 0 0;
+  --ed-fold-peak: 0.10;         /* Night Ed.: shadow only, never more than 10% darker than the paper */
+  --ed-fold-side: 0.05;
+  --ed-grain-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .9 0 0 0 0 .84 1.4 0 0 0 -.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --ed-grain-a: 0.03;
+  /* edges warm but never lighter than the paper */
+  --ed-warm-a: rgb(50 28 6 / 0.14);
+  --ed-warm-b: rgb(50 28 6 / 0.10);
+  --ed-edge-s: #070706;
+  --ed-edge-c: #0A0908;
+  --ed-flap-a: #302C26;
+  --ed-flap-b: #25221D;
+  --ed-flap-shadow: rgb(0 0 0 / 0.6);
+}
+
+.ed-paper,
+.ed-fold { display: none; }
+
+/* ---- Tablet and up: grain, warmer edges, the lifted corner ---- */
+@media (min-width: 768px) {
+  .ed-paper {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .ed-paper > span { position: absolute; display: block; }
+
+  /* Grain and warm edges are the costly layers to paint: they fade in just after the first frame (index.html
+     adds html.ed-paper-ready), so the first paint, and LCP, never wait for them */
+  .ed-paper__warm,
+  .ed-paper__grain { opacity: 0; transition: opacity 0.3s ease-out; }
+  html.ed-paper-ready .ed-paper__warm { opacity: 1; }
+  html.ed-paper-ready .ed-paper__grain { opacity: var(--ed-grain-a); }
+  @media (prefers-reduced-motion: reduce) {
+    .ed-paper__warm,
+    .ed-paper__grain { transition: none; }
+  }
+
+  .ed-paper__warm {
+    inset: 0;
+    box-shadow: inset 0 0 90px 0 var(--ed-warm-a), inset 0 0 12px 0 var(--ed-warm-b);
+  }
+  /* A small tiled fractal-noise SVG (data URI, ~0.5 KB), tinted per edition and kept very faint */
+  .ed-paper__grain {
+    inset: 0;
+    background-image: var(--ed-grain-img);
+    background-size: 220px 220px;
+  }
+
+  /* The lifted corner (top left, on the first screen): the corner of the sheet is missing (the desk shows)
+     and the little flap that curled up has its own shadow */
+  .ed-paper__lift { top: 0; left: 0; width: 30px; height: 30px; }
+  .ed-paper__lift::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--ed-edge-c);
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+  }
+  .ed-paper__lift::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom right, transparent 49.4%, var(--ed-flap-a) 50.4%, var(--ed-flap-b) 100%);
+    filter: drop-shadow(-1px 2px 2px var(--ed-flap-shadow));
+  }
+}
+
+/* ---- Desktop: the fold, in the gap under the byline bar (the bar's margin makes the room: 12px of
+   clearance on each side of the 8px fold core, tape of the portrait included) ---- */
+@media (min-width: 1024px) {
+  .ed-fold {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    left: calc(-1 * var(--pad));
+    width: calc(100% + 2 * var(--pad)); /* the full width of the sheet */
+    top: calc(100% + 17px);
+    height: 0;
+  }
+  .ed-fold > span { position: absolute; display: block; }
+
+  /* Shadow below the ridge (the lower half dips), a whisper above it */
+  .ed-fold__shadow {
+    left: 0;
+    right: 0;
+    top: -30px;
+    height: 90px;
+    background: linear-gradient(180deg,
+      transparent 0%,
+      rgb(var(--ed-fold-rgb) / 0.012) 16%,
+      rgb(var(--ed-fold-rgb) / calc(var(--ed-fold-side) * 0.5)) 28%,
+      rgb(var(--ed-fold-rgb) / var(--ed-fold-peak)) 34%,
+      rgb(var(--ed-fold-rgb) / calc(var(--ed-fold-peak) * 0.6)) 46%,
+      rgb(var(--ed-fold-rgb) / calc(var(--ed-fold-peak) * 0.28)) 66%,
+      rgb(var(--ed-fold-rgb) / 0.010) 86%,
+      transparent 100%);
+  }
+  /* The ridge catches the light: a hairline, Day Ed. only */
+  .ed-fold__ridge {
+    left: 0;
+    right: 0;
+    top: -2px;
+    height: 4px;
+    background: linear-gradient(180deg, transparent, rgb(255 255 255 / 0.85) 40%, rgb(255 255 255 / 0.5) 60%, transparent);
+  }
+  html.dark .ed-fold__ridge { display: none; }
+
+  /* The sheet's outline at both ends of the fold: a small kink, and each half leaning about 0.15 deg
+     (0.3 deg between them). Painted in the desk's colour over the paper's edge. */
+  .ed-fold__dip {
+    top: -600px;
+    height: 1200px;
+    width: 6px;
+    background: var(--ed-edge-s);
+    clip-path: polygon(0 0, 1.6px calc(50% - 5px), 4.2px calc(50% - 1.5px), 4.2px calc(50% + 1.5px), 1.6px calc(50% + 5px), 0 100%);
+  }
+  .ed-fold__dip--l { left: 0; }
+  .ed-fold__dip--r { right: 0; transform: scaleX(-1); }
+
+  /* Margin note on the desk, left of the sheet, reading down and ending just above the fold */
+  .ed-fold__note {
+    left: -22px;
+    bottom: 8px;
+    width: 16px;
+    height: 132px; /* fixed: the text may shift when the typewriter font arrives, the box may not (CLS) */
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--ed-type);
+    font-size: 12px;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    color: #A89F90; /* Night Ed. muted, on the desk in both editions (6.7:1 on #1C1A17) */
+  }
+  .ed-fold__note > span:last-child { writing-mode: vertical-rl; }
+}

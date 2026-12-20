@@ -23,6 +23,16 @@ const icon = (name, className = '') =>
 // The date is filled in by the tiny script right after its span (the build cannot know the visitor's day)
 const DATE_FORMAT = "{weekday:'long',year:'numeric',month:'long',day:'numeric'}";
 
+// Paper texture and fold: same markup as PaperTexture (components/edition/Sheet.jsx) and the .ed-fold span in
+// components/edition/FrontPage.jsx. Decorative only.
+const PAPER =
+  `<span class="ed-paper" aria-hidden="true"><span class="ed-paper__warm"></span><span class="ed-paper__grain"></span>` +
+  `<span class="ed-paper__lift"></span></span>`;
+const FOLD =
+  `<span class="ed-fold" aria-hidden="true"><span class="ed-fold__shadow"></span><span class="ed-fold__ridge"></span>` +
+  `<span class="ed-fold__dip ed-fold__dip--l"></span><span class="ed-fold__dip ed-fold__dip--r"></span>` +
+  `<span class="ed-fold__note"><span>▲</span><span>above the fold</span></span></span>`;
+
 const LABEL_NIGHT = 'Switch to night edition (dark mode)';
 
 /** Theme toggle button: both editions of the label are present, html.dark shows the right one. */
@@ -48,7 +58,7 @@ export function renderShell(c) {
     `<a class="ed-skip" href="#front-content">${esc(masthead.skipLabel)}</a>`,
     `<div class="ed-desk ed-desk--top">`,
     `<section class="ed-sheet ed-front ed-boot" id="front" data-boot aria-labelledby="front-headline">`,
-    `<span class="ed-sheet__crease" aria-hidden="true"></span>`,
+    PAPER,
     // Inert (a <template> is never rendered or read as page text): the failsafe in index.html copies it
     // into the page only if the page script really failed to load or crashed
     `<template id="ed-late-tpl"><div class="ed-late-note" role="alert"><strong>Late edition: please refresh.</strong>` +
@@ -96,6 +106,7 @@ export function renderShell(c) {
       `<span>${esc(f.byline.role)}</span></div>`,
     `<div class="ed-front__actions"><a class="ed-btn ed-btn--red" href="${esc(f.actions.primary.href)}">${esc(f.actions.primary.label)}</a>` +
       `<a class="ed-btn" href="${esc(f.actions.secondary.href)}">${esc(f.actions.secondary.label)}</a></div>`,
+    FOLD,
     `</div></div>`,
     ribbon,
     `</section>`,
