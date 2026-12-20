@@ -1,12 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
 const DEBOUNCE_MS = 150;
-// Pins to join, as [from, to] data-string-pin ids
-const LINKS = [
-  ['elber', 'techart'],
-  ['techart', 'lms'],
-  ['elber', 'lms'],
-];
+// The string runs through the pins in reading order: [a, b, c] joins a-b and b-c
+const linksOf = (order) => order.slice(1).map((id, i) => [order[i], id]);
 
 /** Position of `el` inside `board`, from layout only (offset*), so it ignores
  *  every transform: hover lift, rotation and the scroll-in reveal. */
@@ -45,8 +41,8 @@ const curve = (a, b) => {
 };
 
 /**
- * One red string behind the clippings, joining their pins. Its parent is the
- * board (position: relative). Clippings opt in with data-string-pin="<id>".
+ * One red string behind the clippings, joining their pins in the order of `order` (ids).
+ * Its parent is the board (position: relative). Clippings opt in with data-string-pin="<id>".
  *
  * Pin positions come from layout, not from getBoundingClientRect, so the
  * result is the same whether a clipping is hovered, mid-reveal or at rest.
@@ -54,7 +50,7 @@ const curve = (a, b) => {
  * loading and when an image loads; never while a clipping is hovered.
  * Hidden below 1080px by CSS.
  */
-const RedString = () => {
+const RedString = ({ order }) => {
   const svgRef = useRef(null);
   const [geo, setGeo] = useState({ w: 0, h: 0, paths: [] });
 
@@ -77,7 +73,7 @@ const RedString = () => {
       board.querySelectorAll('[data-string-pin]').forEach((el) => {
         pins[el.dataset.stringPin] = pinPoint(el, board);
       });
-      const paths = LINKS.filter(([a, b]) => pins[a] && pins[b]).map(([a, b]) => curve(pins[a], pins[b]));
+      const paths = linksOf(order).filter(([a, b]) => pins[a] && pins[b]).map(([a, b]) => curve(pins[a], pins[b]));
       setGeo({ w: board.offsetWidth, h: board.offsetHeight, paths });
     };
     const schedule = () => {
@@ -97,7 +93,7 @@ const RedString = () => {
       ro.disconnect();
       board.removeEventListener('load', schedule, true);
     };
-  }, []);
+  }, [order]);
 
   return (
     <svg

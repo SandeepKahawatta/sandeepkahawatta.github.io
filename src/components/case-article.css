@@ -148,6 +148,8 @@
   aspect-ratio: 2 / 1;
   border: 1px solid var(--ed-ink);
 }
+/* AI concept illustrations are square: a wider window than the 2:1 of a screenshot */
+.ca__shot:not(.ca__shot--real) { aspect-ratio: 16 / 9; }
 .ca__shot > img {
   width: 100%;
   height: 100%;

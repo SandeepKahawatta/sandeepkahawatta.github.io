@@ -6,16 +6,32 @@ import { trackEvent, slugify } from '../../lib/analytics';
 const byId = (id) => projects.find((p) => p.id === id);
 const archive = projects.filter((p) => p.placement === 'archive');
 
-const Shot = ({ image, strength = 0.22, className = '' }) => (
-  <Halftone mono strength={strength} className={`ed-case__shot ${className}`.trim()}>
-    <img src={image.src} alt={image.alt} width="1024" height="640" loading="lazy" decoding="async" />
+/** A picture on a clipping. A real screenshot keeps its own shape (nothing is cropped away). */
+const Shot = ({ image, strength = 0.22, className = '', sizes }) => (
+  <Halftone
+    mono
+    strength={strength}
+    className={`ed-case__shot ${className}`.trim()}
+    style={image.width && image.height && !image.illustration ? { aspectRatio: `${image.width} / ${image.height}` } : undefined}
+  >
+    <img
+      src={image.src}
+      srcSet={image.srcSet}
+      sizes={image.srcSet ? sizes : undefined}
+      alt={image.alt}
+      width={image.width ?? 1024}
+      height={image.height ?? 640}
+      loading="lazy"
+      decoding="async"
+    />
+    {image.illustration && <span className="ed-illu">{caseBoard.illustrationTag}</span>}
   </Halftone>
 );
 
-/** A real screenshot if the project has one, otherwise the typographic plate (never an empty frame). */
-const Visual = ({ project, strength, className }) =>
+/** A real screenshot or an honestly-labelled illustration if the project has one, otherwise the typographic plate. */
+const Visual = ({ project, strength, className, sizes }) =>
   project.image ? (
-    <Shot image={project.image} strength={strength} className={className} />
+    <Shot image={project.image} strength={strength} className={className} sizes={sizes} />
   ) : (
     <Plate project={project} className={className} />
   );
@@ -52,17 +68,53 @@ const LiveLink = ({ project }) => (
   </a>
 );
 
+/** The two large clippings (GetRides, then Elber). */
+const LargeClipping = ({ project, rotate, pin, className, onOpen }) => (
+  <Clipping
+    as="article"
+    rotate={rotate}
+    pin={pin}
+    className={`ed-rv ${className}`}
+    paperClassName="ed-case ed-case--lead"
+    data-string-pin={project.id}
+  >
+    <div className="ed-case__top">
+      <span className="ed-case__tag ed-case__tag--red">{project.tag}</span>
+      <span className="ed-case__meta">
+        {project.kicker}
+        {project.role ? ` \u00B7 ${project.role}` : ''}
+      </span>
+    </div>
+    <h3 className="ed-case__headline ed-case__headline--lead">{project.headline}</h3>
+    {project.deck && <p className="ed-case__deck">{project.deck}</p>}
+    <Visual project={project} sizes="(min-width: 1081px) 640px, (min-width: 768px) 700px, 100vw" />
+    <p className="ed-case__body">{project.summary}</p>
+    {project.result && (
+      <p className="ed-case__result">
+        <strong>{caseBoard.resultLabel}:</strong> {project.result}
+      </p>
+    )}
+    <Stack items={project.stack.slice(0, 4)} />
+    <div className="ed-case__actions">
+      {project.liveUrl && <LiveLink project={project} />}
+      <CaseButton project={project} onOpen={onOpen} />
+    </div>
+  </Clipping>
+);
+
 /** Page B1: the cork Case Board (#work). All copy comes from content/edition.ts. */
 const CaseBoard = ({ onOpenProject }) => {
   const c = caseBoard;
-  const elber = byId('elber');
-  const techart = byId('techart-rfid');
-  const lms = byId('lms');
+  const [leadId, secondId, lmsId, techartId] = c.main;
+  const lead = byId(leadId);
+  const second = byId(secondId);
+  const lms = byId(lmsId);
+  const techart = byId(techartId);
 
   return (
     <section id="work" className="ed-board" aria-labelledby="board-title">
       <div className="ed-board__inner">
-        <RedString />
+        <RedString order={c.main} />
 
         {/* Pinned title */}
         <div className="ed-board__head">
@@ -79,83 +131,56 @@ const CaseBoard = ({ onOpenProject }) => {
         </div>
 
         <div className="ed-board__grid">
-          {/* Lead: Elber */}
+          {/* 1. Lead: GetRides */}
+          <LargeClipping project={lead} rotate="-1.5deg" pin="red" className="ed-board__a" onOpen={onOpenProject} />
+
+          {/* 2. Second large clipping: Elber */}
+          <LargeClipping project={second} rotate="1.6deg" pin="yellow" className="ed-board__b" onOpen={onOpenProject} />
+
+          {/* 3. LMS */}
           <Clipping
             as="article"
-            rotate="-1.5deg"
-            pin="red"
-            className="ed-rv ed-board__lead"
-            paperClassName="ed-case ed-case--lead"
-            data-string-pin="elber"
+            rotate="-1.8deg"
+            pin="cyan"
+            className="ed-rv ed-board__c"
+            paperClassName="ed-case"
+            data-string-pin={lms.id}
           >
-            <div className="ed-case__top">
-              <span className="ed-case__tag ed-case__tag--red">{elber.tag}</span>
-              <span className="ed-case__meta">
-                {elber.kicker} {'\u00B7'} {elber.role}
-              </span>
-            </div>
-            <h3 className="ed-case__headline ed-case__headline--lead">{elber.headline}</h3>
-            <p className="ed-case__deck">{elber.deck}</p>
-            <Visual project={elber} />
-            <p className="ed-case__body">{elber.summary}</p>
-            {elber.result && (
-              <p className="ed-case__result">
-                <strong>{c.resultLabel}:</strong> {elber.result}
-              </p>
-            )}
-            <Stack items={elber.stack.slice(0, 4)} />
+            <p className="ed-case__kicker">
+              {lms.kicker} {'\u00B7'} {lms.role}
+            </p>
+            <h3 className="ed-case__headline">{lms.headline}</h3>
+            <Visual project={lms} strength={0.2} className="ed-case__shot--lms" sizes="(min-width: 1081px) 400px, (min-width: 768px) 50vw, 100vw" />
+            <p className="ed-case__body">{lms.summary}</p>
             <div className="ed-case__actions">
-              <LiveLink project={elber} />
-              <CaseButton project={elber} onOpen={onOpenProject} />
+              <CaseButton project={lms} onOpen={onOpenProject} />
             </div>
           </Clipping>
 
-          <div className="ed-board__col">
-            {/* Techart */}
-            <Clipping
-              as="article"
-              rotate="2.2deg"
-              pin="blue"
-              className="ed-rv"
-              paperClassName="ed-case ed-case--alt"
-              data-string-pin="techart"
-            >
-              <div className="ed-case__top">
-                <span className="ed-case__tag ed-case__tag--ink">{techart.tag}</span>
-                <span className="ed-case__meta">{techart.role}</span>
-              </div>
-              <h3 className="ed-case__headline">{techart.headline}</h3>
-              <p className="ed-case__body">{techart.summary}</p>
-              <Stack items={techart.stack} />
-              <div className="ed-case__actions">
-                <CaseButton project={techart} onOpen={onOpenProject} />
-              </div>
-            </Clipping>
-
-            {/* LMS */}
-            <Clipping
-              as="article"
-              rotate="-1.8deg"
-              pin="yellow"
-              className="ed-rv"
-              paperClassName="ed-case"
-              data-string-pin="lms"
-            >
-              <p className="ed-case__kicker">
-                {lms.kicker} {'\u00B7'} {lms.role}
-              </p>
-              <h3 className="ed-case__headline">{lms.headline}</h3>
-              <Visual project={lms} strength={0.2} className="ed-case__shot--lms" />
-              <p className="ed-case__body">{lms.summary}</p>
-              <div className="ed-case__actions">
-                <CaseButton project={lms} onOpen={onOpenProject} />
-              </div>
-            </Clipping>
-          </div>
+          {/* 4. Techart */}
+          <Clipping
+            as="article"
+            rotate="2.2deg"
+            pin="blue"
+            className="ed-rv ed-board__d"
+            paperClassName="ed-case ed-case--alt"
+            data-string-pin={techart.id}
+          >
+            <div className="ed-case__top">
+              <span className="ed-case__tag ed-case__tag--ink">{techart.tag}</span>
+              <span className="ed-case__meta">{techart.role}</span>
+            </div>
+            <h3 className="ed-case__headline">{techart.headline}</h3>
+            <p className="ed-case__body">{techart.summary}</p>
+            <Stack items={techart.stack} />
+            <div className="ed-case__actions">
+              <CaseButton project={techart} onOpen={onOpenProject} />
+            </div>
+          </Clipping>
 
           {/* Sticky note */}
           <a
-            className="ed-clip ed-rv ed-sticky"
+            className="ed-clip ed-rv ed-sticky ed-board__e"
             style={{ '--r': '-4deg' }}
             href={c.sticky.href}
             onClick={() => { trackEvent('work-brief-cta'); trackEvent('click_start_project'); }}
@@ -176,7 +201,7 @@ const CaseBoard = ({ onOpenProject }) => {
                     className="ed-rv"
                     paperClassName="ed-arch"
                   >
-                    <Visual project={p} strength={0.18} className="ed-arch__shot" />
+                    <Visual project={p} strength={0.18} className="ed-arch__shot" sizes="(min-width: 1081px) 400px, (min-width: 768px) 50vw, 100vw" />
                     <p className="ed-arch__kicker">{p.kicker}</p>
                     <h4 className="ed-arch__title">{p.headline}</h4>
                     <p className="ed-arch__body">{p.summary}</p>

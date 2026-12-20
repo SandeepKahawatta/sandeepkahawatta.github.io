@@ -39,16 +39,27 @@ const paragraphs = (text) =>
 
 /** The clipping the article unfolds from: its paper rectangle, if it is on screen. */
 const clippingOf = (id) => {
-  const clip = findTrigger(id)?.closest('.ed-clip') ?? null;
+  const clip =
+    document.querySelector(`[data-case-clip="${CSS.escape(id)}"]`) ?? findTrigger(id)?.closest('.ed-clip') ?? null;
   const paper = clip?.querySelector('.ed-clip__paper') ?? clip;
   const rect = paper?.getBoundingClientRect();
   return clip && rect && inView(rect) ? { clip, rect } : null;
 };
 
-/** transform that makes the sheet look like `from` (a viewport rectangle) */
-const squashTo = (sheetRect, from, rotate) =>
-  `translate(${from.left - sheetRect.left}px, ${from.top - sheetRect.top}px) ` +
-  `scale(${from.width / sheetRect.width}, ${from.height / sheetRect.height}) rotate(${rotate})`;
+/**
+ * The sheet seen as `from` (a viewport rectangle): ONE uniform scale (width ratio, so text keeps its shape),
+ * moved so the sheet's top-left meets the rectangle's, plus a clip window that shows only as much of the sheet
+ * as the rectangle's height holds. A non-uniform scale would squash the text while it fades in.
+ */
+const foldedTo = (sheetRect, from, rotate) => {
+  const s = from.width / sheetRect.width;
+  const visible = Math.min(sheetRect.height, from.height / s);
+  return {
+    transform: `translate(${from.left - sheetRect.left}px, ${from.top - sheetRect.top}px) scale(${s}) rotate(${rotate})`,
+    clipPath: `inset(0px 0px ${Math.max(0, sheetRect.height - visible)}px 0px)`,
+  };
+};
+const OPEN_FORM = { transform: 'none', clipPath: 'inset(0px 0px 0px 0px)' };
 
 const layoutOf = (p) => (p.brief && (p.result || p.figures?.length) ? 'full' : 'compact');
 
@@ -115,7 +126,11 @@ const CaseArticle = ({ project, closing, onRequestClose, onNext, onStart, onExit
     const prev = { overflow: root.style.overflow, padding: root.style.paddingRight };
     r.scrollY = window.scrollY;
     r.done = false;
-    const bar = window.innerWidth - root.clientWidth; // keep the page the same width without its scrollbar
+    // The page keeps its width because the scrollbar gutter is reserved (html { scrollbar-gutter: stable }),
+    // so nothing may be compensated for here: padding on top of the gutter moved the whole page sideways.
+    // Only a browser without scrollbar-gutter gets the old padding fallback.
+    const gutter = CSS.supports('scrollbar-gutter', 'stable');
+    const bar = gutter ? 0 : window.innerWidth - root.clientWidth;
     root.style.overflow = 'hidden';
     if (bar > 0) root.style.paddingRight = `${bar}px`;
     if (app) app.inert = true;
@@ -149,13 +164,13 @@ const CaseArticle = ({ project, closing, onRequestClose, onNext, onStart, onExit
         { duration: LIFT_MS, easing: 'ease-out', fill: 'forwards' }
       );
       // ... and the sheet grows from its rectangle to centre, like a page unfolding
-      sheet.animate([{ transform: squashTo(sheet.getBoundingClientRect(), rect, rotate) }, { transform: 'none' }], {
+      sheet.animate([foldedTo(sheet.getBoundingClientRect(), rect, rotate), OPEN_FORM], {
         duration: OPEN_MS,
         delay: LIFT_MS,
         easing: EASE_OUT,
         fill: 'backwards',
       });
-      all.animate([{ opacity: 0 }, { opacity: 0 }, { opacity: 1 }], {
+      all.animate([{ opacity: 0 }, { opacity: 0.15, offset: 0.35 }, { opacity: 1 }], {
         duration: OPEN_MS,
         delay: LIFT_MS,
         easing: 'ease-out',
@@ -203,7 +218,7 @@ const CaseArticle = ({ project, closing, onRequestClose, onNext, onStart, onExit
     let main;
     if (origin) {
       const rotate = getComputedStyle(origin.clip).getPropertyValue('--r').trim() || '0deg';
-      main = sheet.animate([{ transform: 'none' }, { transform: squashTo(sheet.getBoundingClientRect(), origin.rect, rotate) }], {
+      main = sheet.animate([OPEN_FORM, foldedTo(sheet.getBoundingClientRect(), origin.rect, rotate)], {
         duration: CLOSE_MS,
         easing: EASE_IN,
         fill: 'forwards',
@@ -298,7 +313,7 @@ const CaseArticle = ({ project, closing, onRequestClose, onNext, onStart, onExit
               {deck && <p className="ca__deck">{deck}</p>}
               <p className="ca__byline">
                 <span>{t.by}</span>
-                <span>{project.role}</span>
+                {project.role && <span>{project.role}</span>}
                 {project.year && <span>{project.year}</span>}
               </p>
             </header>
@@ -306,11 +321,30 @@ const CaseArticle = ({ project, closing, onRequestClose, onNext, onStart, onExit
             <figure className="ca__hero">
               {project.image ? (
                 <>
-                  <Halftone mono strength={0.18} className="ca__shot">
-                    <img src={project.image.src} alt={project.image.alt} width="1240" height="571" decoding="async" />
+                  <Halftone
+                    mono
+                    strength={0.18}
+                    className={`ca__shot${project.image.illustration ? '' : ' ca__shot--real'}`}
+                    style={
+                      project.image.width && project.image.height && !project.image.illustration
+                        ? { aspectRatio: `${project.image.width} / ${project.image.height}` }
+                        : undefined
+                    }
+                  >
+                    <img
+                      src={project.image.src}
+                      srcSet={project.image.srcSet}
+                      sizes="(min-width: 960px) 880px, 100vw"
+                      alt={project.image.alt}
+                      width={project.image.width ?? 1240}
+                      height={project.image.height ?? 571}
+                      decoding="async"
+                    />
                   </Halftone>
                   <figcaption className="ca__fig">
-                    {t.figLabel} {'\u2014'} {project.title}
+                    {project.image.illustration
+                      ? t.illustrationCaption
+                      : `${t.figLabel} \u2014 ${project.title}`}
                   </figcaption>
                 </>
               ) : (
@@ -371,13 +405,24 @@ const CaseArticle = ({ project, closing, onRequestClose, onNext, onStart, onExit
                       {kindRow && (
                         <div>
                           <dt>Project</dt>
-                          <dd>{kindRow}</dd>
+                          <dd>
+                            {kindRow}
+                            {project.kindDetail ? ` \u00B7 ${project.kindDetail}` : ''}
+                          </dd>
                         </div>
                       )}
-                      <div>
-                        <dt>Role</dt>
-                        <dd>{project.role}</dd>
-                      </div>
+                      {project.status && (
+                        <div>
+                          <dt>Status</dt>
+                          <dd>{project.status}</dd>
+                        </div>
+                      )}
+                      {project.role && (
+                        <div>
+                          <dt>Role</dt>
+                          <dd>{project.role}</dd>
+                        </div>
+                      )}
                       {project.timeline && (
                         <div>
                           <dt>Timeline</dt>
@@ -396,7 +441,7 @@ const CaseArticle = ({ project, closing, onRequestClose, onNext, onStart, onExit
                           </dd>
                         </div>
                       )}
-                      {(project.liveUrl || project.repoUrl) && (
+                      {(project.liveUrl || project.repoUrl || project.repos?.length > 0) && (
                         <div>
                           <dt>Links</dt>
                           <dd className="ca__links">
@@ -421,6 +466,16 @@ const CaseArticle = ({ project, closing, onRequestClose, onNext, onStart, onExit
                                 {t.repoLabel} {'\u2197'}
                               </External>
                             )}
+                            {project.repos?.map((repo) => (
+                              <External
+                                key={repo.url}
+                                href={repo.url}
+                                name={`${project.title} (${repo.label})`}
+                                onClick={() => trackEvent(`project-source-${slug}`)}
+                              >
+                                {repo.label} {'\u2197'}
+                              </External>
+                            ))}
                           </dd>
                         </div>
                       )}

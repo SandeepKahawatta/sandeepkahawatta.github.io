@@ -102,7 +102,7 @@ const NewPortfolio = ({ profile }) => {
               <CaseBoard onOpenProject={route.open} />
 
               {/* Pages B4 + C1: two dark sections, the AI Desk and the press run */}
-              <ResearchDesk />
+              <ResearchDesk onOpenProject={route.open} />
               <PressRunScroll />
 
               {/* Pages D1 + F1: Commission the Engineer (#services), then Letters to the Editor (#contact) */}

@@ -1,20 +1,20 @@
 import { Clipping, Halftone, Stamp } from './index';
 import { research } from '../../content/edition';
-import { trackEvent } from '../../lib/analytics';
+import { findProject } from '../../lib/caseRoute';
 
 /**
  * Special report: The AI Desk (#research), a dark section.
- * All copy comes from content/edition.ts. With no `cta.href` yet the
- * call-to-action is not printed at all until it has a real link (never a dead link).
+ * All copy comes from content/edition.ts. The call-to-action opens the
+ * `traffic-research` case article (a real <button>, no dead link).
  */
-const ResearchDesk = () => {
+const ResearchDesk = ({ onOpenProject }) => {
   const r = research;
 
   return (
     <section id="research" className="ed-dark ed-ai" aria-labelledby="research-title">
       <div className="ed-ai__inner">
         <div className="ed-ai__figure ed-rv">
-          <Clipping rotate="-2.2deg" paperClassName="ed-ai__paper">
+          <Clipping rotate="-2.2deg" paperClassName="ed-ai__paper" data-case-clip="traffic-research">
             <Halftone strength={0.12} className="ed-ai__shot">
               <img src={r.image.src} alt={r.image.alt} width="1240" height="613" loading="lazy" decoding="async" />
             </Halftone>
@@ -43,17 +43,16 @@ const ResearchDesk = () => {
           <p className="ed-ai__quote">{r.clientAngle}</p>
           <p className="ed-ai__stack">{r.stack.join(' \u00B7 ')}</p>
 
-          {r.cta.href ? (
-            <a
+          {onOpenProject ? (
+            <button
+              type="button"
               className="ed-ai__cta"
-              href={r.cta.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackEvent('research-paper')}
+              aria-haspopup="dialog"
+              data-case-id="traffic-research"
+              onClick={() => onOpenProject(findProject(research.id))}
             >
               {r.cta.label}
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
+            </button>
           ) : null}
         </div>
       </div>

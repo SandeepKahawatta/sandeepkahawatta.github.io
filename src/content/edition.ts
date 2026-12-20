@@ -6,14 +6,40 @@
  * renders it prints nothing: no placeholder text ever reaches the page.
  */
 
-import lmsImage from '../assets/projects/lms-platform.webp';
 import trafficImage from '../assets/projects/traffic-research.webp';
 
 export interface EditionImage {
   src: string;
   /** Required: describe what the image shows. */
   alt: string;
+  /** Responsive candidates, e.g. "/a-720.webp 720w, /a-1440.webp 1440w". */
+  srcSet?: string;
+  /** Intrinsic size of `src` (stops layout shift). */
+  width?: number;
+  height?: number;
+  /** A concept illustration (AI-generated), not a screenshot: printed with an honest label. */
+  illustration?: boolean;
 }
+
+/** A picture built by scripts/build-project-shots.mjs: public/images/projects/<id>/<id>-<w>.webp */
+const projectPicture = (
+  id: string,
+  widths: [number, number],
+  height: number,
+  alt: string,
+  illustration = false
+): EditionImage => {
+  const url = (w: number) => `/images/projects/${id}/${id}-${w}.webp`;
+  const [small, large] = widths;
+  return {
+    src: url(large),
+    srcSet: `${url(small)} ${small}w, ${url(large)} ${large}w`,
+    width: large,
+    height,
+    alt,
+    ...(illustration ? { illustration: true } : {}),
+  };
+};
 
 /** What kind of work a project was: drives the fact-box line. Leave unset until it is known. */
 export type ProjectKind = 'client' | 'product' | 'academic' | 'personal';
@@ -27,8 +53,8 @@ export interface Project {
   kicker: string;
   /** Badge on the clipping, e.g. "PRODUCTION". */
   tag?: string;
-  /** Sandeep's role on the project. */
-  role: string;
+  /** Sandeep's role on the project. Unset = no role is printed (never guessed). */
+  role?: string;
   /** Newspaper-style heading printed on the clipping. */
   headline: string;
   /** Italic standfirst under the headline. */
@@ -50,6 +76,10 @@ export interface Project {
   /** Client / commissioner, used when `kind` is 'client'. */
   client?: string;
   kind?: ProjectKind;
+  /** Extra line after the kind, e.g. "Final-year research, SLIIT". */
+  kindDetail?: string;
+  /** e.g. "Ongoing". Unset = no Status row. */
+  status?: string;
   /** e.g. "6 weeks". Unset = no Timeline row. */
   timeline?: string;
   /** Year shown in the byline. Unset = not printed. */
@@ -64,8 +94,10 @@ export interface Project {
   plateWord?: string;
   liveUrl?: string;
   repoUrl?: string;
-  /** Lead stories get a large clipping; archive items get a small one. */
-  placement: 'lead' | 'secondary' | 'archive';
+  /** More than one repository (labelled). Printed after `repoUrl`. */
+  repos?: { label: string; url: string }[];
+  /** Main-board clippings come from `caseBoard.main`; archive items get a small one; research is read from the AI Desk. */
+  placement: 'lead' | 'secondary' | 'archive' | 'research';
 }
 
 /** A headline number on the AI Desk. */
@@ -90,8 +122,8 @@ export interface ResearchEntry {
   image: EditionImage;
   /** Red rubber stamp on the clipping. */
   stamp: string;
-  /** No `href` yet = the call to action is not printed at all (never a dead link). */
-  cta: { label: string; href?: string };
+  /** Opens the case article with the same id (`projects`). */
+  cta: { label: string };
 }
 
 /** A commissionable service (Classified Display). */
@@ -315,21 +347,61 @@ export const frontPage: FrontPageContent = {
 };
 
 /**
- * IMAGE AUDIT (Step 10B). Only a real screenshot of the project may be printed; anything else shows the
- * typographic plate. Checked by eye against each file in src/assets/projects/:
+ * IMAGE AUDIT. Only a real screenshot of the project is printed as a screenshot. Anything else is either
+ * labelled as a concept illustration or shown as the typographic plate. Checked by eye:
  *
- *   elber-ecommerce.webp   AI-generated laptop mock-up; wrong brand ("SHOPFLOW"), garbled UI text  -> hidden
- *   rfid-app.webp          AI-generated illustration; garbled UI text, no real product UI          -> hidden
- *   lms-platform.webp      REAL screenshot of the LMS landing page ("Enterprise LMS")             -> shown
- *   ceylon-herb-care.webp  AI-generated mock-up; wrong brand ("Gaia's Garden"), garbled text       -> hidden
- *   finance-tracker.webp   AI-generated monitor mock-up; garbled text, no real product UI          -> hidden
- *   evoting.webp           AI-generated tablet mock-up; garbled text and a foreign government seal  -> hidden
- *   minimed.webp           AI-generated phones; wrong brand ("VaccineTrack")                        -> hidden
+ *   elber, getrides, lms   REAL screenshots (project-shots-src -> public/images/projects)       -> shown
+ *   ceylon, finance, minimed  AI-generated mock-ups: kept, labelled "Concept illustration"
+ *                          (other companies' names painted out of the generated files)          -> shown, labelled
+ *   rfid-app.webp          AI illustration, garbled UI text                                      -> plate
+ *   evoting.webp           AI mock-up showing a US government seal                               -> plate
+ *   traffic-research       the real dashboard UI of the research project                         -> shown
  *
- * To bring a project's picture back, drop a real screenshot into src/assets/projects/, import it and
- * set `image` on the project.
+ * Rebuild the files with `npm run shots`. To give a project a real picture later: add
+ * project-shots-src/<id>.png, add it to REAL in scripts/build-project-shots.mjs and set `image`.
  */
 export const projects: Project[] = [
+  {
+    id: 'getrides',
+    title: 'GetRides.co — Bid-Based Vehicle Booking Platform',
+    kicker: 'Tourism · Marketplace',
+    tag: 'ONGOING · CLIENT WORK',
+    role: 'Full-stack developer (team project)',
+    kind: 'client',
+    client: 'GetRides.co',
+    status: 'Ongoing',
+    headline: 'Tourists Post the Trip, Drivers Bid for It',
+    deck: 'Four rental types, real-time bidding, and contact details kept private until payment is confirmed.',
+    summary:
+      'A bid-based vehicle-booking marketplace for tourism: tourists post ride requests and drivers compete with price bids.',
+    built: [
+      'A bid-based vehicle-booking marketplace for the tourism market: tourists post ride requests and drivers compete with price bids across four rental types: one-time ride, hourly, multi-day tours and day tours.',
+      'A contact-privacy invariant masks driver and client contact details until Stripe or PayHere payment is confirmed, enforced across database encryption, API serializers, the UI and audit logging.',
+      'Real-time bidding runs on Socket.io, including a priority-driver broadcast window before bids open to all drivers.',
+      'Vehicles are modelled as a two-level taxonomy (7 categories to 9 types) with config-driven capacities, minimum price per km and rank-based bid eligibility.',
+      'Stripe and PayHere payments confirm automatically through webhooks, with idempotency handling.',
+      'The multi-portal frontend spans 38+ pages across the public, client, driver and admin portals, built with React Router v7, TanStack Query, Zustand and Tailwind CSS.',
+      'Backend services run on AWS ECS Fargate and the frontend on AWS Amplify (ap-southeast-1) behind Cloudflare, with CI/CD through GitHub Actions and Prisma migrations.',
+    ].join('\n\n'),
+    figures: [
+      { value: '4', label: 'Rental types' },
+      { value: '38+', label: 'Pages' },
+      { value: '4', label: 'Portals' },
+      { value: '2', label: 'Payment gateways' },
+    ],
+    stack: [
+      'React 18', 'TypeScript', 'Node.js', 'Express', 'PostgreSQL', 'Prisma', 'Redis', 'Socket.io', 'Stripe', 'PayHere',
+      'AWS ECS Fargate',
+    ],
+    image: projectPicture(
+      'getrides',
+      [720, 1440],
+      661,
+      'Home page of GetRides.co: “Your Ride. Your Price.” over a dark-blue car at an airport, with a trip search bar and a Get Offers button'
+    ),
+    liveUrl: 'https://getrides.co/',
+    placement: 'lead',
+  },
   {
     id: 'elber',
     title: 'Elber E-commerce Platform',
@@ -344,10 +416,41 @@ export const projects: Project[] = [
       'Built on a NestJS RESTful API with Mongoose and Firebase Storage for product media, with a Next.js storefront.',
     built:
       'Developed a production-ready e-commerce platform covering product catalog, shopping cart, and checkout workflows. Built a NestJS RESTful API with Mongoose ORM and integrated Firebase Storage for product media hosting.',
+    figures: [{ value: '400+', label: 'Products' }],
     stack: ['NestJS', 'Next.js', 'React', 'MongoDB', 'TypeScript', 'Firebase Storage'],
-    plateWord: 'Elber',
+    image: projectPicture(
+      'elber',
+      [720, 1440],
+      657,
+      'Home page of the Elber online store: a red header with search and a cart, a category menu on the left and a Stepper Motors banner with a Motor Catalog button'
+    ),
     liveUrl: 'https://www.elber.lk/',
-    placement: 'lead',
+    placement: 'secondary',
+  },
+  {
+    id: 'lms',
+    title: 'Learning Management System',
+    kicker: 'Education · Web app',
+    role: 'Full-Stack Developer',
+    kind: 'product',
+    headline: 'Multi-Role LMS Ships With Real-Time Chat',
+    summary:
+      'Separate roles for admins, teachers and students, live chat, and anti-fraud QR attendance with rotating codes.',
+    built: [
+      'Architected a full-featured multi-role LMS from scratch with Admin, Teacher and Student portals, secured by JWT authentication and role-based access control.',
+      'Implemented real-time batch chat (WebSockets and Supabase Realtime), a live bell-icon notification system, and a dual-mode anti-fraud QR attendance engine with rotating codes and camera scanning.',
+      'Developed a secure timed exam engine with auto-graded MCQs, manual essay scoring, timer auto-submit and downloadable PDF certificates, plus analytics dashboards for attendance and grade insights.',
+    ].join('\n\n'),
+    figures: [{ value: '3', label: 'Portals' }],
+    stack: ['Next.js', 'Supabase', 'WebSockets', 'Chart.js', 'Recharts'],
+    image: projectPicture(
+      'lms',
+      [720, 1440],
+      622,
+      'Home page of the learning management system: “Start Your Beautiful And Bright Future” over a library bookshelf, with Explore Courses and Access Portal buttons'
+    ),
+    liveUrl: 'https://learning-management-system-snowy-one.vercel.app/',
+    placement: 'secondary',
   },
   {
     id: 'techart-rfid',
@@ -368,35 +471,58 @@ export const projects: Project[] = [
     placement: 'secondary',
   },
   {
-    id: 'lms',
-    title: 'Learning Management System',
-    kicker: 'Education · Web app',
-    role: 'Full-Stack Developer',
-    kind: 'product',
-    headline: 'Multi-Role LMS Ships With Real-Time Chat',
+    id: 'traffic-research',
+    title: 'Multi-Agent Urban Traffic Signal Optimization',
+    kicker: 'Special report · The AI Desk',
+    role: 'Final Year Researcher',
+    kind: 'academic',
+    kindDetail: 'Final-year research, SLIIT',
+    year: 'April 2026',
+    headline: 'AI That Cut Traffic Waiting Time by 81.8%',
     summary:
-      'Separate roles for admins, teachers and students, live chat, and anti-fraud QR attendance with rotating codes.',
-    built:
-      'Architected a multi-role LMS from scratch with Admin, Teacher, and Student portals secured by JWT authentication and role-based access control. Implemented real-time batch chat, live notifications, a dual-mode anti-fraud QR attendance engine with rotating codes, a timed exam engine with auto-graded MCQs and PDF certificate generation, and analytics dashboards for attendance and grade insights.',
-    stack: ['Next.js', 'Supabase', 'WebSockets', 'Chart.js', 'Recharts'],
+      'UQ-RecurrentHGAT combines heterogeneous graph attention networks with multi-agent reinforcement learning (MAPPO) to adapt traffic signals across a whole city network in real time, benchmarked against SUMO’s standard actuated signals.',
+    built: [
+      'Designed UQ-RecurrentHGAT, a novel AI architecture fusing Heterogeneous Graph Attention Networks (HGAT) with Multi-Agent Proximal Policy Optimization (MAPPO) for real-time adaptive signal control across entire city networks.',
+      'Engineered a physically-grounded heterogeneous graph (Lane + Intersection nodes) with static edge attributes enabling lane-capacity-aware decisions; implemented a 2-hop residual HGAT with skip connections to prevent over-smoothing and integrated a GRU temporal memory module.',
+      'Integrated Bayesian epistemic uncertainty quantification via vectorized Monte Carlo Dropout (K = 20 passes); achieved a P50 inference latency of ~3.17 ms, validating edge-computing deployment viability.',
+      'Benchmarked against SUMO actuated baselines: an 81.8% reduction in average network waiting time, 62.2% in queue length and 79.7% in total weighted cost.',
+    ].join('\n\n'),
+    figures: [
+      { value: '\u221281.8%', label: 'Waiting time' },
+      { value: '\u221262.2%', label: 'Queue length' },
+      { value: '\u221279.7%', label: 'Weighted cost' },
+      { value: '~3.17ms', label: 'P50 inference' },
+    ],
+    stack: ['Python', 'PyTorch', 'PyTorch Geometric', 'GNN', 'MAPPO', 'Flask', 'React', 'Redis', 'Docker', 'SUMO'],
     image: {
-      src: lmsImage,
-      alt: 'Landing page of the learning management system: “The Next-Generation Learning Management System” with Access Portal and Explore Courses buttons',
+      src: trafficImage,
+      alt: 'Dashboard of the GNN Optimizer traffic-control system: live queue, speed, emissions and throughput tiles above a queue-length chart and a network speed-flow chart',
+      width: 1240,
+      height: 613,
     },
-    plateWord: 'LMS',
-    liveUrl: 'https://learning-management-system-1cq4ic41u.vercel.app/',
-    placement: 'secondary',
+    placement: 'research',
   },
   {
     id: 'ceylon-herb-care',
     title: 'Ceylon Herb Care',
     kicker: 'E-commerce',
     role: 'Full-Stack Developer',
+    kind: 'academic',
     headline: 'Ceylon Herb Care',
     summary:
       'Seller partnership module: onboarding, sign-in, automated emails and performance reports.',
+    built: [
+      'Built a Seller Partnership Management Module with onboarding, authentication, automated email notifications and dynamic historical performance reporting.',
+      'Developed a comprehensive Order Management System with real-time order-status notifications, multiple payment method support, incomplete-payment alerts and automated invoice generation.',
+    ].join('\n\n'),
     stack: ['MongoDB', 'Express', 'React', 'Node.js'],
-    plateWord: 'Herb',
+    image: projectPicture(
+      'ceylon-herb-care',
+      [720, 1024],
+      1024,
+      'Concept illustration of a laptop showing an online herbal-products store with a hero banner and a row of best-selling jars',
+      true
+    ),
     repoUrl: 'https://github.com/SandeepKahawatta/herb-care',
     placement: 'archive',
   },
@@ -405,12 +531,22 @@ export const projects: Project[] = [
     title: 'Personal Finance Tracker',
     kicker: 'Backend · Fintech',
     role: 'Backend Engineer',
+    kind: 'academic',
     headline: 'Personal Finance Tracker',
     summary:
       'Income, expenses, budgets and goals, with JWT sign-in and multi-currency support.',
+    built:
+      'Engineered a backend system for income, expense, budget and goal management with JWT authentication, Currencylayer API multi-currency support, and a Jest / Supertest test suite ensuring production reliability.',
     stack: ['Node.js', 'Express', 'MongoDB', 'JWT', 'Jest', 'Supertest'],
-    plateWord: 'Finance',
-    repoUrl: 'https://github.com/SandeepKahawatta/project-SandeepKahawatta',
+    image: projectPicture(
+      'finance-tracker',
+      [720, 1024],
+      1024,
+      'Concept illustration of a desktop monitor showing a personal finance dashboard with budget and savings-growth charts',
+      true
+    ),
+    // Repo https://github.com/SandeepKahawatta/project-SandeepKahawatta returned 404 (private?) on 2026-12-20:
+    // no link is printed until it is public.
     placement: 'archive',
   },
   {
@@ -418,9 +554,12 @@ export const projects: Project[] = [
     title: 'Secure Multilingual E-Voting System',
     kicker: 'Full-stack · Govtech',
     role: 'Full-Stack Developer',
+    kind: 'personal',
     headline: 'Secure Multilingual E-Voting System',
     summary:
       'Sinhala, Tamil and English, NIC-based sign-in, one vote per voter, stress-tested for high traffic.',
+    built:
+      'Developed a Sinhala / Tamil / English e-voting platform with NIC-based authentication, one-vote-per-voter enforcement, and a stress-tested architecture validated for high-traffic resilience.',
     stack: ['React', 'Node.js', 'Express', 'MongoDB', 'JWT'],
     plateWord: 'E-Voting',
     repoUrl: 'https://github.com/SandeepKahawatta/Secure_E-voting_System',
@@ -431,12 +570,52 @@ export const projects: Project[] = [
     title: 'MiniMed — Mobile Health App',
     kicker: 'Mobile · Health',
     role: 'Mobile Developer',
+    kind: 'academic',
     headline: 'MiniMed — Mobile Health App',
     summary:
       'Developed an age- and medical-history-based Vaccination Management System with push notifications for upcoming doses, user confirmation flows, and allergy and health-condition management with clinical alerts.',
     stack: ['React Native', 'Push Notifications'],
-    plateWord: 'MiniMed',
-    repoUrl: 'https://github.com/SandeepKahawatta/MiniMed-Infant-Healthcare-App-MidwifeInterface',
+    image: projectPicture(
+      'minimed',
+      [720, 1024],
+      1024,
+      'Concept illustration of two phones showing a vaccination calendar with an upcoming flu shot and a notification bell',
+      true
+    ),
+    repos: [
+      { label: 'Repo (midwife app)', url: 'https://github.com/SandeepKahawatta/MiniMed-Infant-Healthcare-App-MidwifeInterface' },
+      { label: 'Repo (parent app)', url: 'https://github.com/SandeepKahawatta/MiniMed-Infant-Healthcare-App-ParentInterface' },
+    ],
+    placement: 'archive',
+  },
+  {
+    id: 'fashion-globe',
+    title: 'Fashion Globe — Sales Optimisation System',
+    kicker: 'Retail · MERN stack',
+    kind: 'academic',
+    headline: 'Fashion Globe — Sales Optimisation System',
+    summary:
+      'A customer feedback and loyalty system: product reviews, points tracking, a personalised reward catalogue and seasonal discounts.',
+    built:
+      'Built a Customer Feedback and Loyalty Management System with product reviews, points tracking, a personalized reward catalog, seasonal discounts, and engagement analytics dashboards.',
+    stack: ['MongoDB', 'Express', 'React', 'Node.js'],
+    plateWord: 'Fashion',
+    repoUrl: 'https://github.com/SandeepKahawatta/sales-optimization-fashion-retail',
+    placement: 'archive',
+  },
+  {
+    id: 'cleancity',
+    title: 'CleanCity — Smart Waste Collection System',
+    kicker: 'Smart waste collection',
+    kind: 'academic',
+    headline: 'CleanCity — Smart Waste Collection System',
+    summary:
+      'Administrative features for staff, task assignment, collection scheduling and route optimisation, with operational reporting.',
+    built:
+      'Designed administrative features for staff management, task assignment, collection scheduling and route optimisation; built reporting frameworks for operational data analysis and performance tracking.',
+    stack: ['React', 'Firebase'],
+    plateWord: 'Clean',
+    repoUrl: 'https://github.com/SandeepKahawatta/clean-city',
     placement: 'archive',
   },
 ];
@@ -460,6 +639,8 @@ export const caseArticle = {
   numbersTitle: 'By the numbers',
   factsTitle: 'The facts',
   figLabel: 'Fig. 1',
+  /** Caption under an AI-generated hero image (honest label). */
+  illustrationCaption: 'Concept illustration',
   ctaTitle: 'Want a story like this?',
   ctaButton: 'Start a project \u2192',
   ctaHref: '#contact',
@@ -470,7 +651,7 @@ export const caseArticle = {
 
 /** Moved from the old Field Reports section (data/experience.js) and data/projects.js. */
 export const research: ResearchEntry = {
-  id: 'sliit-research',
+  id: 'traffic-research',
   org: 'SLIIT — Published AI Research',
   role: 'Final Year Researcher',
   kicker: 'Special report · The AI Desk',
@@ -490,11 +671,13 @@ export const research: ResearchEntry = {
     alt: 'Dashboard of the GNN Optimizer traffic-control system: live queue, speed, emissions and throughput tiles above a queue-length chart and a network speed-flow chart',
   },
   stamp: 'Peer-published',
-  cta: { label: 'Read the full paper \u2192' },
+  cta: { label: 'Read the full report \u2192' },
 };
 
 /** Case Board (Page B1) copy. Project clippings come from `projects` above. */
 export const caseBoard = {
+  /** The main-board clippings in reading order. The red string joins their pins in this same order. */
+  main: ['getrides', 'elber', 'lms', 'techart-rfid'],
   kicker: 'Section B1 · Field reports',
   title: 'The Case Board',
   strap: 'Shipped work',
@@ -506,6 +689,8 @@ export const caseBoard = {
     },
   },
   actions: { live: 'Visit live site →', fullCase: 'Read the full case →', archiveCase: 'Read more →' },
+  /** Small tag on a clipping whose picture is a concept illustration, not a screenshot. */
+  illustrationTag: 'Illustration',
   resultLabel: 'Result',
   sticky: {
     lead: 'Next headline:',
@@ -649,7 +834,7 @@ export const crossword: Crossword = {
       clue: 'Backend framework running Elber\u2019s API (4)' },
     { id: 'next', number: 2, direction: 'across', answer: 'NEXT', row: 1, col: 2, projectId: 'elber',
       clue: 'Framework behind the Elber storefront (4)' },
-    { id: 'pytorch', number: 3, direction: 'across', answer: 'PYTORCH', row: 3, col: 1, projectId: 'sliit-research',
+    { id: 'pytorch', number: 3, direction: 'across', answer: 'PYTORCH', row: 3, col: 1, projectId: 'traffic-research',
       clue: 'Library that trained the traffic-signal AI (7)' },
     { id: 'react', number: 4, direction: 'down', answer: 'REACT', row: 3, col: 5, projectId: 'ceylon-herb-care',
       clue: 'UI library behind Ceylon Herb Care and the e-voting system (5)' },
