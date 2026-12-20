@@ -142,7 +142,7 @@
   margin: 0 0.7em;
 }
 
-/* ---- Hero: a real screenshot as a halftone photo, otherwise the typographic plate ---- */
+/* ---- Hero: a screenshot or labelled illustration as a halftone photo (no picture: no hero, no plate) ---- */
 .ca__hero { margin: 24px 0 0; }
 .ca__shot {
   aspect-ratio: 2 / 1;
@@ -206,6 +206,48 @@
   font-size: 4.4em;
   line-height: 0.8;
 }
+/* "Highlights": five short bullets after the lede, then one line on how it is deployed */
+.ca__sublabel {
+  margin: 22px 0 10px;
+  font-family: var(--ed-mono);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ed-red-text);
+}
+.ca__bullets {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ca__bullets li {
+  position: relative;
+  padding: 0 0 0 1.35em;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.ca__bullets li + li { margin-top: 8px; }
+.ca__bullets li::before {
+  content: '';
+  position: absolute;
+  left: 0.15em;
+  top: 0.55em;
+  width: 7px;
+  height: 7px;
+  background: var(--ed-red);
+  transform: rotate(45deg);
+}
+.ca__infra {
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--ed-rule);
+  font-family: var(--ed-mono);
+  font-size: 14px;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+}
+
 /* FULL spread: the build text runs in two newspaper columns */
 @media (min-width: 768px) {
   .ca__text--cols {

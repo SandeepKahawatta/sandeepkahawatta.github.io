@@ -6,6 +6,9 @@ import { trackEvent, slugify } from '../../lib/analytics';
 const byId = (id) => projects.find((p) => p.id === id);
 const archive = projects.filter((p) => p.placement === 'archive');
 
+/** The yellow note is the last pin on the red string. */
+const STICKY_PIN = 'sticky';
+
 /** A picture on a clipping. A real screenshot keeps its own shape (nothing is cropped away). */
 const Shot = ({ image, strength = 0.22, className = '', sizes }) => (
   <Halftone
@@ -114,7 +117,7 @@ const CaseBoard = ({ onOpenProject }) => {
   return (
     <section id="work" className="ed-board" aria-labelledby="board-title">
       <div className="ed-board__inner">
-        <RedString order={c.main} />
+        <RedString order={[...c.main, STICKY_PIN]} />
 
         {/* Pinned title */}
         <div className="ed-board__head">
@@ -182,11 +185,13 @@ const CaseBoard = ({ onOpenProject }) => {
           <a
             className="ed-clip ed-rv ed-sticky ed-board__e"
             style={{ '--r': '-4deg' }}
+            data-string-pin={STICKY_PIN}
             href={c.sticky.href}
             onClick={() => { trackEvent('work-brief-cta'); trackEvent('click_start_project'); }}
           >
             {c.sticky.lead} <strong>{c.sticky.emphasis}</strong>
             <span className="ed-sticky__cta">{c.sticky.cta}</span>
+            <span className="ed-clip__pin" style={{ '--pin': 'var(--ed-magenta)' }} aria-hidden="true" />
           </a>
 
           {/* Archive */}

@@ -2,7 +2,6 @@ import { useEffect, useId, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import './case-article.css';
 import Halftone from './edition/Halftone';
-import Plate from './edition/Plate';
 import { caseArticle as t, letters, projectKindLabel } from '../content/edition';
 import { nextProject } from '../lib/caseRoute';
 import { slugify, trackEvent } from '../lib/analytics';
@@ -112,6 +111,7 @@ const CaseArticle = ({ project, closing, onRequestClose, onNext, onStart, onExit
       : body
         ? 'built'
         : 'result';
+  const hasHighlights = project.highlights?.length > 0;
   const kindRow = project.kind === 'client' ? null : project.kind ? projectKindLabel[project.kind] : null;
 
   useEffect(() => {
@@ -318,39 +318,34 @@ const CaseArticle = ({ project, closing, onRequestClose, onNext, onStart, onExit
               </p>
             </header>
 
-            <figure className="ca__hero">
-              {project.image ? (
-                <>
-                  <Halftone
-                    mono
-                    strength={0.18}
-                    className={`ca__shot${project.image.illustration ? '' : ' ca__shot--real'}`}
-                    style={
-                      project.image.width && project.image.height && !project.image.illustration
-                        ? { aspectRatio: `${project.image.width} / ${project.image.height}` }
-                        : undefined
-                    }
-                  >
-                    <img
-                      src={project.image.src}
-                      srcSet={project.image.srcSet}
-                      sizes="(min-width: 960px) 880px, 100vw"
-                      alt={project.image.alt}
-                      width={project.image.width ?? 1240}
-                      height={project.image.height ?? 571}
-                      decoding="async"
-                    />
-                  </Halftone>
-                  <figcaption className="ca__fig">
-                    {project.image.illustration
-                      ? t.illustrationCaption
-                      : `${t.figLabel} \u2014 ${project.title}`}
-                  </figcaption>
-                </>
-              ) : (
-                <Plate project={project} className="ca__shot" />
-              )}
-            </figure>
+            {/* No picture, no hero: the typographic plate lives on the board only */}
+            {project.image && (
+              <figure className="ca__hero">
+                <Halftone
+                  mono
+                  strength={0.18}
+                  className={`ca__shot${project.image.illustration ? '' : ' ca__shot--real'}`}
+                  style={
+                    project.image.width && project.image.height && !project.image.illustration
+                      ? { aspectRatio: `${project.image.width} / ${project.image.height}` }
+                      : undefined
+                  }
+                >
+                  <img
+                    src={project.image.src}
+                    srcSet={project.image.srcSet}
+                    sizes="(min-width: 960px) 880px, 100vw"
+                    alt={project.image.alt}
+                    width={project.image.width ?? 1240}
+                    height={project.image.height ?? 571}
+                    decoding="async"
+                  />
+                </Halftone>
+                <figcaption className="ca__fig">
+                  {project.image.illustration ? t.illustrationCaption : `${t.figLabel} \u2014 ${project.title}`}
+                </figcaption>
+              </figure>
+            )}
 
             <div className="ca__grid">
               <div className="ca__main">
@@ -363,9 +358,20 @@ const CaseArticle = ({ project, closing, onRequestClose, onNext, onStart, onExit
                 )}
                 {body && (
                   <Section title={t.builtTitle}>
-                    <div className={`ca__text${full ? ' ca__text--cols' : ''}`}>
+                    <div className={`ca__text${full && !hasHighlights ? ' ca__text--cols' : ''}`}>
                       <Text text={body} drop={dropOn === 'built'} />
                     </div>
+                    {hasHighlights && (
+                      <>
+                        <h4 className="ca__sublabel">{t.highlightsTitle}</h4>
+                        <ul className="ca__bullets">
+                          {project.highlights.map((h) => (
+                            <li key={h}>{h}</li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                    {project.infra && <p className="ca__infra">{project.infra}</p>}
                   </Section>
                 )}
                 {(project.result || showNumbers) && (

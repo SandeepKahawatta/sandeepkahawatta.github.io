@@ -59,7 +59,7 @@ export interface Project {
   headline: string;
   /** Italic standfirst under the headline. */
   deck?: string;
-  /** Short clipping copy. */
+  /** Short clipping copy: 25 words at most (about two lines on a desktop clipping). */
   summary: string;
   /**
    * The case article. Every part is optional and hidden when empty (never a placeholder).
@@ -67,8 +67,15 @@ export interface Project {
    */
   /** THE BRIEF: what the client needed. */
   brief?: string;
-  /** WHAT WE BUILT: the solution. Falls back to `summary` in the article when unset. */
+  /**
+   * WHAT WE BUILT: the solution. Falls back to `summary` in the article when unset.
+   * A long write-up is a short lede here plus `highlights` (max 5), never a wall of paragraphs.
+   */
   built?: string;
+  /** Up to 5 short bullets, printed under "Highlights" after the lede in `built`. */
+  highlights?: string[];
+  /** One closing line about how it is deployed (printed after the highlights). */
+  infra?: string;
   /** THE RESULT: outcome text. Leave unset until it is a real outcome: nothing is printed without it. */
   result?: string;
   /** "By the numbers": real figures only. */
@@ -373,25 +380,28 @@ export const projects: Project[] = [
     headline: 'Tourists Post the Trip, Drivers Bid for It',
     deck: 'Four rental types, real-time bidding, and contact details kept private until payment is confirmed.',
     summary:
-      'A bid-based vehicle-booking marketplace for tourism: tourists post ride requests and drivers compete with price bids.',
-    built: [
-      'A bid-based vehicle-booking marketplace for the tourism market: tourists post ride requests and drivers compete with price bids across four rental types: one-time ride, hourly, multi-day tours and day tours.',
-      'A contact-privacy invariant masks driver and client contact details until Stripe or PayHere payment is confirmed, enforced across database encryption, API serializers, the UI and audit logging.',
-      'Real-time bidding runs on Socket.io, including a priority-driver broadcast window before bids open to all drivers.',
-      'Vehicles are modelled as a two-level taxonomy (7 categories to 9 types) with config-driven capacities, minimum price per km and rank-based bid eligibility.',
-      'Stripe and PayHere payments confirm automatically through webhooks, with idempotency handling.',
-      'The multi-portal frontend spans 38+ pages across the public, client, driver and admin portals, built with React Router v7, TanStack Query, Zustand and Tailwind CSS.',
-      'Backend services run on AWS ECS Fargate and the frontend on AWS Amplify (ap-southeast-1) behind Cloudflare, with CI/CD through GitHub Actions and Prisma migrations.',
-    ].join('\n\n'),
+      'A bid-based ride marketplace for tourists: travellers post a trip, verified drivers compete with price offers.',
+    built:
+      'GetRides.co is a bid-based vehicle-booking marketplace for the tourism market, where tourists post a ride request and drivers compete with price bids. It serves four audiences through the public, client, driver and admin portals.',
+    highlights: [
+      'Real-time bidding over Socket.io, with a priority-driver window',
+      'Contact details hidden until payment is confirmed',
+      'Stripe + PayHere payments with webhook auto-confirmation',
+      '4 rental types: one-time ride, hourly, day tour, multi-day',
+      '38+ pages across public, client, driver and admin portals',
+    ],
+    infra: 'Deployed on AWS (ECS Fargate + Amplify) behind Cloudflare, with CI/CD via GitHub Actions.',
     figures: [
       { value: '4', label: 'Rental types' },
       { value: '38+', label: 'Pages' },
       { value: '4', label: 'Portals' },
       { value: '2', label: 'Payment gateways' },
     ],
+    // The first four are the tags printed on the board clipping; the article fact box prints them all
     stack: [
-      'React 18', 'TypeScript', 'Node.js', 'Express', 'PostgreSQL', 'Prisma', 'Redis', 'Socket.io', 'Stripe', 'PayHere',
-      'AWS ECS Fargate',
+      'React 18', 'TypeScript', 'Node.js', 'PostgreSQL', 'Express', 'Prisma', 'Redis', 'Socket.io', 'Stripe', 'PayHere',
+      'React Router v7', 'TanStack Query', 'Zustand', 'Tailwind CSS', 'AWS ECS Fargate', 'AWS Amplify', 'Cloudflare',
+      'GitHub Actions',
     ],
     image: projectPicture(
       'getrides',
@@ -436,11 +446,15 @@ export const projects: Project[] = [
     headline: 'Multi-Role LMS Ships With Real-Time Chat',
     summary:
       'Separate roles for admins, teachers and students, live chat, and anti-fraud QR attendance with rotating codes.',
-    built: [
-      'Architected a full-featured multi-role LMS from scratch with Admin, Teacher and Student portals, secured by JWT authentication and role-based access control.',
-      'Implemented real-time batch chat (WebSockets and Supabase Realtime), a live bell-icon notification system, and a dual-mode anti-fraud QR attendance engine with rotating codes and camera scanning.',
-      'Developed a secure timed exam engine with auto-graded MCQs, manual essay scoring, timer auto-submit and downloadable PDF certificates, plus analytics dashboards for attendance and grade insights.',
-    ].join('\n\n'),
+    built:
+      'A full-featured multi-role learning management system, architected from scratch with Admin, Teacher and Student portals secured by JWT authentication and role-based access control.',
+    highlights: [
+      'Real-time batch chat over WebSockets and Supabase Realtime',
+      'Live bell-icon notification system',
+      'Dual-mode anti-fraud QR attendance: rotating codes and camera scanning',
+      'Secure timed exams: auto-graded MCQs, manual essay scoring, timer auto-submit',
+      'Downloadable PDF certificates and analytics dashboards for attendance and grade insights',
+    ],
     figures: [{ value: '3', label: 'Portals' }],
     stack: ['Next.js', 'Supabase', 'WebSockets', 'Chart.js', 'Recharts'],
     image: projectPicture(
@@ -480,13 +494,16 @@ export const projects: Project[] = [
     year: 'April 2026',
     headline: 'AI That Cut Traffic Waiting Time by 81.8%',
     summary:
-      'UQ-RecurrentHGAT combines heterogeneous graph attention networks with multi-agent reinforcement learning (MAPPO) to adapt traffic signals across a whole city network in real time, benchmarked against SUMO’s standard actuated signals.',
-    built: [
-      'Designed UQ-RecurrentHGAT, a novel AI architecture fusing Heterogeneous Graph Attention Networks (HGAT) with Multi-Agent Proximal Policy Optimization (MAPPO) for real-time adaptive signal control across entire city networks.',
-      'Engineered a physically-grounded heterogeneous graph (Lane + Intersection nodes) with static edge attributes enabling lane-capacity-aware decisions; implemented a 2-hop residual HGAT with skip connections to prevent over-smoothing and integrated a GRU temporal memory module.',
-      'Integrated Bayesian epistemic uncertainty quantification via vectorized Monte Carlo Dropout (K = 20 passes); achieved a P50 inference latency of ~3.17 ms, validating edge-computing deployment viability.',
-      'Benchmarked against SUMO actuated baselines: an 81.8% reduction in average network waiting time, 62.2% in queue length and 79.7% in total weighted cost.',
-    ].join('\n\n'),
+      'UQ-RecurrentHGAT pairs graph attention networks with multi-agent reinforcement learning (MAPPO) to adapt traffic signals across a whole city in real time.',
+    built:
+      'UQ-RecurrentHGAT is a novel AI architecture fusing Heterogeneous Graph Attention Networks (HGAT) with Multi-Agent Proximal Policy Optimization (MAPPO) for real-time adaptive signal control across entire city networks.',
+    highlights: [
+      'Physically-grounded heterogeneous graph of Lane and Intersection nodes, with static edge attributes for lane-capacity-aware decisions',
+      '2-hop residual HGAT with skip connections to prevent over-smoothing, plus a GRU temporal memory module',
+      'Bayesian epistemic uncertainty via vectorized Monte Carlo Dropout (K = 20 passes)',
+      'P50 inference latency of ~3.17 ms, validating edge-computing deployment viability',
+      'Against SUMO actuated baselines: 81.8% less average network waiting time, 62.2% less queue length, 79.7% lower total weighted cost',
+    ],
     figures: [
       { value: '\u221281.8%', label: 'Waiting time' },
       { value: '\u221262.2%', label: 'Queue length' },
@@ -573,6 +590,8 @@ export const projects: Project[] = [
     kind: 'academic',
     headline: 'MiniMed — Mobile Health App',
     summary:
+      'An age- and medical-history-based vaccination management app with push notifications for upcoming doses and clinical alerts.',
+    built:
       'Developed an age- and medical-history-based Vaccination Management System with push notifications for upcoming doses, user confirmation flows, and allergy and health-condition management with clinical alerts.',
     stack: ['React Native', 'Push Notifications'],
     image: projectPicture(
@@ -635,6 +654,7 @@ export const caseArticle = {
   by: 'By Sandeep Kahawaththa',
   briefTitle: 'The brief',
   builtTitle: 'What we built',
+  highlightsTitle: 'Highlights',
   resultTitle: 'The result',
   numbersTitle: 'By the numbers',
   factsTitle: 'The facts',

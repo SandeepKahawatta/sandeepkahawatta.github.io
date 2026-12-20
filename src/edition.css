@@ -155,12 +155,15 @@ html.dark .ed-halftone__dots {
 
 /* ------------------------------------------------------------
    <Plate> — typographic stand-in for a missing screenshot:
-   kicker + one big word in a ruled box on halftone paper
+   kicker + one big word in a ruled box on halftone paper.
+   A small label, not a picture: 120px tall (96px on phones), so the
+   clipping's own text stays the main thing. Board and archive only.
    ------------------------------------------------------------ */
 .ed-plate {
-  container-type: inline-size;
+  container-type: size; /* cqh / cqi: the word is sized from both the height and the width */
   box-sizing: border-box;
-  padding: clamp(8px, 4cqi, 18px);
+  height: 120px;
+  padding: 8px;
   background: var(--ed-clip-paper);
   color: var(--ed-ink);
 }
@@ -171,14 +174,15 @@ html.dark .ed-halftone__dots {
   box-sizing: border-box;
   width: 100%;
   height: 100%;
-  padding: 3.5cqi 4cqi 4cqi;
+  padding: 6px 12px 8px;
   border: 3px double var(--ed-ink);
 }
 .ed-plate__kicker {
   font-family: var(--ed-mono);
   font-weight: 700;
-  font-size: clamp(10px, 3.4cqi, 15px);
+  font-size: 11px;
   letter-spacing: 0.16em;
+  line-height: 1.2;
   text-transform: uppercase;
   color: var(--ed-red-text);
 }
@@ -186,12 +190,16 @@ html.dark .ed-halftone__dots {
   display: block;
   font-family: var(--ed-display);
   font-weight: 900;
-  /* --n = letters in the word: wide words shrink so the word always fits the box */
-  font-size: min(34cqi, calc(100cqi / var(--n)));
+  /* --n = letters in the word: the word fills the box but never overflows its width or its height */
+  font-size: min(calc(34cqh), calc((100cqi - 48px) / var(--n) * 1.15));
   line-height: 0.9;
   letter-spacing: -0.02em;
   text-transform: uppercase;
   white-space: nowrap;
+}
+@media (max-width: 767px) {
+  .ed-plate { height: 96px; }
+  .ed-plate__word { font-size: min(calc(32cqh), calc((100cqi - 48px) / var(--n) * 1.15)); }
 }
 
 
@@ -483,14 +491,14 @@ html.dark .ed-halftone__dots {
   --ed-wood: #4E3824;
   --ed-cork-night: #8A6A47;
   --ed-sticky: #F7DD5B;
-  --ed-string: #B3121F;
+  --ed-string: #D7263D;
+  --ed-string-hot: #FF3B4F;
   --ed-board-text: #FBFAF7;
 }
 html.dark {
   /* Night: cork and wood are the day colours mixed toward black */
   --ed-cork-night: color-mix(in srgb, var(--ed-cork) 48%, #000);
   --ed-wood: color-mix(in srgb, #4E3824 45%, #000);
-  --ed-string: #E0313C;
 }
 
 /* ---- Crossed press tapes ---- */
@@ -578,21 +586,44 @@ html.dark {
   margin: 0 auto;
 }
 
-/* The string sits behind every clipping */
+/* The string is pinned on top of every clipping (above even a lifted one) and never takes a click */
 .ed-string {
   display: none;
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: 4;
   overflow: visible;
   pointer-events: none;
 }
 .ed-string path {
   fill: none;
   stroke: var(--ed-string);
-  stroke-width: 2.2;
+  stroke-width: 2.5px;
   stroke-linecap: round;
-  filter: drop-shadow(1px 3px 2px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+  transition: stroke 0.2s ease, stroke-width 0.2s ease;
+}
+/* Hover or focus on a clipping: the strings tied to it brighten and thicken */
+.ed-string path.is-hot {
+  stroke: var(--ed-string-hot);
+  stroke-width: 3px;
+}
+/* Held back until the board is in view, then drawn in link by link (the whole thing takes ~1.2s, once).
+   pathLength is 1, so dash values are fractions of each link. When it is done the dashes are removed. */
+.ed-string.is-idle path { opacity: 0; }
+.ed-string.is-drawing path {
+  stroke-dasharray: 1;
+  animation: ed-string-draw var(--dur, 300ms) linear var(--delay, 0ms) both;
+}
+@keyframes ed-string-draw {
+  0%   { stroke-dashoffset: 1; opacity: 0; }
+  1%   { stroke-dashoffset: 0.99; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ed-string path { transition: none; }
+  .ed-string.is-idle path { opacity: 1; }
+  .ed-string.is-drawing path { stroke-dasharray: none; animation: none; }
 }
 @media (min-width: 1081px) {
   .ed-string { display: block; }
@@ -923,6 +954,9 @@ html.dark {
 }
 .ed-arch__shot {
   aspect-ratio: 321 / 239;
+}
+.ed-arch__shot.ed-plate {
+  aspect-ratio: auto;
 }
 .ed-arch__kicker {
   margin: 12px 0 0;
