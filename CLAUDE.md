@@ -21,6 +21,8 @@
 - Never touch node_modules while a dev server is running; stop it
   first or ask me.
 - Worktrees must not link to the main node_modules.
+- Never use `git add -A` or `git add .`. Stage files by name, and
+  show me `git status` before every commit.
 
 ## Tokens
 Light: paper #FBFAF7, ink #111111, desk #1C1A17, red #E10D17,
