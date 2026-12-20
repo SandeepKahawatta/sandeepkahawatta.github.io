@@ -174,9 +174,6 @@ html.dark {
 
 /* Respect users who opt out of motion */
 @media (prefers-reduced-motion: reduce) {
-    .animate-marquee {
-        animation: none;
-    }
     *,
     *::before,
     *::after {

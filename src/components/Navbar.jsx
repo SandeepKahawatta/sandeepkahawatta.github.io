@@ -1,55 +1,139 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import BreakingNews from './BreakingNews';
+import IndexPanel from './IndexPanel';
 import { trackEvent } from '../lib/analytics';
-import { nav as NAV_ITEMS, navCta } from '../content/edition';
+import { nav as NAV_ITEMS, navCta, brand } from '../content/edition';
 
+const trackCta = () => {
+  trackEvent('hire-me-nav');
+  trackEvent('click_start_project');
+};
+
+const ThemeToggle = ({ theme, onToggleTheme, className = '' }) => (
+  <button
+    type="button"
+    onClick={onToggleTheme}
+    aria-label={theme === 'dark' ? 'Switch to day edition (light mode)' : 'Switch to night edition (dark mode)'}
+    className={`nb-toggle ${className}`}
+  >
+    {theme === 'dark' ? '☀ Day Ed.' : '☾ Night Ed.'}
+  </button>
+);
+
+const NavLinks = ({ activeSection }) =>
+  NAV_ITEMS.map(({ id, label }) => (
+    <a
+      key={id}
+      href={`#${id}`}
+      className="nb-link"
+      data-active={activeSection === id ? 'true' : undefined}
+      aria-current={activeSection === id ? 'location' : undefined}
+    >
+      {label}
+    </a>
+  ));
+
+/**
+ * One sticky wrapper, 56px tall, with two layers that crossfade:
+ *  - top layer: the nav row under the masthead (as before, new type)
+ *  - condensed layer: the sticky bar once the masthead has scrolled out of view
+ * The ticker hangs in reserved space under the wrapper and slides up behind the bar.
+ * The hidden layer is inert, so keyboard and screen readers only ever meet one set of links.
+ */
 const Navbar = ({ activeSection, theme, onToggleTheme }) => {
-  // On phones the ticker hides once the reader is past the fold,
-  // returning ~40px of the sticky header to content
-  const [pastFold, setPastFold] = useState(false);
+  const [condensed, setCondensed] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const barRef = useRef(null);
+  const lineRef = useRef(null);
+  const menuBtnRef = useRef(null);
 
+  // --header-h: the condensed bar plus its progress line, measured once.
+  // The Press Run stage and the anchor scroll-margins read it, so it must never change while scrolling.
+  useLayoutEffect(() => {
+    const bar = barRef.current;
+    const line = lineRef.current;
+    if (!bar) return;
+    const h = bar.offsetHeight + (line ? line.offsetHeight : 0);
+    document.documentElement.style.setProperty('--header-h', `${h}px`);
+  }, []);
+
+  // Condensed once the masthead has scrolled out of view (no scroll listener)
   useEffect(() => {
-    const onScroll = () => setPastFold(window.scrollY > 500);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
+    const masthead = document.querySelector('[data-masthead]');
+    if (!masthead) return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => setCondensed(!entry.isIntersecting && entry.boundingClientRect.bottom <= 1),
+      { rootMargin: '-1px 0px 0px 0px' }
+    );
+    observer.observe(masthead);
+    return () => observer.disconnect();
+  }, []);
+
+  const closeMenu = useCallback((restoreFocus = false) => {
+    setMenuOpen(false);
+    if (restoreFocus) menuBtnRef.current?.focus();
   }, []);
 
   return (
-    <div data-sticky-header className="sticky top-0 z-50 bg-[#fcfbf9] border-b border-black">
-      <div className="relative">
-        <div className="w-full border-t border-black border-b border-black py-2 pl-4 pr-12 md:px-4 flex items-center justify-start md:justify-center gap-4 md:gap-12 text-sm md:text-base font-bold uppercase tracking-wide font-sans bg-[#fcfbf9] overflow-x-auto whitespace-nowrap">
-          {NAV_ITEMS.map(({ id, label }) => (
-            <a
-              key={id}
-              className={`relative group transition-colors duration-300 ${activeSection === id ? 'text-red-600' : 'hover:text-red-600'}`}
-              href={`#${id}`}
-            >
-              {label}
-              <span className={`absolute -bottom-1 left-0 h-0.5 bg-red-600 transition-all duration-300 ${activeSection === id ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
+    <div className="nb" data-condensed={condensed ? 'true' : 'false'}>
+      <div ref={barRef} className="nb__bar bg-[#fcfbf9] border-b border-black">
+        {/* Top layer: nav row under the masthead */}
+        <div className="nb__layer nb__top border-t border-black" inert={condensed} aria-hidden={condensed}>
+          <nav aria-label="Sections" className="nb__top-row">
+            <NavLinks activeSection={activeSection} />
+            <a href={navCta.href} onClick={trackCta} className="ed-btn ed-btn--red nb-cta">
+              {navCta.label}
             </a>
-          ))}
-          <a
-            href={navCta.href}
-            onClick={() => { trackEvent('hire-me-nav'); trackEvent('click_start_project'); }}
-            className="bg-red-600 text-white px-4 py-1 text-xs md:text-sm hover:bg-black transition-colors"
-          >
-            {navCta.label}
-          </a>
-          <button
-            onClick={onToggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to day edition (light mode)' : 'Switch to night edition (dark mode)'}
-            className="hidden md:inline-block border border-black px-3 py-1 text-[10px] md:text-xs font-mono uppercase tracking-widest hover:text-red-600 transition-colors shrink-0"
-          >
-            {theme === 'dark' ? '☀ Day Ed.' : '☾ Night Ed.'}
-          </button>
+            <ThemeToggle theme={theme} onToggleTheme={onToggleTheme} className="nb-toggle--row" />
+          </nav>
+          {/* Scroll-affordance fade: hints that the nav row scrolls on phones */}
+          <span className="nav-fade" aria-hidden="true"></span>
         </div>
-        {/* Scroll-affordance fade: hints that the nav row scrolls on phones */}
-        <span className="nav-fade" aria-hidden="true"></span>
+
+        {/* Condensed layer: mini masthead / links / actions */}
+        <div className="nb__layer nb__cond" inert={!condensed} aria-hidden={!condensed}>
+          <a href="#front" className="nb__brand" aria-label={`${brand.name}, back to the front page`}>
+            {brand.name}
+          </a>
+          <nav aria-label="Sections (sticky)" className="nb__cond-links">
+            <NavLinks activeSection={activeSection} />
+          </nav>
+          <div className="nb__cond-actions">
+            <a href={navCta.href} onClick={trackCta} className="ed-btn ed-btn--red nb-cta">
+              <span className="nb__cta-long">{navCta.label}</span>
+              <span className="nb__cta-short">{navCta.shortLabel}</span>
+            </a>
+            <ThemeToggle theme={theme} onToggleTheme={onToggleTheme} className="nb__cond-toggle" />
+            <button
+              ref={menuBtnRef}
+              type="button"
+              className="nb-menu"
+              aria-expanded={menuOpen}
+              aria-controls="nb-index"
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              Menu
+            </button>
+          </div>
+        </div>
       </div>
-      <div className={pastFold ? 'hidden md:block' : ''}>
+
+      {/* Reading-progress line: sits under the bar, scroll-timeline driven, hidden if unsupported */}
+      <span ref={lineRef} className="nb__progress" aria-hidden="true"></span>
+
+      {/* Ticker: hangs in space reserved under the wrapper, slides up behind the bar when condensed */}
+      <div className="nb__ticker" inert={condensed} aria-hidden={condensed}>
         <BreakingNews />
       </div>
+
+      {menuOpen && (
+        <IndexPanel
+          onClose={closeMenu}
+          theme={theme}
+          onToggleTheme={onToggleTheme}
+          activeSection={activeSection}
+        />
+      )}
     </div>
   );
 };

@@ -220,11 +220,7 @@ const ScrollRun = ({ onFail }) => {
     };
     let disposed = false;
 
-    /* ---- header height -> --header-h (nav row + ticker, as rendered right now) ---- */
-    const header = document.querySelector('[data-sticky-header]');
-    const measureHeader = () => {
-      section.style.setProperty('--header-h', `${header ? header.offsetHeight : 0}px`);
-    };
+    /* --header-h (condensed bar + progress line) is set once on :root by Navbar.jsx and never changes */
 
     /* ---- drawing: cover fit, centred (desktop) or following scroll (phones) ---- */
     const place = (iw, ih, p) => {
@@ -297,13 +293,8 @@ const ScrollRun = ({ onFail }) => {
       schedule();
     };
 
-    const sizeObserver = new ResizeObserver(() => {
-      measureHeader();
-      resize();
-    });
+    const sizeObserver = new ResizeObserver(resize);
     sizeObserver.observe(stage);
-    if (header) sizeObserver.observe(header);
-    measureHeader();
     resize();
 
     /* ---- loading: never blocks the page, never locks scroll ---- */

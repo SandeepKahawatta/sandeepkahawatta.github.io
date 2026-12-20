@@ -152,22 +152,29 @@ export interface Letter {
   projectId?: string;
 }
 
-/** A link in the sticky nav row. `id` is the section anchor (and scroll-spy target). */
+/** A link in the nav row. `id` is the section anchor (and scroll-spy target); `page` is its page label. */
 export interface NavItem {
   id: string;
   label: string;
+  page: string;
 }
 
 export const nav: NavItem[] = [
-  { id: 'work', label: 'Work' },
-  { id: 'research', label: 'AI Desk' },
-  { id: 'process', label: 'Process' },
-  { id: 'services', label: 'Services' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'work', label: 'Work', page: 'B1' },
+  { id: 'research', label: 'AI Desk', page: 'B4' },
+  { id: 'process', label: 'Process', page: 'C1' },
+  { id: 'services', label: 'Services', page: 'D1' },
+  { id: 'contact', label: 'Contact', page: 'F1' },
 ];
 
-/** The red call-to-action button at the end of the nav row. */
-export const navCta = { label: 'Start a project', href: '#contact' };
+/** The mobile "Index" panel: the front page, then every nav section. */
+export const navIndex: NavItem[] = [{ id: 'front', label: 'Front', page: 'A1' }, ...nav];
+
+/** The red call-to-action button in the nav row. `shortLabel` is used where the bar is tight. */
+export const navCta = { label: 'Start a project', shortLabel: 'Start', href: '#contact' };
+
+/** Masthead text used by the condensed sticky bar, and the mobile Index panel title. */
+export const brand = { name: 'The Daily Dev', indexTitle: 'The Daily Dev — Index' };
 
 /** One row of the "in brief" list on the front page. */
 export interface BriefRow {

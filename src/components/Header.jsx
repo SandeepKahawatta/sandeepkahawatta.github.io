@@ -2,7 +2,7 @@ const Header = ({ theme, onToggleTheme }) => {
   const currentDate = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 
   return (
-    <header className="w-full border-b-[3px] border-black pt-6 pb-2 px-4 md:px-12 bg-paper relative z-10">
+    <header data-masthead className="w-full border-b-[3px] border-black pt-6 pb-2 px-4 md:px-12 bg-paper relative z-10">
       <div className="max-w-[1200px] mx-auto flex flex-col items-center">
         <div className="w-full flex justify-between items-center gap-2 text-xs md:text-sm font-bold border-b border-black pb-2 mb-4 uppercase tracking-widest font-mono">
           <div className="flex items-center gap-2 min-w-0">
