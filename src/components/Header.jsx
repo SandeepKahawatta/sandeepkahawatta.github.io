@@ -1,4 +1,5 @@
 import BreakingNews from './BreakingNews';
+import { CalendarIcon, CloudIcon, MoonIcon, SunIcon } from './Icons';
 import { NavLinks, ThemeToggle } from './NavParts';
 import { trackNavCta } from '../lib/analytics';
 import { brand, masthead, navCta, availability } from '../content/edition';
@@ -14,33 +15,33 @@ const Header = ({ theme, onToggleTheme, activeSection }) => {
 
   return (
     <header className={`ed-mast${availability ? ' ed-mast--ribbon' : ''}`}>
-      <div className="ed-mast__date w-full flex justify-between items-center gap-2 text-xs md:text-sm font-bold uppercase tracking-widest font-mono">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="material-symbols-outlined text-base hidden sm:inline" aria-hidden="true">calendar_month</span>
-          <span className="truncate">{currentDate}</span>
+      <div className="ed-mast__date">
+        <div className="ed-mast__left">
+          <CalendarIcon className="ed-mast__cal" />
+          <span className="ed-mast__datetxt">{currentDate}</span>
         </div>
-        <div className="ed-mast__weather hidden md:flex items-center gap-2">
-          <span className="material-symbols-outlined text-base" aria-hidden="true">cloud</span>
+        <div className="ed-mast__weather">
+          <CloudIcon />
           <span>{masthead.weather}</span>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="hidden sm:inline">{masthead.volume}</span>
-          <span className="hidden md:inline">{masthead.issue}</span>
+        <div className="ed-mast__right">
+          <span className="ed-mast__vol">{masthead.volume}</span>
+          <span className="ed-mast__issue">{masthead.issue}</span>
           {/* Edition toggle lives here on mobile (the nav row is too crowded) */}
           <button
             type="button"
             onClick={onToggleTheme}
             aria-label={theme === 'dark' ? 'Switch to day edition (light mode)' : 'Switch to night edition (dark mode)'}
-            className="ed-mast__tog md:hidden px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest hover:text-red-600 transition-colors"
+            className="ed-mast__tog"
           >
-            {theme === 'dark' ? '☀ Day' : '☾ Night'}
+            {theme === 'dark' ? <><SunIcon /> Day</> : <><MoonIcon /> Night</>}
           </button>
         </div>
       </div>
 
       {/* data-masthead: the condensed bar slides in once this block has left the viewport */}
       <div data-masthead className="ed-mast__title">
-        <h1 className="text-5xl md:text-7xl lg:text-9xl font-black tracking-tighter leading-none w-full text-center scale-y-90 transform font-news">
+        <h1 className="ed-mast__h1">
           {brand.name}
         </h1>
       </div>

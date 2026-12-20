@@ -1,4 +1,5 @@
 import { nav as NAV_ITEMS } from '../content/edition';
+import { MoonIcon, SunIcon } from './Icons';
 
 /**
  * Pieces shared by the in-sheet nav row (Header.jsx) and the condensed bar (Navbar.jsx).
@@ -12,7 +13,7 @@ export const ThemeToggle = ({ theme, onToggleTheme, className = '' }) => (
     aria-label={theme === 'dark' ? 'Switch to day edition (light mode)' : 'Switch to night edition (dark mode)'}
     className={`nb-toggle ${className}`}
   >
-    {theme === 'dark' ? '☀ Day Ed.' : '☾ Night Ed.'}
+    {theme === 'dark' ? <><SunIcon /> Day Ed.</> : <><MoonIcon /> Night Ed.</>}
   </button>
 );
 

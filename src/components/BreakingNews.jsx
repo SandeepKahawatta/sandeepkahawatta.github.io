@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ticker } from '../content/edition';
+import { ticker, tickerLabel } from '../content/edition';
 
 // Items come from content/edition.ts; the span below uppercases them to match the print look.
 const HEADLINES = `${ticker.join(' — ')} —`;
@@ -12,20 +12,15 @@ const BreakingNews = () => {
   const [paused, setPaused] = useState(prefersReducedMotion);
 
   return (
-    <div className="nb-ticker w-full bg-black text-white overflow-hidden flex items-center h-[45px] border-b border-black relative z-20">
+    <div className="nb-ticker">
       {/* Fixed Label */}
-      <div className="bg-[#ff0000] text-white px-4 h-full flex items-center justify-center font-bold uppercase tracking-widest text-sm z-10 shrink-0 font-sans">
-        Breaking News
-      </div>
+      <div className="nb-ticker__label">{tickerLabel}</div>
 
       {/* Scrolling Text Container */}
-      <div className="flex overflow-hidden w-full relative">
-        <div
-          className="animate-marquee whitespace-nowrap flex items-center gap-8 py-2"
-          data-playing={paused ? 'false' : 'true'}
-        >
+      <div className="nb-ticker__view">
+        <div className="nb-ticker__run animate-marquee" data-playing={paused ? 'false' : 'true'}>
           {[0, 1, 2].map((i) => (
-            <span key={i} className="text-sm font-mono tracking-wider uppercase">
+            <span key={i} className="nb-ticker__item">
               {HEADLINES}
             </span>
           ))}

@@ -1,0 +1,34 @@
+/* Self-hosted fonts (latin subsets, woff2, from Google Fonts: all SIL OFL). Inlined into <head> by the
+   edition-critical plugin in vite.config.js, so text never waits on a stylesheet. Header faces:
+   Newsreader, Inter, Courier Prime. Client Edition faces: Playfair Display, Source Serif 4, Caveat,
+   Special Elite (Courier Prime is shared). Only Playfair 900 and Courier Prime 700 are preloaded. */
+@font-face { font-family: "Caveat"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/caveat-700.woff2") format("woff2"); }
+@font-face { font-family: "Courier Prime"; font-style: italic; font-weight: 400; font-display: swap; src: url("/fonts/courier-prime-italic-400.woff2") format("woff2"); }
+@font-face { font-family: "Courier Prime"; font-style: italic; font-weight: 700; font-display: swap; src: url("/fonts/courier-prime-italic-700.woff2") format("woff2"); }
+@font-face { font-family: "Courier Prime"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/courier-prime-400.woff2") format("woff2"); }
+@font-face { font-family: "Courier Prime"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/courier-prime-700.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("/fonts/inter.woff2") format("woff2"); }
+/* Subset of Inter: just the glyphs of the ticker label "Breaking News" (6 kB instead of 48 kB). Declared after the
+   full face, so these code points come from here and the full face is fetched only if other text needs it. */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("/fonts/inter-ticker.woff2") format("woff2"); unicode-range: U+20,U+41,U+42,U+45,U+47,U+49,U+4B,U+4E,U+52,U+53,U+57,U+61,U+65,U+67,U+69,U+6B,U+6E,U+72,U+73,U+77; }
+@font-face { font-family: "Newsreader"; font-style: italic; font-weight: 200 800; font-display: swap; src: url("/fonts/newsreader-italic.woff2") format("woff2"); }
+@font-face { font-family: "Newsreader"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("/fonts/newsreader.woff2") format("woff2"); }
+/* Subset of Newsreader: just the glyphs of the masthead "The Daily Dev" (7 kB instead of 132 kB), preloaded.
+   Same variable axes as the full file, so the masthead renders identically. Regenerate if brand.name changes:
+   subset the full file to the new name's glyphs and update unicode-range. */
+@font-face { font-family: "Newsreader"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("/fonts/newsreader-masthead.woff2") format("woff2"); unicode-range: U+20,U+44,U+54,U+61,U+65,U+68,U+69,U+6C,U+76,U+79; }
+@font-face { font-family: "Playfair Display"; font-style: italic; font-weight: 400 900; font-display: swap; src: url("/fonts/playfair-display-italic.woff2") format("woff2"); }
+@font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 700 900; font-display: swap; src: url("/fonts/playfair-display.woff2") format("woff2"); }
+/* Metric-matched stand-ins for Playfair Display while it loads (or if it never does): the local Georgia,
+   scaled and re-spaced so lines wrap and sit where Playfair's will. That is what keeps the byline and buttons
+   from moving when the real face swaps in. size-adjust = Playfair's width / Georgia's width for the deck
+   (italic) and the headline (900); ascent/descent are Playfair's, divided by size-adjust. Measured, not guessed. */
+@font-face { font-family: "Playfair Fallback"; font-style: italic; font-weight: 400 900; src: local("Georgia Italic"), local("Georgia-Italic"); size-adjust: 94%; ascent-override: 115.1%; descent-override: 26.7%; line-gap-override: 0%; }
+@font-face { font-family: "Playfair Fallback"; font-style: normal; font-weight: 700 900; src: local("Georgia Bold"), local("Georgia-Bold"); size-adjust: 92%; ascent-override: 117.6%; descent-override: 27.3%; line-gap-override: 0%; }
+/* Same for the handwritten line: Caveat is far narrower than any cursive fallback, so the line wrapped in two
+   while loading and the whole page below it jumped up when Caveat arrived. Arial Bold (or its metric twin
+   Liberation Sans) scaled to Caveat's width: 6966 / 9782 = 71.2% (measured on the words; the ↳ arrow is drawn by a system font in both cases). */
+@font-face { font-family: "Caveat Fallback"; font-style: normal; font-weight: 700; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"); size-adjust: 71.2%; ascent-override: 134.8%; descent-override: 42.1%; line-gap-override: 0%; }
+@font-face { font-family: "Source Serif 4"; font-style: italic; font-weight: 400; font-display: swap; src: url("/fonts/source-serif-4-italic-400.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("/fonts/source-serif-4.woff2") format("woff2"); }
+@font-face { font-family: "Special Elite"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/special-elite-400.woff2") format("woff2"); }

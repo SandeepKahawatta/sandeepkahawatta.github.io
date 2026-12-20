@@ -4,10 +4,11 @@ import { useEffect, useState } from 'react';
  * Scroll-spy via IntersectionObserver — no per-scroll layout reads.
  * Returns the id of the section currently in the "reading band" of the viewport.
  */
-export const useActiveSection = (sectionIds) => {
+export const useActiveSection = (sectionIds, ready = true) => {
   const [activeSection, setActiveSection] = useState('');
 
   useEffect(() => {
+    if (!ready) return undefined;
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
@@ -27,7 +28,7 @@ export const useActiveSection = (sectionIds) => {
     elements.forEach((el) => observer.observe(el));
 
     return () => observer.disconnect();
-  }, [sectionIds]);
+  }, [sectionIds, ready]);
 
   return activeSection;
 };

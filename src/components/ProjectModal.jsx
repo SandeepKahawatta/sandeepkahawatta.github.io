@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import { trackEvent, slugify } from '../lib/analytics';
 
 const ProjectModal = ({ project, isOpen, onClose }) => {
@@ -48,6 +48,7 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
   if (!project) return null;
 
   return (
+    <MotionConfig reducedMotion="user">
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-8">
@@ -155,6 +156,7 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
         </div>
       )}
     </AnimatePresence>
+    </MotionConfig>
   );
 };
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { trackEvent } from '../lib/analytics';
 import { navIndex, navCta, brand } from '../content/edition';
+import { MoonIcon, SunIcon } from './Icons';
 
 const FOCUSABLE = 'a[href], button:not([disabled])';
 
@@ -112,7 +113,7 @@ const IndexPanel = ({ onClose, theme, onToggleTheme, activeSection }) => {
           aria-label={theme === 'dark' ? 'Switch to day edition (light mode)' : 'Switch to night edition (dark mode)'}
           className="nb-toggle nb-toggle--wide"
         >
-          {theme === 'dark' ? '☀ Day Ed.' : '☾ Night Ed.'}
+          {theme === 'dark' ? <><SunIcon /> Day Ed.</> : <><MoonIcon /> Night Ed.</>}
         </button>
       </div>
     </div>

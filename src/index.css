@@ -35,31 +35,7 @@
     font-family: var(--font-news);
 }
 
-/* Effects */
-.halftone-overlay::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(circle, #000 1px, transparent 1.5px);
-    background-size: 4px 4px;
-    opacity: 0.15;
-    mix-blend-mode: multiply;
-    pointer-events: none;
-}
-
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-    width: 8px;
-}
-::-webkit-scrollbar-track {
-    background: #f1f1f1;
-}
-::-webkit-scrollbar-thumb {
-    background: #888;
-}
-::-webkit-scrollbar-thumb:hover {
-    background: #555;
-}
+/* Custom scrollbar: in critical.css (its width changes the page width, so it must be there at first paint) */
 
 /* ============================================================
    NIGHT EDITION (dark mode)
@@ -71,9 +47,7 @@
    is shared by both editions.
    ============================================================ */
 
-html.dark {
-    color-scheme: dark;
-}
+/* html.dark { color-scheme } is in critical.css */
 /* Body background (the "desk") now comes from --ed-desk in edition.css */
 
 /* Paper & surfaces */
@@ -119,18 +93,8 @@ html.dark {
 .dark .shadow-\[8px_8px_0px_0px_rgba\(0\,0\,0\,1\)\] { box-shadow: 8px 8px 0 0 rgba(232, 230, 225, 0.15); }
 .dark .shadow-\[20px_20px_0px_0px_rgba\(0\,0\,0\,1\)\] { box-shadow: 20px 20px 0 0 rgba(0, 0, 0, 0.55); }
 
-/* Halftone dots print pale at night */
-.dark .halftone-overlay::after {
-    background-image: radial-gradient(circle, #e8e6e1 1px, transparent 1.5px);
-    opacity: 0.06;
-    mix-blend-mode: screen;
-}
-
 /* Selection & scrollbar */
 .dark ::selection { background: #e8e6e1; color: #131313; }
-.dark ::-webkit-scrollbar-track { background: #1b1b1d; }
-.dark ::-webkit-scrollbar-thumb { background: #4a4a4c; }
-.dark ::-webkit-scrollbar-thumb:hover { background: #5c5c5e; }
 
 /* Justified newsprint hyphenates on narrow columns (kills the "rivers") */
 .text-justify {
@@ -138,21 +102,7 @@ html.dark {
     -webkit-hyphens: auto;
 }
 
-/* Right-edge fade on horizontally scrollable rows (mobile scroll affordance) */
-.nav-fade {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 2.5rem;
-    pointer-events: none;
-    z-index: 10;
-    /* the fade matches the sheet paper in both editions */
-    background: linear-gradient(to left, var(--ed-paper), color-mix(in srgb, var(--ed-paper) 0%, transparent));
-}
-@media (min-width: 1024px) {
-    .nav-fade { display: none; }
-}
+/* .nav-fade (the nav row's scroll affordance) is in critical.css: it is part of the static shell */
 
 /* Marquee Animation */
 @keyframes marquee {

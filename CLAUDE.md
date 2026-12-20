@@ -5,10 +5,9 @@
   Inline-styled mockup. Never copy its <x-dc> runtime or script.
 
 ## Hard rules
-- KEEP THE EXISTING HEADER DESIGN EXACTLY: date row with icons,
-  "The Daily Dev" masthead, nav row, red button, Night Ed. toggle,
-  breaking-news bar, and its sticky behaviour. Only change text,
-  links or button labels when a step says so.
+- HEADER: date row, masthead, nav row and ticker keep their current
+  look, but live INSIDE the front-page <Sheet> (Step 9B). The
+  condensed sticky bar follows Step 9.
 - Every new section must work in BOTH normal and Night Ed. modes.
 - Motion: CSS only (no new animation libraries). Everything stops
   under @media (prefers-reduced-motion: reduce).

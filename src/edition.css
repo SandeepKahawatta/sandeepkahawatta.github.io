@@ -8,122 +8,7 @@
    Night Ed. is html.dark (set by useTheme), same switch as before.
    ============================================================ */
 
-:root {
-  --ed-paper: #FBFAF7;
-  --ed-ink: #111111;
-  --ed-desk: #1C1A17;
-  --ed-red: #E10D17;
-  --ed-red-text: #C70A13;
-  --ed-muted: #4F4A43;
-  --ed-rule: #C9C2B4;
-  --ed-pen: #1D3E9E;
-  --ed-cork: #8A6A47;
-  --ed-yellow: #F2C200;
-  --ed-cyan: #00A0D6;
-  --ed-magenta: #E0157F;
-
-  /* Derived (not new palette colours: shadows, creases, dots) */
-  --ed-dot: #000000;
-  --ed-crease-dark: rgba(0, 0, 0, 0.03);
-  --ed-crease-light: rgba(255, 255, 255, 0.45);
-  --ed-sheet-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
-  --ed-clip-shadow: drop-shadow(6px 12px 10px rgba(0, 0, 0, 0.45));
-  --ed-tape: rgba(226, 214, 176, 0.85);
-  --ed-clip-paper: #EEEAE1;
-  /* Handwritten red: the brand red passes 4.5:1 on day paper; night uses red-text */
-  --ed-red-pen: var(--ed-red);
-
-  /* Fonts for the new sections only. Header fonts are untouched.
-     Courier Prime is already loaded by the header setup. */
-  --ed-display: "Playfair Display", Georgia, serif;
-  --ed-body: "Source Serif 4", Georgia, serif;
-  --ed-mono: "Courier Prime", "Courier New", monospace;
-  --ed-hand: "Caveat", cursive;
-  --ed-type: "Special Elite", "Courier New", monospace;
-}
-
-html.dark {
-  --ed-paper: #1A1815;
-  --ed-ink: #EDE6D6;
-  --ed-desk: #0B0A09;
-  --ed-red-text: #FF5A5F;
-  --ed-muted: #A89F90;
-  --ed-rule: #4A443C;
-  --ed-pen: #8FB0FF;
-
-  --ed-dot: #EDE6D6;
-  --ed-crease-dark: rgba(0, 0, 0, 0.2);
-  --ed-crease-light: rgba(237, 230, 214, 0.04);
-  --ed-sheet-shadow: 0 28px 70px rgba(0, 0, 0, 0.85);
-  --ed-clip-shadow: drop-shadow(6px 12px 10px rgba(0, 0, 0, 0.7));
-  --ed-tape: rgba(150, 138, 108, 0.7);
-  --ed-clip-paper: #24211C;
-  --ed-red-pen: var(--ed-red-text);
-}
-
-/* Page background below the header = the desk.
-   (The live page's wrapper still paints paper over it until the
-   sections move onto a <Sheet>.) */
-body {
-  background: var(--ed-desk);
-}
-
-/* ------------------------------------------------------------
-   <Sheet> — the broadsheet lying on the desk
-   ------------------------------------------------------------ */
-.ed-sheet {
-  position: relative;
-  box-sizing: border-box;
-  width: calc(100% - 16px);
-  max-width: 1360px;
-  margin: 16px auto 48px;
-  background: var(--ed-paper);
-  color: var(--ed-ink);
-  font-family: var(--ed-body);
-  box-shadow: var(--ed-sheet-shadow);
-  isolation: isolate;
-}
-@media (min-width: 768px) {
-  .ed-sheet {
-    width: calc(100% - 48px);
-    margin-top: 32px;
-    margin-bottom: 72px;
-  }
-}
-
-/* Fold crease: a soft shadow, not a line. z-index -1 inside the Sheet's own
-   stacking context (isolation: isolate) = above the paper, below all content. */
-.ed-sheet__crease {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 60px;
-  transform: translateX(-50%);
-  pointer-events: none;
-  z-index: -1;
-  /* the crease tokens are tuned per edition: a soft light ridge by day, a faint shadow-and-sheen at night */
-  background: linear-gradient(90deg,
-    transparent 0%,
-    var(--ed-crease-dark) 40%,
-    var(--ed-crease-light) 50%,
-    var(--ed-crease-dark) 60%,
-    transparent 100%);
-}
-/* On a phone the fold just looks like a defect */
-@media (max-width: 767px) {
-  .ed-sheet__crease {
-    display: none;
-  }
-}
-
-/* The desk the sheets lie on. The inset shadow stops the header ending in a hard cut. */
-.ed-desk {
-  display: flow-root; /* keep the sheet's margins inside the desk */
-  background: var(--ed-desk);
-  box-shadow: inset 0 12px 16px -12px rgba(0, 0, 0, 0.6);
-}
-
+/* The sheet itself, the desk and the shell live in critical.css */
 /* ------------------------------------------------------------
    <Clipping> — torn-paper cutting, optionally pinned
    Outer element: rotation + drop-shadow (a box-shadow would be
@@ -270,127 +155,15 @@ html.dark .ed-halftone__dots {
 
 
 /* ============================================================
-   FRONT PAGE (Page A1)
-   The finished state is the default style. Animations below only
-   describe the start (fill-mode: backwards), so with no animation
-   support, or under reduced motion, the page is simply complete.
-   --front-delay is set by FrontPage.jsx to wait out the welcome
-   splash on a visitor's first load of the session.
+   FRONT PAGE (Page A1), below the fold
+   The masthead and the top of the story (kicker, headline, deck, byline, button), the entrance and
+   the nav / ticker live in critical.css: the build prints them into index.html as a static shell.
    ============================================================ */
-.ed-front {
-  --pad: clamp(20px, 4vw, 64px);
+@keyframes ed-jitter {
+  50% { text-shadow: 0.04em -0.01em rgba(0, 160, 214, 0.55), -0.035em 0.02em rgba(225, 13, 23, 0.5); }
 }
-.ed-front__inner {
-  padding: clamp(8px, 2vw, 16px) var(--pad) clamp(32px, 5vw, 64px);
-}
-
-/* Kicker + headline block. Bleeds 18px sideways so the strike (which
-   overhangs "STILL A DRAFT") is not clipped by overflow: hidden. */
-.ed-front__head {
-  position: relative;
-  overflow: hidden;
-  margin-inline: -18px;
-  padding: clamp(28px, 5vw, 56px) 18px 6px;
-}
-.ed-front__kicker {
-  margin: 0 0 16px;
-  font-family: var(--ed-mono);
-  font-weight: 700;
-  font-size: 14px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ed-red-text);
-}
-.ed-front__headline {
-  margin: 0;
-  font-family: var(--ed-display);
-  font-weight: 900;
-  font-size: clamp(33px, 9vw, 124px);
-  line-height: 0.98;
-  letter-spacing: -0.03em;
-  text-transform: uppercase;
-  color: var(--ed-ink);
-  /* Misprinted plate: faint cyan and red ghosts (decorative) */
-  text-shadow: -0.025em 0 rgba(0, 160, 214, 0.55), 0.022em 0.01em rgba(225, 13, 23, 0.5);
-}
-.ed-front__struck {
-  position: relative;
-  display: inline-block;
-}
-.ed-front__strike {
-  position: absolute;
-  left: -2%;
-  right: -2%;
-  top: 50%;
-  height: 0.075em;
-  background: var(--ed-red);
-  transform: rotate(-3deg);
-  transform-origin: left center;
-  text-shadow: none;
-}
-.ed-front__pen {
-  margin: 4px 0 0 clamp(8px, 30%, 420px);
-  font-family: var(--ed-hand);
-  font-weight: 700;
-  font-size: clamp(30px, 7vw, 104px);
-  line-height: 1;
-  color: var(--ed-red-pen);
-  transform: rotate(-4deg);
-  transform-origin: left center;
-}
-/* The press roller that sweeps across and reveals the headline */
-.ed-front__roller {
-  position: absolute;
-  top: 40px;
-  bottom: 0;
-  left: 104%;
-  width: 70px;
-  border-radius: 35px;
-  pointer-events: none;
-  opacity: 0; /* only visible while it sweeps (see keyframes) */
-  background: linear-gradient(90deg, #0d0c0b, #6a645d 42%, #1a1816 80%);
-  box-shadow: -30px 0 40px rgba(17, 17, 17, 0.3);
-}
-
-.ed-front__deck {
-  margin: 22px 0 0;
-  max-width: 1000px;
-  font-family: var(--ed-display);
-  font-style: italic;
-  font-size: clamp(19px, 2.1vw, 30px);
-  line-height: 1.35;
-  color: var(--ed-ink);
-}
-.ed-front__byline {
-  margin: 22px 0 36px;
-  padding: 10px 0;
-  border-top: 1px solid var(--ed-ink);
-  border-bottom: 1px solid var(--ed-ink);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 20px;
-  font-family: var(--ed-mono);
-  font-weight: 700;
-  font-size: 13px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ed-ink);
-}
-.ed-front__by {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.ed-front__signature {
-  font-family: var(--ed-hand);
-  font-size: 32px;
-  font-weight: 700;
-  letter-spacing: 0;
-  text-transform: none;
-  line-height: 1;
-  color: var(--ed-pen);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ed-front__headline:hover { animation: ed-jitter 0.28s steps(2) 3; }
 }
 
 /* Three columns; they wrap rather than shrink */
@@ -527,50 +300,6 @@ html.dark .ed-halftone__dots {
 .ed-front__continued:hover {
   color: var(--ed-red-text);
 }
-.ed-front__actions {
-  margin-top: 26px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-}
-
-/* Buttons (shared look for the new sections) */
-.ed-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 52px;
-  padding: 0 28px;
-  box-sizing: border-box;
-  border: 2px solid var(--ed-ink);
-  background: transparent;
-  color: var(--ed-ink);
-  font-family: var(--ed-mono);
-  font-weight: 700;
-  font-size: 15px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-}
-.ed-btn--red {
-  background: var(--ed-red);
-  color: #ffffff;
-}
-@media (hover: hover) {
-  .ed-btn:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 4px 4px 0 var(--ed-ink);
-  }
-}
-.ed-btn:focus-visible,
-.ed-front a:focus-visible {
-  outline: 3px solid var(--ed-yellow);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 3px var(--ed-ink);
-}
-
 /* Right column */
 .ed-front__aside {
   flex: 1 1 240px;
@@ -674,37 +403,6 @@ html.dark .ed-halftone__dots {
   font-size: 14px;
 }
 
-/* ---- Front-page animation: roller sweep, strike, handwriting ---- */
-@keyframes ed-print {
-  from { clip-path: inset(0 100% 0 0); }
-  to   { clip-path: inset(0 0 0 0); }
-}
-@keyframes ed-roller {
-  from { left: -6%; opacity: 1; }
-  to   { left: calc(100% + 60px); opacity: 1; }
-}
-@keyframes ed-strike {
-  from { transform: rotate(-3deg) scaleX(0); }
-}
-@keyframes ed-jitter {
-  50% { text-shadow: 0.04em -0.01em rgba(0, 160, 214, 0.55), -0.035em 0.02em rgba(225, 13, 23, 0.5); }
-}
-.ed-front__headline {
-  animation: ed-print 1.3s cubic-bezier(0.5, 0, 0.3, 1) calc(var(--front-delay, 0s) + 0.2s) backwards;
-}
-.ed-front__roller {
-  animation: ed-roller 1.3s cubic-bezier(0.5, 0, 0.3, 1) calc(var(--front-delay, 0s) + 0.2s) backwards;
-}
-.ed-front__strike {
-  animation: ed-strike 0.45s cubic-bezier(0.6, 0, 0.2, 1) calc(var(--front-delay, 0s) + 1.6s) backwards;
-}
-.ed-front__pen {
-  animation: ed-print 0.8s ease-out calc(var(--front-delay, 0s) + 2.05s) backwards;
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .ed-front__headline:hover { animation: ed-jitter 0.28s steps(2) 3; }
-}
-
 /* ------------------------------------------------------------
    Reduced motion: no lift, no stamp-in, no transitions.
    (The global rule in index.css handles everything else.)
@@ -719,16 +417,9 @@ html.dark .ed-halftone__dots {
   .ed-stamp--animate {
     animation: none;
   }
-  /* Front page: show the finished state, hide the roller, no jitter */
-  .ed-front__headline,
-  .ed-front__strike,
-  .ed-front__pen,
-  .ed-front__roller,
+  /* Front page: show the finished state */
   .ed-front__stamp.ed-stamp--animate {
     animation: none;
-  }
-  .ed-front__roller {
-    display: none;
   }
   .ed-btn {
     transition: none;
@@ -3099,161 +2790,6 @@ html.dark .ed-ct {
    --header-h = bar (56) + progress line (3) = 59px, a fixed token (Press Run stage + every
    anchor scroll-margin read it, and so does the Press Run scroll offset in PressRunScroll.jsx).
    ============================================================ */
-:root {
-  --nb-bar-h: 56px;
-  --nb-line-h: 3px;
-  --header-h: 59px; /* keep = --nb-bar-h + --nb-line-h */
-}
-
-/* ---- The sheet position: the desk shows above and on both sides ---- */
-.ed-front {
-  margin-top: 12px;
-  scroll-margin-top: 12px; /* #front lands with the sheet exactly where the page opens */
-}
-@media (min-width: 768px) {
-  .ed-front {
-    margin-top: 32px;
-    scroll-margin-top: 32px;
-  }
-}
-/* The first desk starts at y=0 with no shadow edge (there is no full-width header above it) */
-.ed-desk--top { box-shadow: none; }
-
-/* ---- Skip link: first focusable element, visible on focus ---- */
-.ed-skip {
-  position: fixed;
-  top: 8px;
-  left: 8px;
-  z-index: 300;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 16px;
-  background: var(--ed-ink);
-  color: var(--ed-paper);
-  font-family: var(--ed-mono);
-  font-weight: 700;
-  font-size: 14px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-decoration: none;
-  transform: translateY(calc(-100% - 16px));
-}
-.ed-skip:focus-visible {
-  transform: none;
-  outline: 3px solid var(--ed-yellow);
-  outline-offset: 2px;
-}
-/* The skip target is focused by script only: no ring */
-.ed-front__inner:focus { outline: none; }
-#front-content { scroll-margin-top: var(--header-h); }
-
-/* ---- Masthead: inside the sheet's inner padding ---- */
-.ed-front__masthead { padding: 24px var(--pad) 0; }
-.ed-mast__date {
-  padding-bottom: 8px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid var(--ed-ink);
-}
-/* Night toggle in the date row (phones): same small look, but a 44px tap target */
-.ed-mast__tog {
-  position: relative;
-  border: 1px solid currentColor;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-.ed-mast__tog::after {
-  content: "";
-  position: absolute;
-  inset: -14px -6px; /* 17px padding box + 28px = 45px tall tap area (1px border included) */
-}
-.ed-mast__tog:focus-visible {
-  outline: 3px solid var(--ed-yellow);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 3px var(--ed-ink);
-}
-/* The thick ink rule under the masthead */
-.ed-mast__title {
-  padding-bottom: 8px;
-  border-bottom: 3px solid var(--ed-ink);
-}
-/* The section index: thin rule above, double rule below */
-.ed-mast__index {
-  position: relative;
-  margin-top: 3px;
-  border-top: 1px solid var(--ed-ink);
-  border-bottom: 4px double var(--ed-ink);
-}
-.ed-mast__nav {
-  height: var(--nb-bar-h);
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 16px;
-  padding: 0 48px 0 0;
-  overflow-x: auto;
-  white-space: nowrap;
-  scrollbar-width: none;
-}
-.ed-mast__nav::-webkit-scrollbar { display: none; }
-@media (min-width: 768px) {
-  /* 768-1023 is still the scroll row (centred when it fits); room at both ends for the fade */
-  .ed-mast__nav { justify-content: safe center; padding: 0 40px; gap: 12px; }
-}
-@media (min-width: 900px) {
-  .ed-mast__nav { gap: 20px; }
-}
-@media (min-width: 1024px) {
-  .ed-mast__nav { padding: 0; gap: 32px; }
-}
-/* The breaking-news strip, inside the sheet margins */
-.ed-mast__ticker { margin-top: 14px; }
-
-/* ---- "NOW BOOKING" corner ribbon: a sheet-level layer, so it covers the masthead too.
-   Clipped to the paper, never interactive. Hidden below 480px (no room beside the date row).
-   Above that, the date row keeps clear of it (padding-right) so it never covers date-row text
-   or the Night toggle. ---- */
-.ed-ribbon-clip {
-  position: absolute;
-  inset: 0;
-  overflow: clip;
-  pointer-events: none;
-  z-index: 30;
-}
-.ed-ribbon {
-  position: absolute;
-  top: 38px;
-  right: -64px;
-  width: 270px;
-  transform: rotate(35deg);
-  background: var(--ed-red);
-  color: #FFFFFF; /* 4.9:1 on the brand red */
-  text-align: center;
-  padding: 9px 0;
-  font-family: var(--ed-mono);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
-}
-@media (max-width: 479px) {
-  .ed-ribbon-clip { display: none; }
-}
-@media (min-width: 480px) {
-  .ed-mast--ribbon .ed-mast__date { padding-right: max(0px, calc(156px - var(--pad))); }
-}
-/* 480-767: a smaller ribbon, so the date row keeps its room */
-@media (min-width: 480px) and (max-width: 767px) {
-  .ed-ribbon { top: 28px; right: -52px; width: 190px; padding: 7px 0; font-size: 11px; }
-  .ed-mast--ribbon .ed-mast__date { padding-right: max(0px, calc(104px - var(--pad))); }
-}
-/* 768-1023: the date row has no room for the weather line beside the ribbon */
-@media (min-width: 768px) and (max-width: 1023px) {
-  .ed-mast--ribbon .ed-mast__weather { display: none; }
-}
-
 /* ---- Condensed bar: fixed, hidden above the viewport until the masthead has left it ---- */
 .nb {
   position: fixed;
@@ -3290,86 +2826,6 @@ html.dark .ed-ct {
   color: var(--ed-ink);
   border-bottom: 1px solid var(--ed-ink);
 }
-
-/* ---- Links: Courier Prime Bold 14px, uppercase, 0.12em, ink ---- */
-.nb-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 2px;
-  font-family: var(--ed-mono);
-  font-weight: 700;
-  font-size: 14px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
-  text-decoration-color: transparent;
-  transition: text-decoration-color 0.2s ease;
-}
-.nb-link:hover,
-.nb-link[data-active="true"] { text-decoration-color: #E10D17; }
-.nb-link:focus-visible,
-.nb__brand:focus-visible,
-.nb-toggle:focus-visible,
-.nb-menu:focus-visible,
-.nb-index__row:focus-visible {
-  outline: 3px solid var(--ed-yellow);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 3px var(--ed-ink);
-}
-
-/* ---- Start a project: the site's .ed-btn--red, sized for the bar ---- */
-.nb-cta {
-  position: relative;
-  min-height: 44px;
-  padding: 0 18px;
-  font-size: 13px;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.nb__cta-short { display: none; }
-
-/* ---- Night Ed. toggle: same face as the links ---- */
-.nb-toggle {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px; /* quieter than the CTA; the tap area is widened by ::after (--hit) */
-  padding: 0 12px;
-  border: 1px solid currentColor;
-  background: transparent;
-  color: inherit;
-  font-family: var(--ed-mono);
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-/* Invisible tap area: keeps every header button at 44px or more without a bigger visible box.
-   --hit is the (negative) inset from the padding edge, so it includes the border width:
-   0 = the box already is 44px. */
-.nb-cta::after,
-.nb-toggle::after,
-.nb-menu::after {
-  content: "";
-  position: absolute;
-  inset: var(--hit, 0);
-}
-/* nav row in the sheet: Night Ed. is 36px visible, 44px to tap (the CTA is a true 44px) */
-.ed-mast__nav .nb-toggle { --hit: -5px; } /* 36px + 1px border: 4px past the box each side */
-.nb-toggle:hover { color: #C70A13; }
-html.dark .nb-toggle:hover { color: #FF5A5F; }
-/* the date row already carries the toggle on phones */
-.nb-toggle--row { display: none; }
-@media (min-width: 768px) { .nb-toggle--row { display: inline-flex; } }
 
 /* ---- Condensed bar contents ---- */
 .nb__brand {
@@ -3454,33 +2910,6 @@ html.dark .nb-toggle:hover { color: #FF5A5F; }
   }
 }
 @keyframes nb-progress { to { transform: scaleX(1); } }
-
-/* ---- Breaking-news ticker (BreakingNews.jsx), now printed inside the sheet ---- */
-/* pause / play: right end of the ticker, 44px target */
-.nb-pause {
-  flex-shrink: 0;
-  align-self: stretch;
-  width: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-left: 1px solid color-mix(in srgb, currentColor 40%, transparent);
-  background: transparent;
-  color: inherit;
-  font-family: var(--ed-mono);
-  font-weight: 700;
-  font-size: 16px;
-  letter-spacing: 0;
-  cursor: pointer;
-  position: relative;
-  z-index: 10;
-}
-.nb-pause:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
-.nb-pause:focus-visible { outline: 3px solid var(--ed-yellow); outline-offset: -4px; }
-/* hovering anywhere on the ticker pauses it; the button pauses it for good */
-.nb-ticker:hover .animate-marquee { animation-play-state: paused; }
-.animate-marquee[data-playing="false"] { animation-play-state: paused; }
 
 /* ---- Mobile "Index" panel: a newspaper contents page ---- */
 .nb-index {

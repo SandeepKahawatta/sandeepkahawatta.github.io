@@ -3,7 +3,9 @@
 
 <head>
   <meta charset="UTF-8" />
-  <!-- Apply the saved/system theme before first paint to avoid a light flash in dark mode -->
+  <!-- Apply the saved/system theme before first paint to avoid a light flash in dark mode. Also the
+       Day / Night toggle of the static first paint, which works before React has loaded (the React
+       toggle takes over on mount; both use the same storage key). -->
   <script>
     (function () {
       try {
@@ -12,6 +14,57 @@
           document.documentElement.classList.add('dark');
         }
       } catch (e) { /* storage unavailable: default to light */ }
+      window.edThemeLabels = function () {
+        var dark = document.documentElement.classList.contains('dark');
+        var label = dark ? 'Switch to day edition (light mode)' : 'Switch to night edition (dark mode)';
+        var b = document.querySelectorAll('[data-ed-theme]');
+        for (var i = 0; i < b.length; i++) b[i].setAttribute('aria-label', label);
+      };
+      window.edToggleTheme = function () {
+        var dark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', dark);
+        try { localStorage.setItem('daily-dev-theme', dark ? 'dark' : 'light'); } catch (e) { /* not saved */ }
+        window.edThemeLabels();
+      };
+    })();
+  </script>
+  <!-- Entrance gate (first visit of the session, motion allowed): the page's paper shell then drops onto
+       the desk from the first frame (see critical.css, ENTRANCE). No storage / reduced motion / a return
+       visit = no class = the page is simply there. -->
+  <script>
+    (function () {
+      try {
+        var k = 'daily-dev-entered';
+        if (!sessionStorage.getItem(k) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          sessionStorage.setItem(k, '1');
+          document.documentElement.classList.add('ed-enter');
+        }
+      } catch (e) { /* storage unavailable: no entrance */ }
+    })();
+  </script>
+  <!-- Failsafe. The static first paint is already a complete, readable page, so slowness is never a
+       failure. Only a REAL failure of the page script shows "Late edition: please refresh": the main
+       module failing to load, or an uncaught error of ours before React mounted (src/main.jsx sets
+       window.__edMounted). Cross-origin errors (analytics) are not ours and are ignored. -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      function late() {
+        if (window.__edMounted || d.classList.contains('ed-late')) return;
+        d.classList.remove('ed-enter'); // nothing left half-way through an entrance
+        d.classList.add('ed-late');
+        var tpl = document.getElementById('ed-late-tpl'), sheet = document.querySelector('[data-boot]');
+        if (tpl && sheet) sheet.insertBefore(tpl.content.cloneNode(true), sheet.querySelector('.ed-front__masthead'));
+      }
+      addEventListener('error', function (e) {
+        var t = e.target;
+        if (t && t !== window) { if (t.tagName === 'SCRIPT' && t.type === 'module') late(); return; }
+        if (e.filename && e.filename.indexOf(location.origin) === 0) late();
+      }, true);
+      addEventListener('unhandledrejection', function (e) {
+        var s = e.reason && e.reason.stack;
+        if (s && String(s).indexOf(location.origin) !== -1) late();
+      });
     })();
   </script>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -76,119 +129,26 @@
   }
   </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- One request for every text face (was two render-blocking stylesheets).
-       Header faces: Courier Prime, Inter, Newsreader. Client Edition faces: Caveat, Playfair Display,
-       Source Serif 4, Special Elite (Courier Prime 400/700 is shared). -->
-  <link
-    href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700;1,900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Special+Elite&display=swap"
-    rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700;1,900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Special+Elite&display=swap">
-  </noscript>
-  <!-- Material Symbols: only the two header icons, at the default axes (opsz 24, wght 400, FILL 0, GRAD 0).
-       The full variable font is several MB. Add any new icon name to icon_names (alphabetical). -->
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=calendar_month,cloud" />
+  <!-- Fonts are self-hosted (public/fonts, @font-face in src/fonts.css, inlined by the edition-critical
+       plugin). Preload only the faces the masthead and headline need: Playfair Display 900 (the headline),
+       Courier Prime 700 (the date row, nav and kicker) and the 7 kB Newsreader subset (the masthead title). -->
+  <link rel="preload" href="/fonts/playfair-display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/courier-prime-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/newsreader-masthead.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- GoatCounter analytics: privacy-friendly, no cookies, dashboard private to the owner.
        Skips localhost automatically, so dev sessions don't pollute the numbers. -->
   <script data-goatcounter="https://sandeepkahawatta.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 
-  <!-- Styles the static crawler fallback so the pre-React frame looks like a deliberate
-       "printing" placeholder instead of unstyled text. React replaces #root content on mount. -->
-  <style>
-    .prepress {
-      min-height: 100vh;
-      background: #fcfbf9;
-      color: #0d121b;
-      font-family: Georgia, 'Times New Roman', serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      box-sizing: border-box;
-    }
-    .prepress-sheet {
-      max-width: 620px;
-      text-align: center;
-      border-top: 4px solid #0d121b;
-      border-bottom: 4px solid #0d121b;
-      padding: 28px 8px;
-    }
-    .prepress-kicker {
-      font-family: 'Courier New', monospace;
-      font-size: 10px;
-      letter-spacing: 0.3em;
-      text-transform: uppercase;
-      color: #6b7280;
-      margin: 0 0 12px;
-    }
-    .prepress h1 {
-      font-size: clamp(40px, 8vw, 64px);
-      font-weight: 900;
-      letter-spacing: -0.03em;
-      margin: 0 0 6px;
-    }
-    .prepress-printing {
-      font-style: italic;
-      font-size: 14px;
-      color: #6b7280;
-      margin: 0 0 20px;
-    }
-    .prepress-summary {
-      font-size: 12px;
-      line-height: 1.7;
-      color: #4b5563;
-      text-align: justify;
-      margin: 0 0 12px;
-      border-top: 1px solid #0d121b;
-      padding-top: 14px;
-    }
-    .prepress-contact {
-      font-size: 12px;
-      color: #4b5563;
-      margin: 0;
-    }
-    .prepress a { color: #0d121b; }
-
-    /* Night Edition for the pre-press frame */
-    html.dark .prepress { background: #131313; color: #e8e6e1; }
-    html.dark .prepress-sheet { border-color: #d6d3cd; }
-    html.dark .prepress-summary { border-color: #d6d3cd; color: #a19e97; }
-    html.dark .prepress-kicker,
-    html.dark .prepress-printing,
-    html.dark .prepress-contact { color: #8b8880; }
-    html.dark .prepress a { color: #e8e6e1; }
-  </style>
 </head>
 
 <body>
-  <div id="root">
-    <!-- Static fallback for crawlers that don't execute JavaScript. React replaces this on load;
-         until then it renders as a newspaper "printing" placeholder (see .prepress styles). -->
-    <main class="prepress">
-      <div class="prepress-sheet">
-        <p class="prepress-kicker">Vol. 404 • Final Edition</p>
-        <h1>The Daily Dev</h1>
-        <p class="prepress-printing">Printing today's edition&hellip;</p>
-        <p class="prepress-summary">
-          <strong>Sandeep Kahawaththa — Freelance Full-Stack Developer, Sri Lanka.</strong>
-          I build web apps, online stores, mobile apps and AI features for businesses (React, Next.js,
-          NestJS, Node.js, TypeScript, React Native). Production work includes a live e-commerce platform
-          and a multi-role learning management system. Published researcher in Multi-Agent Reinforcement
-          Learning and Graph Neural Networks — 81.8% reduction in simulated urban traffic waiting time.
-        </p>
-        <p class="prepress-contact">
-          Available for freelance projects — start a project: 
-          <a href="mailto:sandeepkahawatta9@gmail.com">sandeepkahawatta9@gmail.com</a> ·
-          <a href="https://github.com/SandeepKahawatta">GitHub</a> ·
-          <a href="http://www.linkedin.com/in/sandeep-kahawatta-a7b5a8216">LinkedIn</a>
-        </p>
-      </div>
-    </main>
-  </div>
+  <!-- The first paint is the real page: the desk (the body background) and the top of the front-page
+       sheet, as static HTML printed by the build from content/edition.ts (scripts/edition-shell.mjs, via
+       vite.config.js): date row, masthead, section links, ticker, headline, deck, byline and the
+       "Start a project" link. It is readable with no script at all, and it is what crawlers see.
+       React replaces it on mount. -->
+  <div id="root"><!-- ed-shell --></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 

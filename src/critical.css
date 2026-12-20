@@ -1,0 +1,959 @@
+/* ============================================================
+   CRITICAL CSS: everything the first paint needs. Inlined into <head> by the edition-critical plugin
+   (vite.config.js), so the first frame never waits on a stylesheet, in dev and in the build; also
+   imported by main.jsx, so the bundle holds the same rules. Edit it here only. Night Ed. is html.dark
+   (set before first paint by the script in index.html).
+
+   The first paint is a static copy of the top of the front page, printed into index.html at build time
+   from content/edition.ts (scripts/edition-shell.mjs): date row, masthead, section index, ticker,
+   kicker, headline, deck, byline and the "Start a project" button. It is styled by THIS file alone,
+   with the same class names the React version uses, so React replaces it without a visible change.
+   ============================================================ */
+
+:root {
+  --ed-paper: #FBFAF7;
+  --ed-ink: #111111;
+  --ed-desk: #1C1A17;
+  --ed-red: #E10D17;
+  --ed-red-text: #C70A13;
+  --ed-muted: #4F4A43;
+  --ed-rule: #C9C2B4;
+  --ed-pen: #1D3E9E;
+  --ed-cork: #8A6A47;
+  --ed-yellow: #F2C200;
+  --ed-cyan: #00A0D6;
+  --ed-magenta: #E0157F;
+
+  /* Derived (not new palette colours: shadows, creases, dots) */
+  --ed-dot: #000000;
+  --ed-crease-dark: rgba(0, 0, 0, 0.03);
+  --ed-crease-light: rgba(255, 255, 255, 0.45);
+  --ed-sheet-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
+  --ed-clip-shadow: drop-shadow(6px 12px 10px rgba(0, 0, 0, 0.45));
+  --ed-tape: rgba(226, 214, 176, 0.85);
+  --ed-clip-paper: #EEEAE1;
+  /* Handwritten red: the brand red passes 4.5:1 on day paper; night uses red-text */
+  --ed-red-pen: var(--ed-red);
+
+  /* Fonts for the new sections only. Header fonts are untouched.
+     Courier Prime is already loaded by the header setup. */
+  --ed-display: "Playfair Display", "Playfair Fallback", Georgia, serif;
+  --ed-body: "Source Serif 4", Georgia, serif;
+  --ed-mono: "Courier Prime", "Courier New", monospace;
+  --ed-hand: "Caveat", "Caveat Fallback", cursive;
+  --ed-type: "Special Elite", "Courier New", monospace;
+}
+
+html.dark {
+  --ed-paper: #1A1815;
+  --ed-ink: #EDE6D6;
+  --ed-desk: #0B0A09;
+  --ed-red-text: #FF5A5F;
+  --ed-muted: #A89F90;
+  --ed-rule: #4A443C;
+  --ed-pen: #8FB0FF;
+
+  --ed-dot: #EDE6D6;
+  --ed-crease-dark: rgba(0, 0, 0, 0.2);
+  --ed-crease-light: rgba(237, 230, 214, 0.04);
+  --ed-sheet-shadow: 0 28px 70px rgba(0, 0, 0, 0.85);
+  --ed-clip-shadow: drop-shadow(6px 12px 10px rgba(0, 0, 0, 0.7));
+  --ed-tape: rgba(150, 138, 108, 0.7);
+  --ed-clip-paper: #24211C;
+  --ed-red-pen: var(--ed-red-text);
+}
+
+/* Page background below the header = the desk.
+   (The live page's wrapper still paints paper over it until the
+   sections move onto a <Sheet>.) */
+body {
+  background: var(--ed-desk);
+}
+
+/* ------------------------------------------------------------
+   <Sheet> — the broadsheet lying on the desk
+   ------------------------------------------------------------ */
+.ed-sheet {
+  position: relative;
+  box-sizing: border-box;
+  width: calc(100% - 16px);
+  max-width: 1360px;
+  margin: 16px auto 48px;
+  background: var(--ed-paper);
+  color: var(--ed-ink);
+  font-family: var(--ed-body);
+  box-shadow: var(--ed-sheet-shadow);
+  isolation: isolate;
+}
+@media (min-width: 768px) {
+  .ed-sheet {
+    width: calc(100% - 48px);
+    margin-top: 32px;
+    margin-bottom: 72px;
+  }
+}
+
+/* The desk the sheets lie on. The inset shadow stops the header ending in a hard cut. */
+.ed-desk {
+  display: flow-root; /* keep the sheet's margins inside the desk */
+  background: var(--ed-desk);
+  box-shadow: inset 0 12px 16px -12px rgba(0, 0, 0, 0.6);
+}
+
+.ed-desk--top { box-shadow: none; }
+
+/* ============================================================
+   ENTRANCE, PART 1 — THE PAPER SHELL
+   index.html ships an empty sheet (.ed-boot) inside #root, so the first
+   paint is the real thing: desk + sheet. On a first visit
+   (html.ed-enter, set before first paint) the shell drops onto the desk
+   from the very first frame; React then swaps in the real sheet, which
+   carries on from the same point (lib/entrance.js). The animation only
+   describes the start, so the finished state is the default style.
+   ============================================================ */
+:root {
+  --ed-drop: 600ms; /* keep in step with DROP_MS in lib/entrance.js */
+  --ed-sheet-shadow-rest: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+/* The page grows from one screen (shell) to full length (React): reserve the scrollbar's width so
+   the sheet does not shift sideways at that moment (no effect with overlay scrollbars). */
+html {
+  scrollbar-gutter: stable;
+}
+.ed-boot {
+  min-height: 90svh; /* the shell is one screen; React's sheet is longer */
+}
+/* Transform + opacity only, so the drop runs on the compositor and keeps going while the main
+   thread is busy mounting React. The shadow "small -> full" is a pseudo-element's opacity: while
+   the entrance runs the sheet itself carries the small shadow and ::after the full one fading in. */
+@keyframes ed-sheet-drop {
+  0% {
+    transform: translateY(-24px) rotate(-1.2deg) scale(1.01);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  62% {
+    transform: translateY(3px) rotate(0.2deg) scale(1);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes ed-sheet-shadow {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.ed-enter .ed-boot,
+  html.ed-enter .ed-front {
+    box-shadow: var(--ed-sheet-shadow-rest);
+    transform-origin: 50% 0;
+    animation: ed-sheet-drop var(--ed-drop) linear calc(0s - var(--ed-skip, 0s)) backwards;
+  }
+  html.ed-enter .ed-boot::after,
+  html.ed-enter .ed-front::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    box-shadow: var(--ed-sheet-shadow);
+    animation: ed-sheet-shadow var(--ed-drop) ease-out calc(0s - var(--ed-skip, 0s)) backwards;
+  }
+  /* The tilted sheet must not make the page scroll sideways while it settles */
+  html.ed-enter .ed-desk--top {
+    overflow-x: clip;
+  }
+}
+
+/* ------------------------------------------------------------
+   Base: what Tailwind's preflight does for the static shell. The main stylesheet (preflight included)
+   arrives after first paint, so the shell must not depend on it: these rules give the shell the same
+   reset the React version gets, with zero specificity so every class below wins over them.
+   ------------------------------------------------------------ */
+html {
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+html.dark {
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+}
+:where(.ed-boot, .ed-boot *, .ed-boot ::before, .ed-boot ::after) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid;
+}
+:where(.ed-boot) :where(h1, h2, h3) { font-size: inherit; font-weight: inherit; }
+:where(.ed-boot) :where(a) { color: inherit; text-decoration: inherit; }
+:where(.ed-boot) :where(button) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background-color: transparent;
+  border-radius: 0;
+  opacity: 1;
+}
+:where(.ed-boot) :where(svg) { display: block; vertical-align: middle; }
+
+/* Custom scrollbar. Its width changes the page width, so it is here, not in the main stylesheet:
+   otherwise the page would shift sideways when that stylesheet arrives. */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #888; }
+::-webkit-scrollbar-thumb:hover { background: #555; }
+.dark ::-webkit-scrollbar-track { background: #1b1b1d; }
+.dark ::-webkit-scrollbar-thumb { background: #4a4a4c; }
+.dark ::-webkit-scrollbar-thumb:hover { background: #5c5c5e; }
+
+
+/* ============================================================
+   MOVED HERE FROM edition.css: the sheet's fold crease, the icons, and the front page's top
+   (kicker, headline, deck, byline, buttons)
+   ============================================================ */
+
+/* Fold crease: a soft shadow, not a line. z-index -1 inside the Sheet's own
+   stacking context (isolation: isolate) = above the paper, below all content. */
+.ed-sheet__crease {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 60px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: -1;
+  /* the crease tokens are tuned per edition: a soft light ridge by day, a faint shadow-and-sheen at night */
+  background: linear-gradient(90deg,
+    transparent 0%,
+    var(--ed-crease-dark) 40%,
+    var(--ed-crease-light) 50%,
+    var(--ed-crease-dark) 60%,
+    transparent 100%);
+}
+/* On a phone the fold just looks like a defect */
+@media (max-width: 767px) {
+  .ed-sheet__crease {
+    display: none;
+  }
+}
+
+/* Inline SVG icons (components/Icons.jsx): outline strokes in the text colour, 1em square.
+   Display is left to the context (the Header toggles them with Tailwind's hidden / sm:inline). */
+.ed-ico {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nb-toggle .ed-ico,
+.ed-mast__tog .ed-ico {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: middle;
+  position: relative;
+  top: -0.06em; /* optical: capitals sit above the line-box centre */
+}
+.ed-mast__tog {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+/* .nb-toggle is inline-flex, which drops the space after the icon: use a gap instead */
+.nb-toggle { gap: 0.4em; }
+/* The date-row icons sat in a 24px line box (Tailwind's text-base line-height) when they were a font:
+   keep that box, so the masthead is exactly as tall as before */
+.ed-mast__date .ed-ico {
+  box-sizing: content-box;
+  width: 20px;
+  height: 20px;
+  padding: 2px 0;
+}
+
+/* ============================================================
+   FRONT PAGE (Page A1)
+   The finished state is the default style. Animations below only
+   describe the start (fill-mode: backwards), so with no animation
+   support, or under reduced motion, the page is simply complete.
+   The entrance (sheet drop, ribbon stamp, print sequence) only plays
+   when index.html has put html.ed-enter on the page: the first visit
+   of a session, with motion allowed. lib/entrance.js times the
+   print sequence to the moment the sheet drop lands.
+   ============================================================ */
+.ed-front {
+  --pad: clamp(20px, 4vw, 64px);
+}
+.ed-front__inner {
+  padding: clamp(8px, 2vw, 16px) var(--pad) clamp(32px, 5vw, 64px);
+}
+
+/* Kicker + headline block. Bleeds 18px sideways so the strike (which
+   overhangs "STILL A DRAFT") is not clipped by overflow: hidden. */
+.ed-front__head {
+  position: relative;
+  overflow: hidden;
+  margin-inline: -18px;
+  padding: clamp(28px, 5vw, 56px) 18px 6px;
+}
+.ed-front__kicker {
+  margin: 0 0 16px;
+  font-family: var(--ed-mono);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ed-red-text);
+}
+.ed-front__headline {
+  margin: 0;
+  font-family: var(--ed-display);
+  font-weight: 900;
+  font-size: clamp(33px, 9vw, 124px);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--ed-ink);
+  /* Misprinted plate: faint cyan and red ghosts (decorative) */
+  text-shadow: -0.025em 0 rgba(0, 160, 214, 0.55), 0.022em 0.01em rgba(225, 13, 23, 0.5);
+}
+.ed-front__struck {
+  position: relative;
+  display: inline-block;
+}
+.ed-front__strike {
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  top: 50%;
+  height: 0.075em;
+  background: var(--ed-red);
+  transform: rotate(-3deg);
+  transform-origin: left center;
+  text-shadow: none;
+}
+.ed-front__pen {
+  margin: 4px 0 0 clamp(8px, 30%, 420px);
+  font-family: var(--ed-hand);
+  font-weight: 700;
+  font-size: clamp(30px, 7vw, 104px);
+  line-height: 1;
+  color: var(--ed-red-pen);
+  transform: rotate(-4deg);
+  transform-origin: left center;
+}
+
+.ed-front__deck {
+  margin: 22px 0 0;
+  max-width: 1000px;
+  font-family: var(--ed-display);
+  font-style: italic;
+  font-size: clamp(19px, 2.1vw, 30px);
+  line-height: 1.35;
+  color: var(--ed-ink);
+}
+/* The bar under the deck: byline on the left, the two calls to action on the right (desktop); on tablet and
+   phone the actions stack under the byline. */
+.ed-front__bar {
+  margin: 22px 0 36px;
+}
+.ed-front__byline {
+  margin: 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--ed-ink);
+  border-bottom: 1px solid var(--ed-ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  font-family: var(--ed-mono);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ed-ink);
+}
+.ed-front__by {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ed-front__signature {
+  font-family: var(--ed-hand);
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1;
+  color: var(--ed-pen);
+}
+
+.ed-front__actions {
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* DESKTOP (1024px and up): the headline is sized by width alone, and the space for the calls to action is
+   found elsewhere: a tighter ticker -> kicker -> headline run, and the buttons share the byline row. */
+@media (min-width: 1024px) {
+  .ed-front__head { padding-top: 24px; }
+  .ed-front__kicker { margin-bottom: -10px; }
+  .ed-front__headline { font-size: clamp(64px, 7.6vw, 116px); line-height: 0.93; }
+  /* The handwriting's line box is taller than its ink; trim it, and let the deck use the full measure */
+  .ed-front__pen { margin-top: 10px; line-height: 0.8; }
+  .ed-front__deck { max-width: none; margin-top: 16px; }
+  .ed-front__bar {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 32px;
+    padding: 6px 0;
+    border-top: 1px solid var(--ed-ink);
+    border-bottom: 1px solid var(--ed-ink);
+  }
+  .ed-front__byline {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    padding: 0;
+    border: 0;
+  }
+  .ed-front__actions { margin-top: 0; flex-wrap: nowrap; }
+}
+
+/* Buttons (shared look for the new sections) */
+.ed-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 28px;
+  box-sizing: border-box;
+  border: 2px solid var(--ed-ink);
+  background: transparent;
+  color: var(--ed-ink);
+  font-family: var(--ed-mono);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+.ed-btn--red {
+  background: var(--ed-red);
+  color: #ffffff;
+}
+@media (hover: hover) {
+  .ed-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--ed-ink);
+  }
+}
+.ed-btn:focus-visible,
+.ed-front a:focus-visible {
+  outline: 3px solid var(--ed-yellow);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--ed-ink);
+}
+
+/* Right-edge fade on horizontally scrollable rows (mobile scroll affordance) */
+.nav-fade {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 2.5rem;
+  pointer-events: none;
+  z-index: 10;
+  /* the fade matches the sheet paper in both editions */
+  background: linear-gradient(to left, var(--ed-paper), color-mix(in srgb, var(--ed-paper) 0%, transparent));
+}
+@media (min-width: 1024px) {
+  .nav-fade { display: none; }
+}
+
+
+/* ============================================================
+   MASTHEAD ON THE FRONT SHEET (STEP 9 / 9B): date row, masthead, section index, ticker, ribbon, skip
+   link. The condensed sticky bar (Navbar.jsx) stays in edition.css.
+   ============================================================ */
+:root {
+  --nb-bar-h: 56px;
+  --nb-line-h: 3px;
+  --header-h: 59px; /* keep = --nb-bar-h + --nb-line-h */
+}
+
+/* ---- The sheet position: the desk shows above and on both sides ---- */
+.ed-front {
+  margin-top: 12px;
+  scroll-margin-top: 12px; /* #front lands with the sheet exactly where the page opens */
+}
+@media (min-width: 768px) {
+  .ed-front {
+    margin-top: 32px;
+    scroll-margin-top: 32px;
+  }
+}
+/* The first desk starts at y=0 with no shadow edge (there is no full-width header above it) */
+
+/* ---- Skip link: first focusable element, visible on focus ---- */
+.ed-skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 300;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  background: var(--ed-ink);
+  color: var(--ed-paper);
+  font-family: var(--ed-mono);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transform: translateY(calc(-100% - 16px));
+}
+.ed-skip:focus-visible {
+  transform: none;
+  outline: 3px solid var(--ed-yellow);
+  outline-offset: 2px;
+}
+/* The skip target is focused by script only: no ring */
+.ed-front__inner:focus { outline: none; }
+#front-content { scroll-margin-top: var(--header-h); }
+
+/* ---- Masthead: inside the sheet's inner padding ---- */
+.ed-front__masthead { padding: 24px var(--pad) 0; }
+.ed-mast__date {
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--ed-ink);
+}
+/* Night toggle in the date row (phones): same small look, but a 44px tap target */
+.ed-mast__tog {
+  position: relative;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.ed-mast__tog::after {
+  content: "";
+  position: absolute;
+  inset: -14px -6px; /* 17px padding box + 28px = 45px tall tap area (1px border included) */
+}
+.ed-mast__tog:focus-visible {
+  outline: 3px solid var(--ed-yellow);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--ed-ink);
+}
+/* The thick ink rule under the masthead */
+.ed-mast__title {
+  padding-bottom: 8px;
+  border-bottom: 3px solid var(--ed-ink);
+}
+/* The section index: thin rule above, double rule below */
+.ed-mast__index {
+  position: relative;
+  margin-top: 3px;
+  border-top: 1px solid var(--ed-ink);
+  border-bottom: 4px double var(--ed-ink);
+}
+.ed-mast__nav {
+  height: var(--nb-bar-h);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  padding: 0 48px 0 0;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+.ed-mast__nav::-webkit-scrollbar { display: none; }
+@media (min-width: 768px) {
+  /* 768-1023 is still the scroll row (centred when it fits); room at both ends for the fade */
+  .ed-mast__nav { justify-content: safe center; padding: 0 40px; gap: 12px; }
+}
+@media (min-width: 900px) {
+  .ed-mast__nav { gap: 20px; }
+}
+@media (min-width: 1024px) {
+  .ed-mast__nav { padding: 0; gap: 32px; }
+}
+/* The breaking-news strip, inside the sheet margins */
+.ed-mast__ticker { margin-top: 14px; }
+
+/* ---- "NOW BOOKING" corner ribbon: a sheet-level layer, so it covers the masthead too.
+   Clipped to the paper, never interactive. Hidden below 480px (no room beside the date row).
+   Above that, the date row keeps clear of it (padding-right) so it never covers date-row text
+   or the Night toggle. ---- */
+.ed-ribbon-clip {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  z-index: 30;
+}
+.ed-ribbon {
+  position: absolute;
+  top: 38px;
+  right: -64px;
+  width: 270px;
+  transform: rotate(35deg);
+  background: var(--ed-red);
+  color: #FFFFFF; /* 4.9:1 on the brand red */
+  text-align: center;
+  padding: 9px 0;
+  font-family: var(--ed-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+@media (max-width: 479px) {
+  .ed-ribbon-clip { display: none; }
+}
+@media (min-width: 480px) {
+  .ed-mast--ribbon .ed-mast__date { padding-right: max(0px, calc(156px - var(--pad))); }
+}
+/* 480-767: a smaller ribbon, so the date row keeps its room */
+@media (min-width: 480px) and (max-width: 767px) {
+  .ed-ribbon { top: 28px; right: -52px; width: 190px; padding: 7px 0; font-size: 11px; }
+  .ed-mast--ribbon .ed-mast__date { padding-right: max(0px, calc(104px - var(--pad))); }
+}
+/* 768-1023: the date row has no room for the weather line beside the ribbon */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ed-mast--ribbon .ed-mast__weather { display: none; }
+}
+
+/* ---- Section index links, the Start-a-project button and the Night Ed. toggle (nav row) ---- */
+/* ---- Links: Courier Prime Bold 14px, uppercase, 0.12em, ink ---- */
+.nb-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+  font-family: var(--ed-mono);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  text-decoration-color: transparent;
+  transition: text-decoration-color 0.2s ease;
+}
+.nb-link:hover,
+.nb-link[data-active="true"] { text-decoration-color: #E10D17; }
+.nb-link:focus-visible,
+.nb__brand:focus-visible,
+.nb-toggle:focus-visible,
+.nb-menu:focus-visible,
+.nb-index__row:focus-visible {
+  outline: 3px solid var(--ed-yellow);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--ed-ink);
+}
+
+/* ---- Start a project: the site's .ed-btn--red, sized for the bar ---- */
+.nb-cta {
+  position: relative;
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 13px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.nb__cta-short { display: none; }
+
+/* ---- Night Ed. toggle: same face as the links ---- */
+.nb-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px; /* quieter than the CTA; the tap area is widened by ::after (--hit) */
+  padding: 0 12px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-family: var(--ed-mono);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+/* Invisible tap area: keeps every header button at 44px or more without a bigger visible box.
+   --hit is the (negative) inset from the padding edge, so it includes the border width:
+   0 = the box already is 44px. */
+.nb-cta::after,
+.nb-toggle::after,
+.nb-menu::after {
+  content: "";
+  position: absolute;
+  inset: var(--hit, 0);
+}
+/* nav row in the sheet: Night Ed. is 36px visible, 44px to tap (the CTA is a true 44px) */
+.ed-mast__nav .nb-toggle { --hit: -5px; } /* 36px + 1px border: 4px past the box each side */
+.nb-toggle:hover { color: #C70A13; }
+html.dark .nb-toggle:hover { color: #FF5A5F; }
+/* the date row already carries the toggle on phones */
+.nb-toggle--row { display: none; }
+@media (min-width: 768px) { .nb-toggle--row { display: inline-flex; } }
+
+/* ---- Breaking-news ticker (BreakingNews.jsx), now printed inside the sheet ---- */
+/* pause / play: right end of the ticker, 44px target */
+.nb-pause {
+  flex-shrink: 0;
+  align-self: stretch;
+  width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-left: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  background: transparent;
+  color: inherit;
+  font-family: var(--ed-mono);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0;
+  cursor: pointer;
+  position: relative;
+  z-index: 10;
+}
+.nb-pause:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
+.nb-pause:focus-visible { outline: 3px solid var(--ed-yellow); outline-offset: -4px; }
+/* hovering anywhere on the ticker pauses it; the button pauses it for good */
+.nb-ticker:hover .animate-marquee { animation-play-state: paused; }
+.animate-marquee[data-playing="false"] { animation-play-state: paused; }
+
+/* ============================================================
+   MASTHEAD + TICKER: the type and layout the header always had (they used Tailwind utilities; the
+   utilities live in the main stylesheet, so they are written out here as classes instead).
+   Tailwind sizes: text-xs 12px/1.333, text-sm 14px/1.4286, tracking-widest .1em, tracking-wider .05em.
+   ============================================================ */
+.ed-mast__date {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  font-family: var(--ed-mono);
+  font-weight: 700;
+  font-size: 0.75rem;
+  line-height: 1.3333333;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+@media (min-width: 768px) {
+  .ed-mast__date { font-size: 0.875rem; line-height: 1.4285714; }
+}
+.ed-mast__left,
+.ed-mast__weather,
+.ed-mast__right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ed-mast__left { min-width: 0; }
+.ed-mast__right { flex-shrink: 0; }
+.ed-mast__datetxt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ed-mast__cal,
+.ed-mast__weather,
+.ed-mast__vol,
+.ed-mast__issue { display: none; }
+@media (min-width: 640px) {
+  .ed-mast__cal { display: inline; }
+  .ed-mast__vol { display: inline; }
+}
+@media (min-width: 768px) {
+  .ed-mast__weather { display: flex; }
+  .ed-mast__issue { display: inline; }
+}
+/* Night toggle in the date row: phones only (the nav row carries it from 768px) */
+.ed-mast__tog {
+  padding: 0.125rem 0.5rem;
+  font-family: var(--ed-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@media (hover: hover) {
+  .ed-mast__tog:hover { color: oklch(57.7% 0.245 27.325); }
+}
+@media (min-width: 768px) {
+  .ed-mast__tog { display: none; }
+}
+
+.ed-mast__h1 {
+  width: 100%;
+  text-align: center;
+  font-family: "Newsreader", serif;
+  font-weight: 900;
+  font-size: 3rem;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  scale: 1 0.9;
+}
+@media (min-width: 768px) { .ed-mast__h1 { font-size: 4.5rem; } }
+@media (min-width: 1024px) { .ed-mast__h1 { font-size: 8rem; } }
+
+/* The two editions of the toggle label: the static shell carries both and html.dark picks one
+   (React renders just the one it needs). display: contents keeps the icon and the text direct
+   children of the button, as in the React version. */
+.ed-tt { display: contents; }
+.ed-tt--day { display: none; }
+html.dark .ed-tt--night { display: none; }
+html.dark .ed-tt--day { display: contents; }
+
+/* Breaking-news strip (BreakingNews.jsx). Night Ed. prints it as a pale plate. */
+.nb-ticker {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 45px;
+  overflow: hidden;
+  background: #000000;
+  color: #ffffff;
+  border-bottom: 1px solid #000000;
+}
+html.dark .nb-ticker {
+  background: #e8e6e1;
+  color: #131313;
+  border-bottom-color: #d6d3cd;
+}
+.nb-ticker__label {
+  z-index: 10;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding-inline: 1rem;
+  background: #ff0000;
+  color: #ffffff;
+  font-family: "Inter", sans-serif;
+  font-weight: 700;
+  font-size: 0.875rem;
+  line-height: 1.4285714;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.nb-ticker__view {
+  position: relative;
+  display: flex;
+  width: 100%;
+  overflow: hidden;
+}
+.nb-ticker__run {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding-block: 0.5rem;
+  white-space: nowrap;
+}
+.nb-ticker__item {
+  font-family: var(--ed-mono);
+  font-size: 0.875rem;
+  line-height: 1.4285714;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+/* In the static shell the pause button is only a picture (nothing moves yet); it shows the glyph the
+   React button will start with: play when the visitor prefers reduced motion, pause otherwise */
+.nb-pause--static { pointer-events: none; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .nb-pause__glyph--pause { display: none; } }
+@media (prefers-reduced-motion: no-preference) { .nb-pause__glyph--play { display: none; } }
+
+
+/* ============================================================
+   ENTRANCE, PART 2 — ribbon, strike and handwriting (first visit only, html.ed-enter)
+   These run from the first paint, on the static shell, on the same clock as the sheet drop; when React
+   replaces the shell, lib/entrance.js puts the real elements at the same point of the same timeline.
+   From first paint: drop 0-0.6s, ribbon 0.6-0.8s, strike 0.7-0.95s, handwriting 0.95-1.35s.
+   Animations only describe the start (fill-mode: backwards), so the finished state is the default
+   style: no ed-enter (return visit, reduced motion, no JS) = everything simply there.
+   ============================================================ */
+/* --ed-skip: how far into the entrance the page already is when React takes over (set once, before the
+   real sheet is first painted, by lib/entrance.js; absent = 0). Every delay below subtracts it, so the real
+   sheet's animations are born at the same point of the same timeline: no jump, nothing replays, and no
+   animation is ever re-timed from script. */
+@keyframes ed-print {
+  /* Generous top, bottom and left margins: the handwriting's strokes (the arrow's tip) leave its line box */
+  from { clip-path: inset(-50% 100% -50% -10%); }
+  to   { clip-path: inset(-50% -10% -50% -10%); }
+}
+@keyframes ed-strike {
+  from { transform: rotate(-3deg) scaleX(0); }
+}
+@keyframes ed-ribbon-stamp {
+  from { opacity: 0; transform: rotate(35deg) scale(2.2); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.ed-enter .ed-ribbon {
+    animation: ed-ribbon-stamp 0.2s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.6s - var(--ed-skip, 0s)) backwards;
+  }
+  html.ed-enter .ed-front__strike {
+    animation: ed-strike 0.25s cubic-bezier(0.6, 0, 0.2, 1) calc(0.7s - var(--ed-skip, 0s)) backwards;
+  }
+  html.ed-enter .ed-front__pen {
+    animation: ed-print 0.4s ease-out calc(0.95s - var(--ed-skip, 0s)) backwards;
+  }
+}
+/* Return visits: the page is simply there, so the portrait stamp does not land either */
+html:not(.ed-enter) .ed-front__stamp.ed-stamp--animate {
+  animation: none;
+}
+
+/* ============================================================
+   LATE EDITION: shown only when the page script really failed (index.html: failed load or an
+   uncaught error before React mounted) or the app crashed (ErrorBoundary.jsx). Never because of slowness.
+   ============================================================ */
+.ed-late-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 12px var(--pad, 20px) 0;
+  padding: 12px 16px;
+  border: 2px solid var(--ed-red-text);
+  background: var(--ed-paper);
+  color: var(--ed-ink);
+  font-family: var(--ed-mono);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.ed-late-note strong { color: var(--ed-red-text); text-transform: uppercase; letter-spacing: 0.08em; }
+.ed-late-note a { text-decoration: underline; text-underline-offset: 3px; }
+.ed-late-note .ed-btn { min-height: 44px; padding: 0 18px; font-size: 13px; }
+

@@ -1,26 +1,10 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { Sheet, Clipping, Stamp, Halftone } from './index';
 import Header from '../Header';
 import { frontPage, availability, masthead } from '../../content/edition';
 import { trackEvent } from '../../lib/analytics';
+import { continueEntrance } from '../../lib/entrance';
 import profileImage from '../../assets/my/profile.webp';
-
-// Mirrors WelcomeSplash: on a visitor's first load of the session the splash
-// covers the page for ~3s, so the print animation waits for it to lift.
-const SPLASH_KEY = 'daily-dev-splash-seen';
-const SPLASH_WAIT_S = 3.1;
-
-const splashWillPlay = () => {
-  if (typeof window === 'undefined') return false;
-  try {
-    return (
-      !window.sessionStorage.getItem(SPLASH_KEY) &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    );
-  } catch {
-    return false;
-  }
-};
 
 /**
  * Page A1: the front page. The whole sheet is one newspaper: the masthead (date row, title,
@@ -30,10 +14,15 @@ const splashWillPlay = () => {
  */
 const FrontPage = ({ theme, onToggleTheme, activeSection }) => {
   const c = frontPage;
-  const [delay] = useState(() => (splashWillPlay() ? `${SPLASH_WAIT_S}s` : '0s'));
+  const sheetRef = useRef(null);
+
+  // First visit only: carry on from the shell's drop and time the print sequence (see lib/entrance.js)
+  useLayoutEffect(() => {
+    continueEntrance(sheetRef.current);
+  }, []);
 
   return (
-    <Sheet as="section" id="front" crease className="ed-front" aria-labelledby="front-headline" style={{ '--front-delay': delay }}>
+    <Sheet as="section" id="front" crease className="ed-front" aria-labelledby="front-headline" ref={sheetRef}>
       <div className="ed-front__masthead">
         <Header theme={theme} onToggleTheme={onToggleTheme} activeSection={activeSection} />
       </div>
@@ -43,7 +32,7 @@ const FrontPage = ({ theme, onToggleTheme, activeSection }) => {
         {/* 1 + 2. Kicker and headline */}
         <div className="ed-front__head">
           <p className="ed-front__kicker">{c.kicker}</p>
-          <h2 id="front-headline" className="ed-front__headline ed-print">
+          <h2 id="front-headline" className="ed-front__headline">
             {c.headline[0]}
             <br />
             <span className="ed-front__struck">
@@ -52,16 +41,32 @@ const FrontPage = ({ theme, onToggleTheme, activeSection }) => {
             </span>
           </h2>
           <p className="ed-front__pen">{c.handwritten}</p>
-          <span className="ed-front__roller" aria-hidden="true" />
         </div>
 
         {/* 3. Deck and byline */}
         <p className="ed-front__deck">{c.deck}</p>
-        <div className="ed-front__byline">
-          <span className="ed-front__by">
-            By <span className="ed-front__signature">{c.byline.by}</span>
-          </span>
-          <span>{c.byline.role}</span>
+        {/* The bar: byline on the left, the calls to action on the right (below the byline on tablet and phone),
+            in the same place as in the static page */}
+        <div className="ed-front__bar">
+          <div className="ed-front__byline">
+            <span className="ed-front__by">
+              By <span className="ed-front__signature">{c.byline.by}</span>
+            </span>
+            <span>{c.byline.role}</span>
+          </div>
+
+          <div className="ed-front__actions">
+            <a
+              className="ed-btn ed-btn--red"
+              href={c.actions.primary.href}
+              onClick={() => { trackEvent('hire-me-front-page'); trackEvent('click_start_project'); }}
+            >
+              {c.actions.primary.label}
+            </a>
+            <a className="ed-btn" href={c.actions.secondary.href}>
+              {c.actions.secondary.label}
+            </a>
+          </div>
         </div>
 
         {/* 4. Three columns */}
@@ -82,14 +87,14 @@ const FrontPage = ({ theme, onToggleTheme, activeSection }) => {
               </Halftone>
               <p className="ed-front__caption">{c.portrait.caption}</p>
             </Clipping>
-            <Stamp animate delay="calc(var(--front-delay, 0s) + 2.5s)" rotate="-12deg" className="ed-front__stamp">
+            <Stamp animate delay="calc(1.45s - var(--ed-skip, 0s))" rotate="-12deg" className="ed-front__stamp">
               {c.portrait.stamp[0]}
               <br />
               {c.portrait.stamp[1]}
             </Stamp>
           </div>
 
-          {/* b) Opening paragraph, "in brief", actions */}
+          {/* b) Opening paragraph and "in brief" */}
           <div className="ed-front__story">
             <p className="ed-dropcap ed-front__opening">{c.opening}</p>
 
@@ -105,19 +110,6 @@ const FrontPage = ({ theme, onToggleTheme, activeSection }) => {
             <a className="ed-front__continued" href={c.continued.href}>
               {c.continued.label}
             </a>
-
-            <div className="ed-front__actions">
-              <a
-                className="ed-btn ed-btn--red"
-                href={c.actions.primary.href}
-                onClick={() => { trackEvent('hire-me-front-page'); trackEvent('click_start_project'); }}
-              >
-                {c.actions.primary.label}
-              </a>
-              <a className="ed-btn" href={c.actions.secondary.href}>
-                {c.actions.secondary.label}
-              </a>
-            </div>
           </div>
 
           {/* c) Proof and index */}

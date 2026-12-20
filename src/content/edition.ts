@@ -238,6 +238,9 @@ export interface FrontPageContent {
  */
 export const bookingMonth: string | undefined = undefined;
 
+/** The red label at the left end of the breaking-news strip. */
+export const tickerLabel = 'Breaking News';
+
 /** Breaking-news ticker items, in display order. */
 export const ticker: string[] = [
   'Elber e-commerce platform live in production',
