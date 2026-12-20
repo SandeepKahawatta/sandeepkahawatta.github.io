@@ -1,7 +1,9 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { processSection, processSteps } from '../../content/edition';
 import { BEATS, CARD_BEATS, DIR, POSTER_ALT, STILL_ALT } from './pressRunBeats';
 import { CtaBlock, StageCard, StaticIntro } from './pressRunParts';
+import SectionBoundary, { SectionError } from '../SectionBoundary';
+import { lazySection } from '../../lib/chunkLoad';
 
 /**
  * Page C1: how a project is printed (#process).
@@ -11,9 +13,11 @@ import { CtaBlock, StageCard, StaticIntro } from './pressRunParts';
  * see it, unchanged) and shows the poster and the intro text. The heavy part, PressRunStage
  * (Framer Motion scroll progress, the frame canvas and the frame loader), is a lazy chunk that is
  * only fetched and mounted once the section is within 1.5 viewports of the screen.
+ * If that chunk will not load (after a retry), the section prints its static layout plus a small
+ * "This page didn't print. Retry" card, and nothing else on the page is affected.
  */
 
-const PressRunStage = lazy(() => import('./PressRunStage'));
+const pressStage = lazySection(() => import('./PressRunStage'));
 
 /** Where to start fetching the stage: 1.5 viewports before the section can be seen. */
 const ARM_MARGIN = '150% 0px 150% 0px';
@@ -36,10 +40,12 @@ const usePrefersReducedMotion = () => {
 /**
  * Reduced motion, or the frames failed to load: no sticky stage, no canvas. The still
  * image, then the four cards in a grid, then the call to action.
+ * `notice`: the "did not print" card, when the stage's code failed to load.
  */
-const StaticRun = () => (
+const StaticRun = ({ notice = null }) => (
   <section id="process" className="ed-prs ed-prs--static" aria-labelledby="process-title">
     <div className="ed-prs__flat">
+      {notice}
       <h2 id="process-title" className="ed-prs__title">
         {processSection.title}
       </h2>
@@ -70,6 +76,7 @@ const StaticRun = () => (
 /* ------------------------------------------------------------ scroll mode */
 
 const ScrollShell = ({ onFail }) => {
+  const PressRunStage = pressStage.Component; // read now: a retry swaps in a fresh lazy component
   const sectionRef = useRef(null);
   const stageRef = useRef(null);
   const posterRef = useRef(null);
@@ -141,7 +148,15 @@ const PressRunScroll = () => {
   const reduce = usePrefersReducedMotion();
   const [failed, setFailed] = useState(false);
   const [onFail] = useState(() => () => setFailed(true));
-  return reduce || failed ? <StaticRun /> : <ScrollShell onFail={onFail} />;
+  if (reduce || failed) return <StaticRun />;
+  return (
+    <SectionBoundary
+      name="process"
+      onRetry={pressStage.reset}
+      render={() => <ScrollShell onFail={onFail} />}
+      fallback={({ retry, retries }) => <StaticRun notice={<SectionError onRetry={retry} retries={retries} />} />}
+    />
+  );
 };
 
 export default PressRunScroll;

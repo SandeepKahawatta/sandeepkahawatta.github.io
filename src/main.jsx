@@ -8,6 +8,10 @@ import ErrorBoundary from './components/ErrorBoundary.jsx'
 import MountFlag from './components/MountFlag.jsx'
 import { captureBootSheet } from './lib/entrance'
 import { whenStylesReady } from './lib/boot'
+import { installChunkReload } from './lib/chunkLoad'
+
+// A stale deploy (a lazy chunk that no longer exists) reloads the page once; see lib/chunkLoad.js
+installChunkReload()
 
 // Remember how far the static shell's entrance has got, so the real sheet can carry on from there
 captureBootSheet()

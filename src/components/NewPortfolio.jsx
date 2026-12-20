@@ -1,5 +1,6 @@
-import { Component, lazy, Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Navbar from './Navbar';
+import SectionBoundary, { SectionError } from './SectionBoundary';
 import ContactSheet from './edition/ContactSheet';
 import Footer from './Footer';
 import FrontPage from './edition/FrontPage';
@@ -12,36 +13,35 @@ import { useActiveSection } from '../hooks/useActiveSection';
 import { useTheme } from '../hooks/useTheme';
 import { useCaseRoute } from '../hooks/useCaseRoute';
 import { caseIdFromHash, findProject, stripHash } from '../lib/caseRoute';
+import { lazySection } from '../lib/chunkLoad';
 import { nav, masthead } from '../content/edition';
 import { entranceActive } from '../lib/entrance';
 
 // The case article is a lazy chunk: fetched on the first "Read" click, warmed up when the browser is idle a
 // few seconds after load, or fetched at once when the page is opened on a #case/<id> link (the import
-// starts here, while React is still mounting the front page).
-const loadCaseArticle = () => import('./CaseArticle');
-const CaseArticle = lazy(loadCaseArticle);
-if (typeof window !== 'undefined' && caseIdFromHash() !== null) loadCaseArticle().catch(() => {});
-
-/** If the article chunk cannot load (offline), drop the hash and carry on: the page itself must survive. */
-class ArticleGuard extends Component {
-  state = { failed: false };
-
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-
-  componentDidCatch() {
-    stripHash();
-    this.props.onFail();
-  }
-
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
+// starts here, while React is still mounting the front page). If it cannot load, a small card offers a retry.
+const articleChunk = lazySection(() => import('./CaseArticle'));
+if (typeof window !== 'undefined' && caseIdFromHash() !== null) articleChunk.preload();
 
 // Scroll-spy follows the nav (single source: content/edition.ts)
 const SECTION_IDS = nav.map((item) => item.id);
+
+/** The lazy article, read fresh on each render so a retry picks up the re-armed import. */
+const CaseArticleLoader = ({ article, route }) => {
+  const CaseArticle = articleChunk.Component;
+  return (
+    <Suspense fallback={null}>
+      <CaseArticle
+        project={article}
+        closing={route.closing}
+        onRequestClose={route.requestClose}
+        onNext={route.next}
+        onStart={route.start}
+        onExited={route.exited}
+      />
+    </Suspense>
+  );
+};
 
 const NewPortfolio = ({ profile }) => {
   // First visit at the top of the page: paint the front sheet on its own first. Laying out the whole page in
@@ -73,7 +73,7 @@ const NewPortfolio = ({ profile }) => {
   // Warm the article chunk once the page has settled (never competes with the entrance)
   useEffect(() => {
     const warm = () => {
-      const run = () => loadCaseArticle().catch(() => {});
+      const run = () => articleChunk.preload();
       if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 8000 });
       else window.setTimeout(run, 1000);
     };
@@ -117,18 +117,24 @@ const NewPortfolio = ({ profile }) => {
         </main>
 
         {route.wanted && article && (
-          <ArticleGuard key={guardKey} onFail={() => { route.exited(); setGuardKey((k) => k + 1); }}>
-            <Suspense fallback={null}>
-              <CaseArticle
-                project={article}
-                closing={route.closing}
-                onRequestClose={route.requestClose}
-                onNext={route.next}
-                onStart={route.start}
-                onExited={route.exited}
+          <SectionBoundary
+            key={guardKey}
+            name="case article"
+            onRetry={articleChunk.reset}
+            render={() => <CaseArticleLoader article={article} route={route} />}
+            fallback={({ retry, retries }) => (
+              <SectionError
+                floating
+                onRetry={retry}
+                retries={retries}
+                onDismiss={() => {
+                  stripHash();
+                  route.exited();
+                  setGuardKey((k) => k + 1);
+                }}
               />
-            </Suspense>
-          </ArticleGuard>
+            )}
+          />
         )}
 
         {restReady && <Footer profile={profile} />}

@@ -3273,3 +3273,50 @@ html.dark .nb-index__row[aria-current="location"] .nb-index__page { color: #FF5A
     animation-iteration-count: infinite !important;
   }
 }
+
+/* ============================================================
+   "THIS PAGE DIDN'T PRINT" (components/SectionBoundary.jsx): the small card that takes a lazy
+   section's place when its code would not load. Paper and ink tokens, so it works in both editions
+   (and on the always-dark press run); the retry button is the site's red button.
+   ============================================================ */
+.ed-misprint {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: min(100%, 520px);
+  margin: 0 0 32px;
+  padding: 18px 22px 20px;
+  background: var(--ed-paper);
+  color: var(--ed-ink);
+  border: 2px solid var(--ed-ink);
+  box-shadow: 4px 5px 0 rgb(0 0 0 / 0.35);
+  transform: rotate(-0.6deg);
+}
+.ed-misprint__title {
+  margin: 0 0 14px;
+  font-family: var(--ed-display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: clamp(22px, 4vw, 28px);
+  line-height: 1.15;
+}
+.ed-misprint__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.ed-misprint__btn {
+  min-height: 48px;
+  padding: 0 22px;
+  font-size: 14px;
+}
+/* Over an overlay (the case article): pinned to the bottom of the screen */
+.ed-misprint--float {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 400;
+  margin: 0;
+  max-width: min(calc(100vw - 32px), 520px);
+  transform: translateX(-50%) rotate(-0.6deg);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
+}

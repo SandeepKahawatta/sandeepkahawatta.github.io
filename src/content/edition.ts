@@ -811,6 +811,16 @@ export const services: Service[] = [
   },
 ];
 
+/** The card that takes a lazy section's place when its code would not load (components/SectionBoundary.jsx). */
+export const sectionError = {
+  title: "This page didn't print.",
+  retry: 'Retry \u2192',
+  /** From the second failed retry: a fresh page is the only thing left to try. */
+  reload: 'Reload the page \u2192',
+  /** Only on an overlay (the case article), which has nothing to fall back to. */
+  dismiss: 'Close',
+};
+
 /** "Stop the presses." (#process): four colour plates, brief to launch. */
 export const processSection = {
   kicker: 'Section C1',

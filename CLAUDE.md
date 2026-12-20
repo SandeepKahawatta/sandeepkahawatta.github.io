@@ -16,6 +16,11 @@
 - Content lives in a typed data file (content/edition.ts), not
   hard-coded in JSX.
 - Never invent facts or numbers. Missing data = [PLACEHOLDER].
+- Never use `git worktree remove --force`, `rm -rf` or any recursive
+  delete that can follow links into node_modules.
+- Never touch node_modules while a dev server is running; stop it
+  first or ask me.
+- Worktrees must not link to the main node_modules.
 
 ## Tokens
 Light: paper #FBFAF7, ink #111111, desk #1C1A17, red #E10D17,
