@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import Sheet from './Sheet';
 import Envelope from './Envelope';
 import { trackEvent } from '../../lib/analytics';
-import { buildMailto } from '../../lib/mailto';
-import { contactSection, letters } from '../../content/edition';
+import { buildBrief, buildMailto, buildSubject } from '../../lib/mailto';
+import { contact as contactConfig, contactSection, letters } from '../../content/edition';
 
 /** A letter is printed only if it has a real quote AND a real author (never a placeholder). */
 const isReal = (text) => typeof text === 'string' && text.trim() !== '' && !text.includes('[PLACEHOLDER]');
@@ -35,19 +35,56 @@ const tabLink = (tab, contact) => {
   }
 };
 
+const SEND_TIMEOUT_MS = 15000;
+const EMPTY_FORM = { from: '', email: '', company: '', project: '', budget: '', timeline: '', message: '' };
+
+/** Copies text; falls back to a hidden textarea where the async clipboard is unavailable. */
+const copyText = async (text) => {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0';
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    area.remove();
+    return ok;
+  }
+};
+
 /**
  * #contact. A <Sheet> carries the heading (and the client letters in envelopes, Section E1,
  * only when real letters exist). The Wanted poster (Section F1) with its tear-off tabs and the
  * telegram form lie on the dark desk below it, outside the Sheet. All copy is in content/edition.ts.
  *
- * The form keeps the original behaviour: no backend, so submitting composes a mailto: link
- * to the contact email (content/edition.ts) and opens the visitor's mail app. Nothing is stored.
+ * The telegram form posts to Web3Forms (key and endpoint in content/edition.ts), which emails it to the
+ * owner with the visitor's address as Reply-To. Nothing is stored on this site. Three states, all worded in
+ * content/edition.ts: sending, FILED (the form is replaced), and "Didn't go through" (what they typed is kept,
+ * with an "Email it instead" mailto and a "Copy message" button).
  */
 const ContactSheet = ({ profile }) => {
   const c = contactSection;
   const t = c.telegram;
-  const [form, setForm] = useState({ from: '', company: '', project: t.projectTypes[0], budget: '', message: '' });
+  const [form, setForm] = useState({ ...EMPTY_FORM, project: t.projectTypes[0] });
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  // Sending: 'idle' | 'sending' | 'sent' | 'error'
+  const [status, setStatus] = useState('idle');
+  const [copyState, setCopyState] = useState(''); // '' | 'copied' | 'failed'
+  const honeypot = useRef(null);
+  const requestRef = useRef(null);
+  const resultRef = useRef(null);
+  const copyTimer = useRef(null);
+  useEffect(() => () => { requestRef.current?.abort(); clearTimeout(copyTimer.current); }, []);
+  // Move focus to the result so keyboard and screen-reader users land on it
+  useEffect(() => {
+    if (status === 'sent' || status === 'error') resultRef.current?.focus();
+  }, [status]);
 
   // Tear-off tabs: which tab is mid-tear, and the timers that finish it.
   const [tornId, setTornId] = useState(null);
@@ -80,11 +117,57 @@ const ContactSheet = ({ profile }) => {
   const visibleTabIds = c.tabs.filter((tab) => tabLink(tab, profile.contact)).map((tab) => tab.id);
   const head = hasLetters ? c.withLetters : c.noLetters;
 
-  const handleSubmit = (e) => {
+  const brief = { ...form, from: form.from.trim(), email: form.email.trim(), message: form.message.trim() };
+  const subject = buildSubject(t.subject, brief.from);
+  const mailtoHref = buildMailto({ to: profile.contact.email, subject, ...brief });
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    trackEvent('contact-letter-composed');
-    trackEvent('submit_telegram');
-    window.location.href = buildMailto({ to: profile.contact.email, ...form });
+    if (status === 'sending') return;
+    setCopyState('');
+    // Honeypot: a real visitor never sees it. A bot that ticks it is told "filed", and nothing is sent.
+    if (honeypot.current?.checked) { setStatus('sent'); return; }
+
+    setStatus('sending');
+    const controller = new AbortController();
+    requestRef.current = controller;
+    const timeout = setTimeout(() => controller.abort(), SEND_TIMEOUT_MS);
+    try {
+      const res = await fetch(contactConfig.formEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          access_key: contactConfig.formKey,
+          subject,
+          from_name: 'The Daily Dev',
+          name: brief.from,
+          email: brief.email,
+          replyto: brief.email,
+          company: brief.company || 'Not given',
+          project_type: brief.project,
+          budget: brief.budget || 'Not given',
+          timeline: brief.timeline || 'Not given',
+          message: brief.message,
+          botcheck: false,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) throw new Error('send failed');
+      trackEvent('contact-sent'); // success only, and nothing personal in it
+      setStatus('sent');
+    } catch {
+      setStatus('error');
+    } finally {
+      clearTimeout(timeout);
+    }
+  };
+
+  const handleCopy = async () => {
+    const ok = await copyText(buildBrief(brief));
+    setCopyState(ok ? 'copied' : 'failed');
+    clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => setCopyState(''), 4000);
   };
 
   return (
@@ -150,51 +233,101 @@ const ContactSheet = ({ profile }) => {
           </div>
 
           {/* ---- Telegram form ---- */}
-          <form className="ed-tg ed-rv" aria-label={t.ariaLabel} onSubmit={handleSubmit}>
-            <div className="ed-tg__head">
-              <p className="ed-tg__title">{t.title}</p>
-              <p className="ed-tg__meta">
-                {t.meta[0]}<br />{place} office<br />{t.meta[1]}
+          {status === 'sent' ? (
+            <div className="ed-tg ed-tg--filed ed-rv" role="status" tabIndex={-1} ref={resultRef}>
+              <p className="ed-tg__stamp">{t.success.stamp}</p>
+              <p className="ed-tg__filed-line">{t.success.line}</p>
+            </div>
+          ) : (
+            <form className="ed-tg ed-rv" aria-label={t.ariaLabel} aria-busy={status === 'sending'} onSubmit={handleSubmit}>
+              <div className="ed-tg__head">
+                <p className="ed-tg__title">{t.title}</p>
+                <p className="ed-tg__meta">
+                  {t.meta[0]}<br />{place} office<br />{t.meta[1]}
+                </p>
+              </div>
+              <p className="ed-tg__to">
+                {t.toLabel} <span className="ed-tg__to-name">{t.toName}</span>
               </p>
-            </div>
-            <p className="ed-tg__to">
-              {t.toLabel} <span className="ed-tg__to-name">{t.toName}</span>
-            </p>
 
-            <div className="ed-tg__row">
-              <label className="ed-tg__field">
-                {t.fields.from.label}
-                <input type="text" value={form.from} onChange={set('from')} required autoComplete="name" placeholder={t.fields.from.placeholder} />
-              </label>
-              <label className="ed-tg__field">
-                {t.fields.company.label}
-                <input type="text" value={form.company} onChange={set('company')} autoComplete="organization" placeholder={t.fields.company.placeholder} />
-              </label>
-            </div>
+              <div className="ed-tg__row">
+                <label className="ed-tg__field">
+                  {t.fields.from.label}
+                  <input type="text" value={form.from} onChange={set('from')} required autoComplete="name" placeholder={t.fields.from.placeholder} />
+                </label>
+                <label className="ed-tg__field">
+                  {t.fields.email.label}
+                  <input type="email" value={form.email} onChange={set('email')} required autoComplete="email" placeholder={t.fields.email.placeholder} />
+                </label>
+              </div>
 
-            <div className="ed-tg__row">
-              <label className="ed-tg__field">
-                {t.fields.project.label}
-                <select value={form.project} onChange={set('project')}>
-                  {t.projectTypes.map((type) => (
-                    <option key={type} value={type}>{type}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="ed-tg__field">
-                {t.fields.budget.label}
-                <input type="text" value={form.budget} onChange={set('budget')} placeholder={t.fields.budget.placeholder} />
-              </label>
-            </div>
+              <div className="ed-tg__row">
+                <label className="ed-tg__field">
+                  {t.fields.company.label}
+                  <input type="text" value={form.company} onChange={set('company')} autoComplete="organization" placeholder={t.fields.company.placeholder} />
+                </label>
+                <label className="ed-tg__field">
+                  {t.fields.project.label}
+                  <select value={form.project} onChange={set('project')}>
+                    {t.projectTypes.map((type) => (
+                      <option key={type} value={type}>{type}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
 
-            <label className="ed-tg__field">
-              {t.fields.message.label}
-              <textarea rows={4} value={form.message} onChange={set('message')} required placeholder={t.fields.message.placeholder} />
-            </label>
+              <div className="ed-tg__row">
+                <label className="ed-tg__field">
+                  {t.fields.budget.label}
+                  <select value={form.budget} onChange={set('budget')}>
+                    <option value="">{t.unanswered}</option>
+                    {t.budgets.map((b) => (
+                      <option key={b} value={b}>{b}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="ed-tg__field">
+                  {t.fields.timeline.label}
+                  <select value={form.timeline} onChange={set('timeline')}>
+                    <option value="">{t.unanswered}</option>
+                    {t.timelines.map((tl) => (
+                      <option key={tl} value={tl}>{tl}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
 
-            <button type="submit" className="ed-tg__send">{t.submit}</button>
-            <p className="ed-tg__note">{t.note}</p>
-          </form>
+              <label className="ed-tg__field">
+                {t.fields.message.label}
+                <textarea rows={4} value={form.message} onChange={set('message')} required placeholder={t.fields.message.placeholder} />
+              </label>
+
+              {/* Honeypot: hidden from sight and from assistive tech, off the tab order. Only a bot ticks it. */}
+              <div className="ed-tg__hp" aria-hidden="true">
+                <input type="checkbox" name="botcheck" ref={honeypot} tabIndex={-1} autoComplete="off" />
+              </div>
+
+              <button type="submit" className="ed-tg__send" disabled={status === 'sending'}>
+                {status === 'sending' ? t.sending : t.submit}
+              </button>
+
+              {status === 'error' && (
+                <div className="ed-tg__err" role="alert" tabIndex={-1} ref={resultRef}>
+                  <p className="ed-tg__err-title">{t.error.title}</p>
+                  <p className="ed-tg__err-line">{t.error.line}</p>
+                  <div className="ed-tg__err-actions">
+                    <a className="ed-tg__btn" href={mailtoHref}>{t.error.mailto}</a>
+                    <button type="button" className="ed-tg__btn" onClick={handleCopy}>{t.error.copy}</button>
+                  </div>
+                  <p className="ed-tg__copied" role="status">
+                    {copyState === 'copied' ? t.error.copied : copyState === 'failed' ? t.error.copyFailed : ''}
+                  </p>
+                </div>
+              )}
+
+              <p className="ed-tg__note">{t.note}</p>
+            </form>
+          )}
         </div>
       </div>
     </section>

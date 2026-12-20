@@ -961,6 +961,12 @@ export const letters: Letter[] = [];
  */
 export const contact = {
   email: 'sandeep@sandeepkahawatta.me',
+  /**
+   * The contact form's delivery settings. `formKey` is a Web3Forms access key: it is public by design (it ships
+   * in the page), so it is restricted to this site's domain in the Web3Forms dashboard, not hidden.
+   */
+  formKey: '9489a7bf-dc74-4ad7-9016-a458c0804236',
+  formEndpoint: 'https://api.web3forms.com/submit',
 };
 
 /** A tear-off tab on the Wanted poster. `kind` picks the contact detail from the profile. */
@@ -1016,14 +1022,37 @@ export const contactSection = {
     toName: 'Sandeep Kahawaththa, The Daily Dev',
     fields: {
       from: { label: 'From', placeholder: 'Your name' },
+      email: { label: 'Your email', placeholder: 'you@company.com' },
       company: { label: 'Company', placeholder: 'Company name' },
       project: { label: 'Project type' },
-      budget: { label: 'Budget', placeholder: 'A range, or \u201Cnot sure yet\u201D' },
+      budget: { label: 'Budget (optional)' },
+      timeline: { label: 'Timeline (optional)' },
       message: { label: 'Message', placeholder: 'What are you building STOP When must it launch STOP' },
     },
     projectTypes: ['Web app', 'Online store', 'Mobile app', 'AI feature', 'Not sure'],
+    /** Optional selects. The first, empty option is the "no answer" choice. */
+    unanswered: '\u2014 Choose \u2014',
+    budgets: ['Under $500', '$500\u20132k', '$2k\u20135k', '$5k+', 'Not sure'],
+    timelines: ['ASAP', '1\u20133 months', 'Later'],
     submit: 'Send telegram \u2192',
-    note: 'Opens your mail app with the telegram filled in. Nothing is stored on this site.',
+    /** Shown under the form, and while the visitor is typing. */
+    note: 'Goes straight to Sandeep\u2019s inbox. Nothing is stored on this site.',
+    /** Email subject: {name} is the visitor's name. */
+    subject: 'New brief from {name} \u2014 The Daily Dev',
+    /** The three states of the send. Change the promise in `success.line` here. */
+    sending: 'Sending to press\u2026',
+    success: {
+      stamp: 'FILED.',
+      line: 'Your brief is on the editor\u2019s desk. Reply within one working day.',
+    },
+    error: {
+      title: 'Didn\u2019t go through.',
+      line: 'Nothing you typed is lost. Send it by email instead, or copy it and send it any way you like.',
+      mailto: 'Email it instead',
+      copy: 'Copy message',
+      copied: 'Copied',
+      copyFailed: 'Copy failed. Select the text and copy it by hand.',
+    },
   },
 };
 

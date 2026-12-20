@@ -2771,6 +2771,124 @@ html.dark .ed-ct {
   line-height: 1.4;
   color: var(--ed-muted);
 }
+/* Honeypot: off-screen, not display:none (bots skip those less often). Real visitors never reach it. */
+.ed-tg__hp {
+  position: absolute;
+  left: -10000px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* Sending: the button stays red, reads "Sending to press...", and its stripes roll like a press */
+.ed-tg__send:disabled {
+  cursor: progress;
+  background-image: repeating-linear-gradient(
+    -45deg, transparent 0 10px, rgba(0, 0, 0, 0.18) 10px 20px);
+  background-size: 28px 28px;
+  animation: ed-tg-press 0.8s linear infinite;
+}
+@keyframes ed-tg-press {
+  to { background-position: 28px 0; }
+}
+
+/* Didn't go through: what they typed stays; two ways out */
+.ed-tg__err {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 2px solid var(--ed-red-text);
+  border-left-width: 8px;
+  background: var(--ct-tg-field);
+  color: var(--ed-ink);
+}
+.ed-tg__err-title {
+  margin: 0;
+  font-family: var(--ed-display);
+  font-weight: 900;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--ed-red-text);
+}
+.ed-tg__err-line {
+  margin: 0;
+  font-family: var(--ed-body);
+  font-size: 17px;
+  line-height: 1.4;
+}
+.ed-tg__err-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.ed-tg__btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2px solid var(--ed-ink);
+  background: transparent;
+  color: var(--ed-ink);
+  font-family: var(--ed-mono);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .ed-tg__btn:hover { background: var(--ed-ink); color: var(--ct-tg-field); }
+}
+.ed-tg__btn:focus-visible {
+  outline: 3px solid var(--ed-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--ed-yellow);
+}
+.ed-tg__copied {
+  margin: 0;
+  min-height: 1.3em;
+  font-family: var(--ed-mono);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--ed-muted);
+}
+
+/* FILED: the form is replaced by a stamped telegram */
+.ed-tg--filed {
+  align-items: flex-start;
+  justify-content: center;
+  gap: 22px;
+  min-height: 280px;
+}
+.ed-tg__stamp {
+  margin: 0;
+  padding: 6px 22px 2px;
+  border: 6px double var(--ed-red-text);
+  color: var(--ed-red-text);
+  font-family: var(--ed-display);
+  font-weight: 900;
+  font-size: clamp(56px, 9vw, 96px);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  transform: rotate(-5deg);
+  animation: ed-tg-stamp 0.35s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+@keyframes ed-tg-stamp {
+  from { opacity: 0; transform: rotate(-12deg) scale(1.7); }
+}
+.ed-tg__filed-line {
+  margin: 0;
+  max-width: 28em;
+  font-family: var(--ed-type);
+  font-size: 20px;
+  line-height: 1.45;
+}
+
 @media (max-width: 480px) {
   .ed-tg__meta { text-align: left; }
   .ed-tg { padding: 22px 18px; }
@@ -2789,6 +2907,8 @@ html.dark .ed-ct {
   .ed-tabs__link.is-torn { transform: none; opacity: 1; box-shadow: 0 10px 18px rgba(0, 0, 0, 0.4); }
   .ed-tabs__link:focus-visible { box-shadow: 0 10px 18px rgba(0, 0, 0, 0.4), 0 0 0 3px var(--ed-ink); }
   .ed-tg__send:hover { transform: none; box-shadow: none; }
+  .ed-tg__send:disabled,
+  .ed-tg__stamp { animation: none; }
   /* hover and focus show an underline (plus the focus ring) instead of moving */
   .ed-tabs__link:hover .ed-tabs__text,
   .ed-tabs__link:focus-visible .ed-tabs__text { text-decoration: underline; text-underline-offset: 4px; }

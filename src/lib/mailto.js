@@ -1,24 +1,41 @@
 /**
- * Builds the `mailto:` link used by the telegram form. There is no backend (the site is
- * static), so the message is composed into the visitor's own mail app and nothing is stored.
+ * Plain-text helpers for the telegram (contact) form. They turn the form into the same text the email
+ * carries, so the "Email it instead" link and the "Copy message" button send exactly what the form would have.
  *
- * @param {object} p
- * @param {string} p.to       Recipient address.
- * @param {string} [p.from]   Sender's name (also used in the subject and sign-off).
- * @param {string} [p.company]
- * @param {string} [p.project]
- * @param {string} [p.budget]
- * @param {string} [p.message]
+ * @typedef {object} Brief
+ * @property {string} [from]      Sender's name.
+ * @property {string} [email]     Sender's email.
+ * @property {string} [company]
+ * @property {string} [project]
+ * @property {string} [budget]
+ * @property {string} [timeline]
+ * @property {string} [message]
  */
-export const buildMailto = ({ to, from = '', company = '', project = '', budget = '', message = '' }) => {
-  const subject = encodeURIComponent(`Project inquiry from ${from || 'your portfolio'}`);
-  const details = [
+
+/** The details block (everything except the message). Empty answers are left out. */
+export const briefDetails = ({ from = '', email = '', company = '', project = '', budget = '', timeline = '' }) =>
+  [
+    from && `Name: ${from}`,
+    email && `Email: ${email}`,
     company && `Company: ${company}`,
     project && `Project type: ${project}`,
     budget && `Budget: ${budget}`,
+    timeline && `Timeline: ${timeline}`,
   ].filter(Boolean);
-  const body = encodeURIComponent(
-    `${message}${details.length ? `\n\n${details.join('\n')}` : ''}\n\n\u2014 ${from}`,
-  );
-  return `mailto:${to}?subject=${subject}&body=${body}`;
+
+/** The whole brief as plain text: the message, then the details. */
+export const buildBrief = (brief) => {
+  const details = briefDetails(brief);
+  return `${brief.message || ''}${details.length ? `\n\n${details.join('\n')}` : ''}`;
 };
+
+/** The email subject from the content template (`{name}` is replaced by the visitor's name). */
+export const buildSubject = (template, from = '') => template.replace('{name}', from || 'a visitor');
+
+/**
+ * The `mailto:` fallback shown when the send fails.
+ *
+ * @param {Brief & { to: string, subject: string }} p
+ */
+export const buildMailto = ({ to, subject, ...brief }) =>
+  `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(buildBrief(brief))}`;

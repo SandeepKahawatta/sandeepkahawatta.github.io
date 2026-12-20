@@ -1,5 +1,5 @@
 import { Buffer } from 'node:buffer'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { defineConfig, transformWithEsbuild } from 'vite'
 import react from '@vitejs/plugin-react'
 import { renderShell } from './scripts/edition-shell.mjs'
@@ -71,9 +71,28 @@ function editionLateCss() {
   }
 }
 
+/**
+ * Build only: stamps <lastmod> in the built sitemap.xml with the build date (UTC), so it never goes stale.
+ * public/sitemap.xml keeps a plain date as the template; only dist/ is rewritten.
+ */
+function sitemapLastmod() {
+  let outDir = 'dist'
+  return {
+    name: 'sitemap-lastmod',
+    apply: 'build',
+    configResolved(config) { outDir = config.build.outDir },
+    closeBundle() {
+      const file = new URL(`./${outDir}/sitemap.xml`, import.meta.url)
+      const today = new Date().toISOString().slice(0, 10)
+      const xml = readFileSync(file, 'utf8')
+      writeFileSync(file, xml.replace(/<lastmod>[^<]*<\/lastmod>/g, `<lastmod>${today}</lastmod>`))
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), editionShell(), editionCritical(), editionLateCss()],
+  plugins: [react(), editionShell(), editionCritical(), editionLateCss(), sitemapLastmod()],
   base: '/',
   // Pre-bundle every dependency up front. framer-motion is imported only by a lazy chunk (PressRunStage), so the dev server would otherwise discover it mid-session, re-optimize, and
   // invalidate the cached react / react-dom / jsx-dev-runtime ("504 Outdated Optimize Dep").
