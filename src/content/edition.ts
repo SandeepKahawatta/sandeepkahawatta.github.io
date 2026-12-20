@@ -1025,7 +1025,7 @@ export const contactSection = {
       email: { label: 'Your email', placeholder: 'you@company.com' },
       company: { label: 'Company', placeholder: 'Company name' },
       project: { label: 'Project type' },
-      budget: { label: 'Budget (any currency)', placeholder: 'e.g. LKR 300,000, $2,000 or not sure yet' },
+      budget: { label: 'Budget (any currency)', placeholder: 'Type your budget if decided' },
       timeline: { label: 'Timeline (optional)' },
       message: { label: 'Message', placeholder: 'What are you building STOP When must it launch STOP' },
     },
