@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Sheet, Clipping, Stamp, Halftone } from './index';
-import { frontPage } from '../../content/edition';
+import Header from '../Header';
+import { frontPage, availability, masthead } from '../../content/edition';
 import { trackEvent } from '../../lib/analytics';
 import profileImage from '../../assets/my/profile.webp';
 
@@ -22,17 +23,23 @@ const splashWillPlay = () => {
 };
 
 /**
- * Page A1: the front page directly below the header. The masthead and date row
- * live in the header, so they are deliberately not repeated here.
+ * Page A1: the front page. The whole sheet is one newspaper: the masthead (date row, title,
+ * section index, breaking-news strip) is printed at the top of it, then the story.
+ * The fold crease and the NOW BOOKING ribbon belong to the sheet, so they cover the masthead too.
  * All copy comes from content/edition.ts.
  */
-const FrontPage = () => {
+const FrontPage = ({ theme, onToggleTheme, activeSection }) => {
   const c = frontPage;
   const [delay] = useState(() => (splashWillPlay() ? `${SPLASH_WAIT_S}s` : '0s'));
 
   return (
-    <Sheet as="section" id="front-page" crease className="ed-front" aria-labelledby="front-headline" style={{ '--front-delay': delay }}>
-      <div className="ed-front__inner">
+    <Sheet as="section" id="front" crease className="ed-front" aria-labelledby="front-headline" style={{ '--front-delay': delay }}>
+      <div className="ed-front__masthead">
+        <Header theme={theme} onToggleTheme={onToggleTheme} activeSection={activeSection} />
+      </div>
+
+      {/* Skip-link target: the story, just below the masthead */}
+      <div id="front-content" tabIndex={-1} className="ed-front__inner">
         {/* 1 + 2. Kicker and headline */}
         <div className="ed-front__head">
           <p className="ed-front__kicker">{c.kicker}</p>
@@ -147,6 +154,13 @@ const FrontPage = () => {
           </aside>
         </div>
       </div>
+
+      {/* Corner ribbon: a sheet-level layer (clipped to the paper), decorative-only positioning */}
+      {availability && (
+        <div className="ed-ribbon-clip">
+          <div className="ed-ribbon">{masthead.ribbon}</div>
+        </div>
+      )}
     </Sheet>
   );
 };

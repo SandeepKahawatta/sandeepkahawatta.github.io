@@ -147,12 +147,10 @@ html.dark {
     width: 2.5rem;
     pointer-events: none;
     z-index: 10;
-    background: linear-gradient(to left, #fcfbf9, rgba(252, 251, 249, 0));
+    /* the fade matches the sheet paper in both editions */
+    background: linear-gradient(to left, var(--ed-paper), color-mix(in srgb, var(--ed-paper) 0%, transparent));
 }
-.dark .nav-fade {
-    background: linear-gradient(to left, #131313, rgba(19, 19, 19, 0));
-}
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
     .nav-fade { display: none; }
 }
 

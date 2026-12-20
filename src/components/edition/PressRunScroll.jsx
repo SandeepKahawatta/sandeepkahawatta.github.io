@@ -178,6 +178,12 @@ const StaticRun = () => (
 
 /* ------------------------------------------------------------ scroll mode */
 
+// --header-h is a fixed token (the condensed bar + its progress line); read once, in px
+const readHeaderH = () => {
+  if (typeof window === 'undefined') return 59;
+  return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 59;
+};
+
 const ScrollRun = ({ onFail }) => {
   const sectionRef = useRef(null);
   const stageRef = useRef(null);
@@ -185,10 +191,14 @@ const ScrollRun = ({ onFail }) => {
   const posterRef = useRef(null);
   const [canvasReady, setCanvasReady] = useState(false);
   const [percent, setPercent] = useState(null);
+  const [headerH] = useState(readHeaderH);
 
+  // Progress 0 = the stage has just stuck under the condensed bar (section top at --header-h);
+  // 1 = the section's bottom reaches the viewport bottom. The scroll travel is therefore
+  // section height - stage height, with the stage being 100svh - --header-h tall.
   const { scrollYProgress: progress } = useScroll({
     target: sectionRef,
-    offset: ['start start', 'end end'],
+    offset: [`start ${headerH}px`, 'end end'],
   });
 
   useEffect(() => {
@@ -220,7 +230,7 @@ const ScrollRun = ({ onFail }) => {
     };
     let disposed = false;
 
-    /* --header-h (condensed bar + progress line) is set once on :root by Navbar.jsx and never changes */
+    /* --header-h (condensed bar + progress line) is a fixed token on :root */
 
     /* ---- drawing: cover fit, centred (desktop) or following scroll (phones) ---- */
     const place = (iw, ih, p) => {

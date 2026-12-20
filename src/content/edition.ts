@@ -176,6 +176,24 @@ export const navCta = { label: 'Start a project', shortLabel: 'Start', href: '#c
 /** Masthead text used by the condensed sticky bar, and the mobile Index panel title. */
 export const brand = { name: 'The Daily Dev', indexTitle: 'The Daily Dev — Index' };
 
+/**
+ * Whether the books are open. Drives the red "NOW BOOKING" corner ribbon on the front page:
+ * set to false and the ribbon is not rendered at all.
+ */
+export const availability: boolean = true;
+
+/** The masthead block inside the front-page sheet: date row text, ribbon and skip link. */
+export const masthead = {
+  /** Text beside the cloud icon in the date row. */
+  weather: '100% chance of shipping',
+  volume: 'Vol. 404',
+  issue: 'Issue No. 1',
+  /** Corner ribbon label (only shown while `availability` is true). */
+  ribbon: 'Now booking',
+  /** First focusable element on the page; jumps past the masthead to the front-page story. */
+  skipLabel: 'Skip to content',
+};
+
 /** One row of the "in brief" list on the front page. */
 export interface BriefRow {
   label: string;

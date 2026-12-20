@@ -60,10 +60,10 @@ const IndexPanel = ({ onClose, theme, onToggleTheme, activeSection }) => {
       role="dialog"
       aria-modal="true"
       aria-labelledby="nb-index-title"
-      className="nb-index bg-[#fcfbf9] text-black"
+      className="nb-index"
       onKeyDown={onKeyDown}
     >
-      <div className="nb-index__top border-b border-black">
+      <div className="nb-index__top">
         <h2 id="nb-index-title" className="nb-index__title">
           {brand.indexTitle}
         </h2>
@@ -94,7 +94,7 @@ const IndexPanel = ({ onClose, theme, onToggleTheme, activeSection }) => {
         </ol>
       </nav>
 
-      <div className="nb-index__foot border-t border-black">
+      <div className="nb-index__foot">
         <a
           href={navCta.href}
           className="ed-btn ed-btn--red nb-cta nb-cta--wide"

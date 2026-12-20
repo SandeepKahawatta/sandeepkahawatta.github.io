@@ -1,61 +1,23 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import BreakingNews from './BreakingNews';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import IndexPanel from './IndexPanel';
-import { trackEvent } from '../lib/analytics';
-import { nav as NAV_ITEMS, navCta, brand } from '../content/edition';
-
-const trackCta = () => {
-  trackEvent('hire-me-nav');
-  trackEvent('click_start_project');
-};
-
-const ThemeToggle = ({ theme, onToggleTheme, className = '' }) => (
-  <button
-    type="button"
-    onClick={onToggleTheme}
-    aria-label={theme === 'dark' ? 'Switch to day edition (light mode)' : 'Switch to night edition (dark mode)'}
-    className={`nb-toggle ${className}`}
-  >
-    {theme === 'dark' ? '☀ Day Ed.' : '☾ Night Ed.'}
-  </button>
-);
-
-const NavLinks = ({ activeSection }) =>
-  NAV_ITEMS.map(({ id, label }) => (
-    <a
-      key={id}
-      href={`#${id}`}
-      className="nb-link"
-      data-active={activeSection === id ? 'true' : undefined}
-      aria-current={activeSection === id ? 'location' : undefined}
-    >
-      {label}
-    </a>
-  ));
+import { NavLinks, ThemeToggle } from './NavParts';
+import { trackNavCta } from '../lib/analytics';
+import { navCta, brand } from '../content/edition';
 
 /**
- * One sticky wrapper, 56px tall, with two layers that crossfade:
- *  - top layer: the nav row under the masthead (as before, new type)
- *  - condensed layer: the sticky bar once the masthead has scrolled out of view
- * The ticker hangs in reserved space under the wrapper and slides up behind the bar.
- * The hidden layer is inert, so keyboard and screen readers only ever meet one set of links.
+ * The condensed bar: full width, fixed to the top, hidden until the masthead (inside the
+ * front-page sheet) has scrolled out of view. It then slides down; scrolling back to the top
+ * slides it away again. The in-sheet nav row (Header.jsx) is not sticky.
+ * While hidden it is `inert` + `aria-hidden`, so keyboard and screen readers only ever meet
+ * one set of links at a time.
+ *
+ * --header-h (the bar plus its progress line) is a fixed 59px token in edition.css.
+ * The Press Run stage and every anchor scroll-margin read it.
  */
 const Navbar = ({ activeSection, theme, onToggleTheme }) => {
   const [condensed, setCondensed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const barRef = useRef(null);
-  const lineRef = useRef(null);
   const menuBtnRef = useRef(null);
-
-  // --header-h: the condensed bar plus its progress line, measured once.
-  // The Press Run stage and the anchor scroll-margins read it, so it must never change while scrolling.
-  useLayoutEffect(() => {
-    const bar = barRef.current;
-    const line = lineRef.current;
-    if (!bar) return;
-    const h = bar.offsetHeight + (line ? line.offsetHeight : 0);
-    document.documentElement.style.setProperty('--header-h', `${h}px`);
-  }, []);
 
   // Condensed once the masthead has scrolled out of view (no scroll listener)
   useEffect(() => {
@@ -76,30 +38,16 @@ const Navbar = ({ activeSection, theme, onToggleTheme }) => {
 
   return (
     <div className="nb" data-condensed={condensed ? 'true' : 'false'}>
-      <div ref={barRef} className="nb__bar bg-[#fcfbf9] border-b border-black">
-        {/* Top layer: nav row under the masthead */}
-        <div className="nb__layer nb__top border-t border-black" inert={condensed} aria-hidden={condensed}>
-          <nav aria-label="Sections" className="nb__top-row">
-            <NavLinks activeSection={activeSection} />
-            <a href={navCta.href} onClick={trackCta} className="ed-btn ed-btn--red nb-cta">
-              {navCta.label}
-            </a>
-            <ThemeToggle theme={theme} onToggleTheme={onToggleTheme} className="nb-toggle--row" />
-          </nav>
-          {/* Scroll-affordance fade: hints that the nav row scrolls on phones */}
-          <span className="nav-fade" aria-hidden="true"></span>
-        </div>
-
-        {/* Condensed layer: mini masthead / links / actions */}
-        <div className="nb__layer nb__cond" inert={!condensed} aria-hidden={!condensed}>
+      <div className="nb__inner" inert={!condensed} aria-hidden={!condensed}>
+        <div className="nb__bar">
           <a href="#front" className="nb__brand" aria-label={`${brand.name}, back to the front page`}>
             {brand.name}
           </a>
-          <nav aria-label="Sections (sticky)" className="nb__cond-links">
+          <nav aria-label="Sections, compact" className="nb__cond-links">
             <NavLinks activeSection={activeSection} />
           </nav>
           <div className="nb__cond-actions">
-            <a href={navCta.href} onClick={trackCta} className="ed-btn ed-btn--red nb-cta">
+            <a href={navCta.href} onClick={trackNavCta} className="ed-btn ed-btn--red nb-cta">
               <span className="nb__cta-long">{navCta.label}</span>
               <span className="nb__cta-short">{navCta.shortLabel}</span>
             </a>
@@ -109,21 +57,16 @@ const Navbar = ({ activeSection, theme, onToggleTheme }) => {
               type="button"
               className="nb-menu"
               aria-expanded={menuOpen}
-              aria-controls="nb-index"
+              aria-controls={menuOpen ? 'nb-index' : undefined}
               onClick={() => setMenuOpen((o) => !o)}
             >
               Menu
             </button>
           </div>
         </div>
-      </div>
 
-      {/* Reading-progress line: sits under the bar, scroll-timeline driven, hidden if unsupported */}
-      <span ref={lineRef} className="nb__progress" aria-hidden="true"></span>
-
-      {/* Ticker: hangs in space reserved under the wrapper, slides up behind the bar when condensed */}
-      <div className="nb__ticker" inert={condensed} aria-hidden={condensed}>
-        <BreakingNews />
+        {/* Reading-progress line: sits under the bar, scroll-timeline driven, hidden if unsupported */}
+        <span className="nb__progress" aria-hidden="true"></span>
       </div>
 
       {menuOpen && (

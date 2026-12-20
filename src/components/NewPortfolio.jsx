@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { MotionConfig } from 'framer-motion';
-import Header from './Header';
 import Navbar from './Navbar';
 import ContactSheet from './edition/ContactSheet';
 import ProjectModal from './ProjectModal';
@@ -15,7 +14,7 @@ import ServicesSheet from './edition/ServicesSheet';
 import { useActiveSection } from '../hooks/useActiveSection';
 import { useTheme } from '../hooks/useTheme';
 import { trackEvent, slugify } from '../lib/analytics';
-import { nav } from '../content/edition';
+import { nav, masthead } from '../content/edition';
 
 // Scroll-spy follows the nav (single source: content/edition.ts)
 const SECTION_IDS = nav.map((item) => item.id);
@@ -33,15 +32,17 @@ const NewPortfolio = ({ profile }) => {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div id="front" className="min-h-screen text-[#0d121b] font-news selection:bg-black selection:text-white">
+      <div className="min-h-screen text-[#0d121b] font-news selection:bg-black selection:text-white">
+        {/* First focusable element on the page: visible on focus */}
+        <a href="#front-content" className="ed-skip">{masthead.skipLabel}</a>
         <WelcomeSplash />
-        <Header theme={theme} onToggleTheme={toggleTheme} />
+        {/* The condensed bar: fixed, slides down once the masthead (inside the front sheet) has gone */}
         <Navbar activeSection={activeSection} theme={theme} onToggleTheme={toggleTheme} />
 
         <main>
-          {/* Page A1: sits on the desk, directly below the header */}
-          <div className="ed-desk">
-            <FrontPage />
+          {/* Page A1: the desk starts at the very top of the page; the sheet lies on it (masthead included) */}
+          <div className="ed-desk ed-desk--top">
+            <FrontPage theme={theme} onToggleTheme={toggleTheme} activeSection={activeSection} />
           </div>
 
           {/* Page B1: crossed press tapes, then the cork Case Board (#work) */}

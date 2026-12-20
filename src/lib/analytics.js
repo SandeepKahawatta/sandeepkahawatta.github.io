@@ -12,3 +12,9 @@ export const slugify = (text) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
+
+/** The "Start a project" button in the nav row and the condensed bar. */
+export const trackNavCta = () => {
+  trackEvent('hire-me-nav');
+  trackEvent('click_start_project');
+};
