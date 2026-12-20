@@ -6,13 +6,7 @@
  * renders it prints nothing: no placeholder text ever reaches the page.
  */
 
-import elberImage from '../assets/projects/elber-ecommerce.webp';
 import lmsImage from '../assets/projects/lms-platform.webp';
-import rfidImage from '../assets/projects/rfid-app.webp';
-import ceylonImage from '../assets/projects/ceylon-herb-care.webp';
-import financeImage from '../assets/projects/finance-tracker.webp';
-import evotingImage from '../assets/projects/evoting.webp';
-import minimedImage from '../assets/projects/minimed.webp';
 import trafficImage from '../assets/projects/traffic-research.webp';
 
 export interface EditionImage {
@@ -21,10 +15,13 @@ export interface EditionImage {
   alt: string;
 }
 
-/** A project on the Case Board. */
+/** What kind of work a project was: drives the fact-box line. Leave unset until it is known. */
+export type ProjectKind = 'client' | 'product' | 'academic' | 'personal';
+
+/** A project on the Case Board. Every project opens a case article. */
 export interface Project {
   id: string;
-  /** Official project name (also the modal title and analytics key). */
+  /** Official project name (also the article title and analytics key). */
   title: string;
   /** Small label above the headline, e.g. its category. */
   kicker: string;
@@ -34,24 +31,41 @@ export interface Project {
   role: string;
   /** Newspaper-style heading printed on the clipping. */
   headline: string;
-  /** Italic standfirst under the headline (lead story only). */
+  /** Italic standfirst under the headline. */
   deck?: string;
   /** Short clipping copy. */
   summary: string;
-  /** Full write-up, shown in the "Read the full case" modal. */
-  description?: string;
-  /** Outcome line. Leave unset until it is a real figure: nothing is printed without it. */
+  /**
+   * The case article. Every part is optional and hidden when empty (never a placeholder).
+   * A project with `brief` AND (`result` OR `figures`) gets the FULL spread, any other the COMPACT one.
+   */
+  /** THE BRIEF: what the client needed. */
+  brief?: string;
+  /** WHAT WE BUILT: the solution. Falls back to `summary` in the article when unset. */
+  built?: string;
+  /** THE RESULT: outcome text. Leave unset until it is a real outcome: nothing is printed without it. */
   result?: string;
+  /** "By the numbers": real figures only. */
+  figures?: ResearchStat[];
+  /** Client / commissioner, used when `kind` is 'client'. */
+  client?: string;
+  kind?: ProjectKind;
+  /** e.g. "6 weeks". Unset = no Timeline row. */
+  timeline?: string;
+  /** Year shown in the byline. Unset = not printed. */
+  year?: string;
   stack: string[];
+  /**
+   * A REAL screenshot of this project, or leave unset: the clipping and the article then print the
+   * typographic plate instead (see the image audit above `projects`). Never an AI mock-up.
+   */
   image?: EditionImage;
-  /** Set false to keep the image for the modal but not print it on the board. */
-  boardImage?: boolean;
+  /** The one big word on the typographic plate. Defaults to the first word of `title`. */
+  plateWord?: string;
   liveUrl?: string;
   repoUrl?: string;
   /** Lead stories get a large clipping; archive items get a small one. */
   placement: 'lead' | 'secondary' | 'archive';
-  /** Opens the project modal from a "Read the full case" button. */
-  hasCase?: boolean;
 }
 
 /** A headline number on the AI Desk. */
@@ -300,6 +314,21 @@ export const frontPage: FrontPageContent = {
   ],
 };
 
+/**
+ * IMAGE AUDIT (Step 10B). Only a real screenshot of the project may be printed; anything else shows the
+ * typographic plate. Checked by eye against each file in src/assets/projects/:
+ *
+ *   elber-ecommerce.webp   AI-generated laptop mock-up; wrong brand ("SHOPFLOW"), garbled UI text  -> hidden
+ *   rfid-app.webp          AI-generated illustration; garbled UI text, no real product UI          -> hidden
+ *   lms-platform.webp      REAL screenshot of the LMS landing page ("Enterprise LMS")             -> shown
+ *   ceylon-herb-care.webp  AI-generated mock-up; wrong brand ("Gaia's Garden"), garbled text       -> hidden
+ *   finance-tracker.webp   AI-generated monitor mock-up; garbled text, no real product UI          -> hidden
+ *   evoting.webp           AI-generated tablet mock-up; garbled text and a foreign government seal  -> hidden
+ *   minimed.webp           AI-generated phones; wrong brand ("VaccineTrack")                        -> hidden
+ *
+ * To bring a project's picture back, drop a real screenshot into src/assets/projects/, import it and
+ * set `image` on the project.
+ */
 export const projects: Project[] = [
   {
     id: 'elber',
@@ -307,20 +336,18 @@ export const projects: Project[] = [
     kicker: 'E-commerce',
     tag: 'PRODUCTION',
     role: 'Full-Stack Developer',
+    kind: 'client',
+    client: 'Elber',
     headline: 'Elber Online Store Goes Live, Takes Real Orders',
     deck: 'Product catalogue, shopping cart and checkout, serving real customers in production.',
     summary:
       'Built on a NestJS RESTful API with Mongoose and Firebase Storage for product media, with a Next.js storefront.',
-    description:
+    built:
       'Developed a production-ready e-commerce platform covering product catalog, shopping cart, and checkout workflows. Built a NestJS RESTful API with Mongoose ORM and integrated Firebase Storage for product media hosting.',
     stack: ['NestJS', 'Next.js', 'React', 'MongoDB', 'TypeScript', 'Firebase Storage'],
-    image: {
-      src: elberImage,
-      alt: 'Laptop on a desk showing an e-commerce sales dashboard with a chart and a grid of products',
-    },
+    plateWord: 'Elber',
     liveUrl: 'https://www.elber.lk/',
     placement: 'lead',
-    hasCase: true,
   },
   {
     id: 'techart-rfid',
@@ -328,39 +355,37 @@ export const projects: Project[] = [
     kicker: 'Enterprise RFID',
     tag: 'CLIENT WORK',
     role: 'Developer',
+    kind: 'client',
+    client: 'Techart Solutions',
     headline: 'Enterprise RFID System Built for Techart Solutions',
     summary:
       'Device configuration, tap processing and a full audit history, integrated with the client’s database.',
-    description:
+    built:
       'Built an enterprise RFID management system covering device configuration, tap processing, and full audit-history management with seamless database integration.',
     stack: ['Laravel', 'MySQL'],
-    image: {
-      src: rfidImage,
-      alt: 'Illustration of a hand-held RFID reader beside a screen listing scan records',
-    },
-    boardImage: false,
+    plateWord: 'RFID',
     repoUrl: 'https://github.com/SandeepKahawatta/rfid-reader',
     placement: 'secondary',
-    hasCase: true,
   },
   {
     id: 'lms',
     title: 'Learning Management System',
     kicker: 'Education · Web app',
     role: 'Full-Stack Developer',
+    kind: 'product',
     headline: 'Multi-Role LMS Ships With Real-Time Chat',
     summary:
       'Separate roles for admins, teachers and students, live chat, and anti-fraud QR attendance with rotating codes.',
-    description:
+    built:
       'Architected a multi-role LMS from scratch with Admin, Teacher, and Student portals secured by JWT authentication and role-based access control. Implemented real-time batch chat, live notifications, a dual-mode anti-fraud QR attendance engine with rotating codes, a timed exam engine with auto-graded MCQs and PDF certificate generation, and analytics dashboards for attendance and grade insights.',
     stack: ['Next.js', 'Supabase', 'WebSockets', 'Chart.js', 'Recharts'],
     image: {
       src: lmsImage,
       alt: 'Landing page of the learning management system: “The Next-Generation Learning Management System” with Access Portal and Explore Courses buttons',
     },
+    plateWord: 'LMS',
     liveUrl: 'https://learning-management-system-1cq4ic41u.vercel.app/',
     placement: 'secondary',
-    hasCase: true,
   },
   {
     id: 'ceylon-herb-care',
@@ -371,10 +396,7 @@ export const projects: Project[] = [
     summary:
       'Seller partnership module: onboarding, sign-in, automated emails and performance reports.',
     stack: ['MongoDB', 'Express', 'React', 'Node.js'],
-    image: {
-      src: ceylonImage,
-      alt: 'Laptop showing an online herbal-products store with a hero banner and a row of best-selling jars',
-    },
+    plateWord: 'Herb',
     repoUrl: 'https://github.com/SandeepKahawatta/herb-care',
     placement: 'archive',
   },
@@ -387,10 +409,7 @@ export const projects: Project[] = [
     summary:
       'Income, expenses, budgets and goals, with JWT sign-in and multi-currency support.',
     stack: ['Node.js', 'Express', 'MongoDB', 'JWT', 'Jest', 'Supertest'],
-    image: {
-      src: financeImage,
-      alt: 'Desktop monitor showing a personal finance dashboard with budget and savings-growth charts',
-    },
+    plateWord: 'Finance',
     repoUrl: 'https://github.com/SandeepKahawatta/project-SandeepKahawatta',
     placement: 'archive',
   },
@@ -403,10 +422,7 @@ export const projects: Project[] = [
     summary:
       'Sinhala, Tamil and English, NIC-based sign-in, one vote per voter, stress-tested for high traffic.',
     stack: ['React', 'Node.js', 'Express', 'MongoDB', 'JWT'],
-    image: {
-      src: evotingImage,
-      alt: 'Tablet showing a secure e-voting portal with a padlock icon and a list of candidates',
-    },
+    plateWord: 'E-Voting',
     repoUrl: 'https://github.com/SandeepKahawatta/Secure_E-voting_System',
     placement: 'archive',
   },
@@ -419,14 +435,38 @@ export const projects: Project[] = [
     summary:
       'Developed an age- and medical-history-based Vaccination Management System with push notifications for upcoming doses, user confirmation flows, and allergy and health-condition management with clinical alerts.',
     stack: ['React Native', 'Push Notifications'],
-    image: {
-      src: minimedImage,
-      alt: 'Two phones showing a vaccination calendar with an upcoming flu shot and a notification bell',
-    },
+    plateWord: 'MiniMed',
     repoUrl: 'https://github.com/SandeepKahawatta/MiniMed-Infant-Healthcare-App-MidwifeInterface',
     placement: 'archive',
   },
 ];
+
+/** The kinds of project, as printed in the fact box (the client's own name is used for 'client'). */
+export const projectKindLabel: Record<Exclude<ProjectKind, 'client'>, string> = {
+  product: 'In-house SaaS product',
+  academic: 'Academic project',
+  personal: 'Personal project',
+};
+
+/** The case article's fixed copy. Everything project-specific comes from `projects` above. */
+export const caseArticle = {
+  strip: 'The Daily Dev \u00B7 Special Supplement \u00B7 B1',
+  close: 'Fold & return',
+  closeLabel: 'Close the article and return to the case board',
+  by: 'By Sandeep Kahawaththa',
+  briefTitle: 'The brief',
+  builtTitle: 'What we built',
+  resultTitle: 'The result',
+  numbersTitle: 'By the numbers',
+  factsTitle: 'The facts',
+  figLabel: 'Fig. 1',
+  ctaTitle: 'Want a story like this?',
+  ctaButton: 'Start a project \u2192',
+  ctaHref: '#contact',
+  nextLead: 'Next story:',
+  liveLabel: 'Live site',
+  repoLabel: 'Repo',
+};
 
 /** Moved from the old Field Reports section (data/experience.js) and data/projects.js. */
 export const research: ResearchEntry = {
@@ -465,7 +505,7 @@ export const caseBoard = {
       items: ['Stop the presses', 'Now booking client projects', 'All the code that’s fit to commit'],
     },
   },
-  actions: { live: 'Visit live site →', fullCase: 'Read the full case →' },
+  actions: { live: 'Visit live site →', fullCase: 'Read the full case →', archiveCase: 'Read more →' },
   resultLabel: 'Result',
   sticky: {
     lead: 'Next headline:',

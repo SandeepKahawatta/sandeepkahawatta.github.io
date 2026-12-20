@@ -1,0 +1,397 @@
+/* ============================================================
+   THE CASE ARTICLE (Step 10B): a project's story as a supplement
+   that unfolds from its clipping. Loaded only with the article's
+   lazy chunk, so the front page's stylesheet does not carry it.
+   Tokens (--ed-*) already switch for Night Ed. (html.dark).
+   ============================================================ */
+.ca {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: var(--ed-ink);
+}
+.ca__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 10, 9, 0.85); /* the dark desk */
+}
+.ca__sheet {
+  position: relative;
+  box-sizing: border-box;
+  width: min(920px, 100%);
+  max-height: calc(100dvh - 48px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--ed-paper);
+  box-shadow: var(--ed-sheet-shadow);
+  font-family: var(--ed-body);
+  transform-origin: 0 0;
+  outline: none;
+}
+/* Phones: the sheet is the screen */
+@media (max-width: 767px) {
+  .ca { display: block; padding: 0; }
+  .ca__sheet { position: fixed; inset: 0; width: auto; max-height: none; }
+}
+
+/* ---- Top strip: always visible, so the close button never scrolls away ---- */
+.ca__strip {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: max(6px, env(safe-area-inset-top)) clamp(10px, 3vw, 24px) 6px clamp(16px, 5vw, 56px);
+  background: var(--ed-paper);
+  border-bottom: 2px solid var(--ed-ink);
+}
+.ca__strip-text {
+  font-family: var(--ed-mono);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.35;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.ca__close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--ed-ink);
+  background: transparent;
+  color: var(--ed-ink);
+  font-family: var(--ed-mono);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .ca__close:hover { background: var(--ed-ink); color: var(--ed-paper); }
+}
+.ca a:focus-visible,
+.ca button:focus-visible {
+  outline: 3px solid var(--ed-yellow);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--ed-ink);
+}
+
+/* ---- The paper: its fold crease runs the whole height of the story ---- */
+.ca__paper {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(22px, 4vw, 40px) clamp(18px, 5vw, 56px) clamp(28px, 5vw, 56px);
+}
+
+/* ---- Headline block ---- */
+.ca__kicker {
+  margin: 0;
+  font-family: var(--ed-mono);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ed-red-text);
+}
+.ca__title {
+  margin: 10px 0 0;
+  font-family: var(--ed-display);
+  font-weight: 900;
+  font-size: clamp(30px, 5vw, 44px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  outline: none;
+}
+.ca--full .ca__title {
+  font-size: clamp(36px, 7vw, 68px);
+  line-height: 1;
+}
+.ca__deck {
+  margin: 14px 0 0;
+  max-width: 62ch;
+  font-family: var(--ed-display);
+  font-style: italic;
+  font-size: clamp(18px, 2.6vw, 22px);
+  line-height: 1.4;
+}
+.ca__byline {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 20px 0 0;
+  padding: 10px 0;
+  border-block: 1px solid var(--ed-ink);
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.ca__byline > span:not(:last-child)::after {
+  content: '\00B7';
+  margin: 0 0.7em;
+}
+
+/* ---- Hero: a real screenshot as a halftone photo, otherwise the typographic plate ---- */
+.ca__hero { margin: 24px 0 0; }
+.ca__shot {
+  aspect-ratio: 2 / 1;
+  border: 1px solid var(--ed-ink);
+}
+.ca__shot > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.ca__fig {
+  margin: 8px 0 0;
+  font-family: var(--ed-mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--ed-muted);
+}
+
+/* ---- Body + sidebar ---- */
+.ca__grid {
+  display: grid;
+  gap: 36px;
+  margin-top: 32px;
+}
+@media (min-width: 768px) {
+  .ca__grid { grid-template-columns: minmax(0, 1fr) 260px; gap: 40px; }
+}
+.ca__main { min-width: 0; }
+.ca__sec + .ca__sec { margin-top: 30px; }
+.ca__label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  font-family: var(--ed-mono);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.ca__label::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--ed-ink);
+}
+.ca__text p {
+  margin: 0 0 1em;
+  font-size: 18px;
+  line-height: 1.65;
+}
+.ca__text p:last-child { margin-bottom: 0; }
+/* The first letter of the story, set large */
+.ca__drop::first-letter {
+  float: left;
+  margin: 0.06em 0.1em 0 0;
+  font-family: var(--ed-display);
+  font-weight: 900;
+  font-size: 4.4em;
+  line-height: 0.8;
+}
+/* FULL spread: the build text runs in two newspaper columns */
+@media (min-width: 768px) {
+  .ca__text--cols {
+    column-count: 2;
+    column-gap: 28px;
+    column-rule: 1px solid var(--ed-rule);
+  }
+  .ca__text--cols p {
+    font-size: 17px;
+    line-height: 1.6;
+    text-align: left;
+    hyphens: auto;
+  }
+}
+
+/* "By the numbers" */
+.ca__numbers {
+  margin: 22px 0 0;
+  padding: 14px 18px 18px;
+  border: 3px double var(--ed-ink);
+}
+.ca__numbers-title {
+  margin: 0 0 10px;
+  font-family: var(--ed-mono);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ed-red-text);
+}
+.ca__numbers ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ca__num-v {
+  display: block;
+  font-family: var(--ed-display);
+  font-weight: 900;
+  font-size: clamp(30px, 5vw, 40px);
+  line-height: 1;
+}
+.ca__num-l {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--ed-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ed-muted);
+}
+
+/* ---- Fact box ---- */
+.ca__facts {
+  padding: 16px 18px 6px;
+  border: 1px solid var(--ed-ink);
+  background: var(--ed-clip-paper);
+}
+.ca__facts dl { margin: 0; }
+.ca__facts dl > div {
+  padding: 10px 0 12px;
+  border-top: 1px solid var(--ed-rule);
+}
+.ca__facts dt {
+  font-family: var(--ed-mono);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ed-muted);
+}
+.ca__facts dd {
+  margin: 3px 0 0;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.ca__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ca__tags li {
+  padding: 3px 8px;
+  border: 1px solid var(--ed-ink);
+  font-family: var(--ed-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ca__links { display: flex; flex-direction: column; }
+.ca__link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
+  color: var(--ed-ink);
+  font-family: var(--ed-mono);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.ca__link:hover { color: var(--ed-red-text); }
+
+/* Pull quote: only printed when a real client letter exists for the project */
+.ca__quote {
+  margin: 24px 0 0;
+  padding-top: 12px;
+  border-top: 4px solid var(--ed-ink);
+}
+.ca__quote p {
+  margin: 0;
+  font-family: var(--ed-display);
+  font-weight: 900;
+  font-size: 22px;
+  line-height: 1.25;
+}
+.ca__quote footer {
+  margin-top: 10px;
+  font-family: var(--ed-mono);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ed-muted);
+}
+
+/* ---- End of the article ---- */
+.ca__end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  margin-top: 44px;
+  padding-top: 24px;
+  border-top: 4px double var(--ed-ink);
+}
+.ca__end-title {
+  flex: 1 1 100%;
+  margin: 0;
+  font-family: var(--ed-display);
+  font-weight: 900;
+  font-size: clamp(26px, 4vw, 36px);
+  line-height: 1.1;
+}
+.ca__next {
+  display: inline-block;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--ed-ink);
+  font-family: var(--ed-mono);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  line-height: 1.35;
+  text-align: left;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+.ca__next:hover { color: var(--ed-red-text); }
+.ca__next-lead { display: inline-block; color: var(--ed-muted); } /* inline-block: the underline stops here */
+@media (max-width: 520px) {
+  .ca__cta { width: 100%; }
+  .ca__strip-text { font-size: 11px; letter-spacing: 0.1em; }
+  .ca__close { padding: 0 10px; font-size: 12px; }
+}
+
+/* Reduced motion: no unfold (the script fades instead); nothing else moves either */
+@media (prefers-reduced-motion: reduce) {
+  .ca *,
+  .ca *::before,
+  .ca *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .ca .ed-btn:hover { transform: none; box-shadow: none; }
+}

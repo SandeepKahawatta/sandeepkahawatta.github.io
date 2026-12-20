@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useState } from 'react';
 import Navbar from './Navbar';
 import ContactSheet from './edition/ContactSheet';
 import Footer from './Footer';
@@ -10,21 +10,40 @@ import PressRunScroll from './edition/PressRunScroll';
 import ServicesSheet from './edition/ServicesSheet';
 import { useActiveSection } from '../hooks/useActiveSection';
 import { useTheme } from '../hooks/useTheme';
-import { trackEvent, slugify } from '../lib/analytics';
+import { useCaseRoute } from '../hooks/useCaseRoute';
+import { caseIdFromHash, findProject, stripHash } from '../lib/caseRoute';
 import { nav, masthead } from '../content/edition';
 import { entranceActive } from '../lib/entrance';
 
-// The project modal (and Framer Motion with it) is a lazy chunk: fetched on the first project click,
-// or warmed up when the browser is idle a few seconds after load, whichever comes first.
-const loadProjectModal = () => import('./ProjectModal');
-const ProjectModal = lazy(loadProjectModal);
+// The case article is a lazy chunk: fetched on the first "Read" click, warmed up when the browser is idle a
+// few seconds after load, or fetched at once when the page is opened on a #case/<id> link (the import
+// starts here, while React is still mounting the front page).
+const loadCaseArticle = () => import('./CaseArticle');
+const CaseArticle = lazy(loadCaseArticle);
+if (typeof window !== 'undefined' && caseIdFromHash() !== null) loadCaseArticle().catch(() => {});
+
+/** If the article chunk cannot load (offline), drop the hash and carry on: the page itself must survive. */
+class ArticleGuard extends Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch() {
+    stripHash();
+    this.props.onFail();
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 
 // Scroll-spy follows the nav (single source: content/edition.ts)
 const SECTION_IDS = nav.map((item) => item.id);
 
 const NewPortfolio = ({ profile }) => {
-  const [selectedProject, setSelectedProject] = useState(null);
-  const [modalWanted, setModalWanted] = useState(false);
   // First visit at the top of the page: paint the front sheet on its own first. Laying out the whole page in
   // that one frame took ~150ms, during which the entrance (already running on the static shell) would lag.
   // Everything below the fold follows two frames later. Never when the visitor arrives mid-page (a #hash,
@@ -46,17 +65,15 @@ const NewPortfolio = ({ profile }) => {
   const activeSection = useActiveSection(SECTION_IDS, restReady);
   const [theme, toggleTheme] = useTheme();
 
-  // Central open handler so every card click reports which project drew attention
-  const openProject = (project) => {
-    trackEvent(`project-open-${slugify(project.title)}`);
-    setModalWanted(true);
-    setSelectedProject(project);
-  };
+  // #case/<id>: the article's route. A deep link opens once the front page is on screen.
+  const route = useCaseRoute({ ready: restReady });
+  const article = route.activeId ? findProject(route.activeId) : null;
+  const [guardKey, setGuardKey] = useState(0);
 
-  // Warm the modal chunk once the page has settled (never competes with the entrance)
+  // Warm the article chunk once the page has settled (never competes with the entrance)
   useEffect(() => {
     const warm = () => {
-      const run = () => loadProjectModal().catch(() => {});
+      const run = () => loadCaseArticle().catch(() => {});
       if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 8000 });
       else window.setTimeout(run, 1000);
     };
@@ -82,7 +99,7 @@ const NewPortfolio = ({ profile }) => {
             <>
               {/* Page B1: crossed press tapes, then the cork Case Board (#work) */}
               <PressTapes />
-              <CaseBoard onOpenProject={openProject} />
+              <CaseBoard onOpenProject={route.open} />
 
               {/* Pages B4 + C1: two dark sections, the AI Desk and the press run */}
               <ResearchDesk />
@@ -99,14 +116,19 @@ const NewPortfolio = ({ profile }) => {
           )}
         </main>
 
-        {modalWanted && (
-          <Suspense fallback={null}>
-            <ProjectModal
-              project={selectedProject}
-              isOpen={!!selectedProject}
-              onClose={() => setSelectedProject(null)}
-            />
-          </Suspense>
+        {route.wanted && article && (
+          <ArticleGuard key={guardKey} onFail={() => { route.exited(); setGuardKey((k) => k + 1); }}>
+            <Suspense fallback={null}>
+              <CaseArticle
+                project={article}
+                closing={route.closing}
+                onRequestClose={route.requestClose}
+                onNext={route.next}
+                onStart={route.start}
+                onExited={route.exited}
+              />
+            </Suspense>
+          </ArticleGuard>
         )}
 
         {restReady && <Footer profile={profile} />}

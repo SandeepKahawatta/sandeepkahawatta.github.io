@@ -1,4 +1,4 @@
-import { Clipping, Halftone } from './index';
+import { Clipping, Halftone, Plate } from './index';
 import RedString from './RedString';
 import { caseBoard, projects } from '../../content/edition';
 import { trackEvent, slugify } from '../../lib/analytics';
@@ -12,12 +12,26 @@ const Shot = ({ image, strength = 0.22, className = '' }) => (
   </Halftone>
 );
 
+/** A real screenshot if the project has one, otherwise the typographic plate (never an empty frame). */
+const Visual = ({ project, strength, className }) =>
+  project.image ? (
+    <Shot image={project.image} strength={strength} className={className} />
+  ) : (
+    <Plate project={project} className={className} />
+  );
+
 const Stack = ({ items }) => <p className="ed-case__stack">{items.join(' \u00B7 ')}</p>;
 
-/** Opens the project modal; a real <button>. */
-const CaseButton = ({ project, onOpen }) => (
-  <button type="button" className="ed-case__link" aria-haspopup="dialog" onClick={() => onOpen(project)}>
-    {caseBoard.actions.fullCase}
+/** Opens the case article; a real <button>. Hands the button over so the article can unfold from its clipping. */
+const CaseButton = ({ project, onOpen, label = caseBoard.actions.fullCase }) => (
+  <button
+    type="button"
+    className="ed-case__link"
+    aria-haspopup="dialog"
+    data-case-id={project.id}
+    onClick={(e) => onOpen(project, e.currentTarget)}
+  >
+    {label}
     <span className="sr-only"> about {project.title}</span>
   </button>
 );
@@ -82,7 +96,7 @@ const CaseBoard = ({ onOpenProject }) => {
             </div>
             <h3 className="ed-case__headline ed-case__headline--lead">{elber.headline}</h3>
             <p className="ed-case__deck">{elber.deck}</p>
-            <Shot image={elber.image} />
+            <Visual project={elber} />
             <p className="ed-case__body">{elber.summary}</p>
             {elber.result && (
               <p className="ed-case__result">
@@ -131,7 +145,7 @@ const CaseBoard = ({ onOpenProject }) => {
                 {lms.kicker} {'\u00B7'} {lms.role}
               </p>
               <h3 className="ed-case__headline">{lms.headline}</h3>
-              <Shot image={lms.image} strength={0.2} className="ed-case__shot--lms" />
+              <Visual project={lms} strength={0.2} className="ed-case__shot--lms" />
               <p className="ed-case__body">{lms.summary}</p>
               <div className="ed-case__actions">
                 <CaseButton project={lms} onOpen={onOpenProject} />
@@ -162,10 +176,13 @@ const CaseBoard = ({ onOpenProject }) => {
                     className="ed-rv"
                     paperClassName="ed-arch"
                   >
-                    <Shot image={p.image} strength={0.18} className="ed-arch__shot" />
+                    <Visual project={p} strength={0.18} className="ed-arch__shot" />
                     <p className="ed-arch__kicker">{p.kicker}</p>
                     <h4 className="ed-arch__title">{p.headline}</h4>
                     <p className="ed-arch__body">{p.summary}</p>
+                    <div className="ed-case__actions">
+                      <CaseButton project={p} onOpen={onOpenProject} label={c.actions.archiveCase} />
+                    </div>
                   </Clipping>
                 </li>
               ))}

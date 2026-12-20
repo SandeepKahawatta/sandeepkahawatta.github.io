@@ -75,8 +75,7 @@ function editionLateCss() {
 export default defineConfig({
   plugins: [react(), editionShell(), editionCritical(), editionLateCss()],
   base: '/',
-  // Pre-bundle every dependency up front. framer-motion is imported only by lazy chunks (ProjectModal,
-  // PressRunStage), so the dev server would otherwise discover it mid-session, re-optimize, and
+  // Pre-bundle every dependency up front. framer-motion is imported only by a lazy chunk (PressRunStage), so the dev server would otherwise discover it mid-session, re-optimize, and
   // invalidate the cached react / react-dom / jsx-dev-runtime ("504 Outdated Optimize Dep").
   optimizeDeps: {
     include: [

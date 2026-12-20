@@ -7,6 +7,9 @@ export const trackEvent = (name) => {
   }
 };
 
+/** A per-project event: GoatCounter only takes a path, so the project id goes in it (e.g. open_case/elber). */
+export const trackCaseEvent = (name, projectId) => trackEvent(`${name}/${projectId}`);
+
 export const slugify = (text) =>
   text
     .toLowerCase()
