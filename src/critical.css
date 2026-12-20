@@ -37,10 +37,10 @@
 
   /* Fonts for the new sections only. Header fonts are untouched.
      Courier Prime is already loaded by the header setup. */
-  --ed-display: "Playfair Display", "Playfair Fallback", Georgia, serif;
+  --ed-display: "Playfair Display", "Playfair Fallback", "Playfair Fallback Android", Georgia, serif;
   --ed-body: "Source Serif 4", Georgia, serif;
   --ed-mono: "Courier Prime", "Courier New", monospace;
-  --ed-hand: "Caveat", "Caveat Fallback", cursive;
+  --ed-hand: "Caveat", "Caveat Fallback", "Caveat Fallback Android", cursive;
   --ed-type: "Special Elite", "Courier New", monospace;
 }
 

@@ -29,6 +29,16 @@
    while loading and the whole page below it jumped up when Caveat arrived. Arial Bold (or its metric twin
    Liberation Sans) scaled to Caveat's width: 6966 / 9782 = 71.2% (measured on the words; the ↳ arrow is drawn by a system font in both cases). */
 @font-face { font-family: "Caveat Fallback"; font-style: normal; font-weight: 700; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"); size-adjust: 71.2%; ascent-override: 134.8%; descent-override: 42.1%; line-gap-override: 0%; }
+/* The same three stand-ins for Android, where Georgia and Arial do not exist: its system serif is Noto Serif and
+   its sans is Roboto. Separate family names (a face's size-adjust is fixed, so the two sets cannot share one), tried
+   in this order: Georgia/Arial set, then this Noto/Roboto set, then the generic family. Measured the same way:
+   deck 72854 / 80016 = 91.0% (Noto Serif Italic); headline 14138 / 14398 = 98.2% (Noto Serif Bold, which Android picks
+   for 900); handwriting 6966 / 9188 = 75.8% (Roboto Bold, words only). ascent/descent = Playfair's or Caveat's divided
+   by size-adjust. Android's fonts could not be installed in the test browser: the check swaps these local() names
+   for the same fonts served as data (see the commit message / report). */
+@font-face { font-family: "Playfair Fallback Android"; font-style: italic; font-weight: 400 900; src: local("Noto Serif Italic"), local("NotoSerif-Italic"); size-adjust: 91%; ascent-override: 118.9%; descent-override: 27.6%; line-gap-override: 0%; }
+@font-face { font-family: "Playfair Fallback Android"; font-style: normal; font-weight: 700 900; src: local("Noto Serif Bold"), local("NotoSerif-Bold"); size-adjust: 98.2%; ascent-override: 110.2%; descent-override: 25.6%; line-gap-override: 0%; }
+@font-face { font-family: "Caveat Fallback Android"; font-style: normal; font-weight: 700; src: local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 75.8%; ascent-override: 126.6%; descent-override: 39.6%; line-gap-override: 0%; }
 @font-face { font-family: "Source Serif 4"; font-style: italic; font-weight: 400; font-display: swap; src: url("/fonts/source-serif-4-italic-400.woff2") format("woff2"); }
 @font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("/fonts/source-serif-4.woff2") format("woff2"); }
 @font-face { font-family: "Special Elite"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/special-elite-400.woff2") format("woff2"); }
