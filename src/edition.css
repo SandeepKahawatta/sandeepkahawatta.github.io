@@ -586,15 +586,26 @@ html.dark {
   margin: 0 auto;
 }
 
-/* The string is pinned on top of every clipping (above even a lifted one) and never takes a click */
-.ed-string {
+/* The web is layered inside the board (which is its own stacking context), bottom to top:
+   strings (z4) -> evidence: Polaroid + index card (z5) -> loops round the pins (z6) -> pin heads (z7).
+   So a string passes under every pin head and under the evidence paper. None of it takes a click
+   (the Polaroid only listens for hover). All of it shows at 1081px and wider only. */
+.ed-board__inner { isolation: isolate; }
+.ed-string,
+.ed-loops,
+.ed-evidence,
+.ed-pinheads {
   display: none;
   position: absolute;
   inset: 0;
-  z-index: 4;
-  overflow: visible;
   pointer-events: none;
 }
+.ed-string,
+.ed-loops { overflow: visible; }
+.ed-string { z-index: 4; }
+.ed-evidence { z-index: 5; }
+.ed-loops { z-index: 6; }
+.ed-pinheads { z-index: 7; }
 .ed-string path {
   fill: none;
   stroke: var(--ed-string);
@@ -608,6 +619,15 @@ html.dark {
   stroke: var(--ed-string-hot);
   stroke-width: 3px;
 }
+/* Twisted fibres: faint light dashes along the string, no wider than the string itself */
+.ed-string path.ed-tex {
+  stroke: rgba(255, 255, 255, 0.26);
+  stroke-width: 1.6px;
+  stroke-dasharray: 1.1 2.7;
+  stroke-linecap: butt;
+  filter: none;
+  transition: none;
+}
 /* Held back until the board is in view, then drawn in link by link (the whole thing takes ~1.2s, once).
    pathLength is 1, so dash values are fractions of each link. When it is done the dashes are removed. */
 .ed-string.is-idle path { opacity: 0; }
@@ -615,18 +635,157 @@ html.dark {
   stroke-dasharray: 1;
   animation: ed-string-draw var(--dur, 300ms) linear var(--delay, 0ms) both;
 }
+.ed-string.is-drawing path.ed-tex {
+  stroke-dasharray: 1.1 2.7;
+  animation: ed-fade-in 0.3s ease-out var(--delay, 0ms) both;
+}
 @keyframes ed-string-draw {
   0%   { stroke-dashoffset: 1; opacity: 0; }
   1%   { stroke-dashoffset: 0.99; opacity: 1; }
   100% { stroke-dashoffset: 0; opacity: 1; }
 }
+@keyframes ed-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* The fallback tack: a small plain steel head on bare cork, used only where an item cannot keep its distance from the text */
+.ed-tack {
+  stroke: rgba(0, 0, 0, 0.35);
+  stroke-width: 0.6px;
+  filter: drop-shadow(0.5px 1.5px 1.5px rgba(0, 0, 0, 0.5));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.ed-string.is-idle .ed-tack { opacity: 0; }
+.ed-string.is-drawing .ed-tack { animation: ed-tack-in 0.22s ease-out var(--delay, 0ms) both; }
+@keyframes ed-tack-in {
+  from { opacity: 0; transform: scale(0.4); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* A small loop of string round each pin */
+.ed-loop {
+  fill: none;
+  stroke: var(--ed-string);
+  stroke-width: 1.5px;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4));
+  transition: stroke 0.2s ease;
+}
+.ed-loop.is-hot { stroke: var(--ed-string-hot); }
+.ed-loops.is-idle .ed-loop { opacity: 0; }
+.ed-loops.is-drawing .ed-loop { animation: ed-fade-in 0.2s ease-out var(--delay, 0ms) both; }
+
+/* Pin heads: the clippings' own pins are hidden (wide screens) and redrawn here, above the string */
+.ed-pinhead {
+  top: 0;
+  left: 0;
+  margin: 0;
+  z-index: auto;
+  box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.5);
+}
+.ed-pinheads.is-idle .ed-pinhead--item { opacity: 0; }
+.ed-pinheads.is-drawing .ed-pinhead--item { animation: ed-pin-head-on 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) var(--delay, 0ms) both; }
+@keyframes ed-pin-head-on {
+  0%   { opacity: 0; transform: translateY(-18px) scale(1.15); }
+  55%  { opacity: 1; transform: translateY(2px) scale(0.98); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* ---- Evidence: a Polaroid of the developer and an index card, each pinned where the strings meet ---- */
+.ed-evidence__item {
+  --s: 1;
+  position: absolute;
+  box-sizing: border-box;
+  overflow: hidden;
+  transform-origin: 50% 6px; /* swings from its pin, 6px below the top edge */
+  transform: rotate(var(--rot, 0deg));
+  box-shadow: 1px 3px 7px rgba(0, 0, 0, 0.42);
+  color: #1a1a1a; /* a real photo and a real card: the same paper in both modes */
+}
+html.dark .ed-evidence__item { filter: brightness(0.93); }
+.ed-polaroid {
+  padding: calc(11px * var(--s)) calc(5px * var(--s)) 0;
+  background: #fdfcf8;
+  pointer-events: auto; /* hovering the Polaroid lights the whole web: the common thread */
+}
+.ed-polaroid__photo {
+  height: calc(66px * var(--s));
+  background: #cfcabd;
+}
+.ed-polaroid__photo > img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+html.dark .ed-polaroid .ed-halftone__dots { mix-blend-mode: multiply; opacity: var(--dot-opacity); }
+.ed-polaroid__caption {
+  display: block;
+  margin-top: calc(2px * var(--s));
+  font-family: var(--ed-hand);
+  font-weight: 700;
+  font-size: calc(12.5px * var(--s));
+  line-height: 0.98;
+  text-align: center;
+  text-wrap: balance;
+}
+.ed-card {
+  padding: calc(15px * var(--s)) calc(9px * var(--s)) 0;
+  background-color: #f6f2e6;
+  background-image:
+    linear-gradient(rgba(179, 9, 15, 0.55), rgba(179, 9, 15, 0.55)),
+    repeating-linear-gradient(to bottom, transparent 0 calc(16px * var(--s) - 1px), rgba(52, 104, 168, 0.3) calc(16px * var(--s) - 1px) calc(16px * var(--s)));
+  background-size: 100% 1.5px, 100% 100%;
+  background-position: 0 calc(11px * var(--s)), 0 calc(28px * var(--s));
+  background-repeat: no-repeat, repeat;
+  font-family: var(--ed-type);
+}
+.ed-card__kicker {
+  display: block;
+  margin-bottom: calc(2px * var(--s));
+  color: #a6080f;
+  font-size: calc(10px * var(--s));
+  letter-spacing: 0.12em;
+  line-height: calc(11px * var(--s));
+  text-transform: uppercase;
+}
+.ed-card__line {
+  display: block;
+  font-size: calc(15px * var(--s));
+  line-height: calc(16px * var(--s));
+}
+/* Pins on: lands just before the first string reaches it */
+.ed-evidence.is-idle .ed-evidence__item { opacity: 0; }
+.ed-evidence.is-drawing .ed-evidence__item { animation: ed-pin-on 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) var(--delay, 0ms) both; }
+@keyframes ed-pin-on {
+  0%   { opacity: 0; transform: rotate(var(--rot, 0deg)) translateY(-18px) scale(1.08); }
+  55%  { opacity: 1; transform: rotate(var(--rot, 0deg)) translateY(2px) scale(0.99); }
+  100% { opacity: 1; transform: rotate(var(--rot, 0deg)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .ed-string path { transition: none; }
-  .ed-string.is-idle path { opacity: 1; }
+  .ed-string path,
+  .ed-loop { transition: none; }
+  .ed-string.is-idle path,
+  .ed-string.is-idle .ed-tack,
+  .ed-loops.is-idle .ed-loop,
+  .ed-evidence.is-idle .ed-evidence__item,
+  .ed-pinheads.is-idle .ed-pinhead--item { opacity: 1; }
   .ed-string.is-drawing path { stroke-dasharray: none; animation: none; }
+  .ed-string.is-drawing path.ed-tex { stroke-dasharray: 1.1 2.7; }
+  .ed-string.is-drawing .ed-tack,
+  .ed-loops.is-drawing .ed-loop,
+  .ed-evidence.is-drawing .ed-evidence__item,
+  .ed-pinheads.is-drawing .ed-pinhead--item { animation: none; }
 }
 @media (min-width: 1081px) {
-  .ed-string { display: block; }
+  .ed-string,
+  .ed-loops,
+  .ed-evidence,
+  .ed-pinheads { display: block; }
+  .ed-board__inner[data-pins-drawn] [data-string-pin] > .ed-clip__pin { visibility: hidden; }
 }
 @media (max-width: 1080px) {
   .ed-board__strap-wide { display: none; }

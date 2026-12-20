@@ -695,8 +695,11 @@ export const research: ResearchEntry = {
 };
 
 /** Case Board (Page B1) copy. Project clippings come from `projects` above. */
+/** The yellow note's id on the red string (its pin is the string's last stop). */
+const STICKY_ID = 'sticky';
+
 export const caseBoard = {
-  /** The main-board clippings in reading order. The red string joins their pins in this same order. */
+  /** The main-board clippings in reading order. */
   main: ['getrides', 'elber', 'lms', 'techart-rfid'],
   kicker: 'Section B1 · Field reports',
   title: 'The Case Board',
@@ -712,7 +715,38 @@ export const caseBoard = {
   /** Small tag on a clipping whose picture is a concept illustration, not a screenshot. */
   illustrationTag: 'Illustration',
   resultLabel: 'Result',
+  /**
+   * The red string: ONE connected web. Every clipping (and the note) has one pin, at the top edge; the string runs
+   * pin to pin, or wraps round a brass tack pushed into bare cork to change direction. Strings are listed in the
+   * order they draw in (top line first, the note's string last). Each is straight and taut, sagging 2-5% downward.
+   *   tacks[].between: the tack sits in the gap between those two clippings, near the line joining their pins
+   *   tacks[].below / .above: it sits in the space under all the first and above all the second clippings, beside `within`
+   */
+  web: {
+    tacks: [
+      { id: 'tack-a', between: ['getrides', 'elber'] },
+      { id: 'tack-b', below: ['getrides', 'elber'], above: ['lms', 'techart-rfid', STICKY_ID], within: 'tack-a' },
+    ],
+    /**
+     * Two pieces of evidence the strings attach to, one per tack. Each is pinned at its top; if it cannot keep
+     * 8px clear of the text at some width it shrinks, and below its smallest size the tack is printed instead.
+     * Only words and a portrait: nothing here is a number, a date or a claim that is not on the page already.
+     */
+    evidence: {
+      'tack-a': { kind: 'polaroid', caption: 'S. Kahawaththa — on every case' },
+      'tack-b': { kind: 'card', kicker: 'Common link', line: 'One developer. Every case.' },
+    } as Record<string, { kind: 'polaroid'; caption: string } | { kind: 'card'; kicker: string; line: string }>,
+    strings: [
+      ['getrides', 'tack-a'],
+      ['tack-a', 'elber'],
+      ['tack-a', 'tack-b'],
+      ['tack-b', 'techart-rfid'],
+      ['techart-rfid', 'lms'],
+      ['tack-b', STICKY_ID],
+    ] as [string, string][],
+  },
   sticky: {
+    id: STICKY_ID,
     lead: 'Next headline:',
     emphasis: 'your project.',
     cta: '→ send the brief',
