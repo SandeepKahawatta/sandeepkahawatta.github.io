@@ -12,15 +12,15 @@
  * @property {string} [message]
  */
 
-/** The details block (everything except the message). Empty answers are left out. */
+/** The details block (everything except the message). Empty optional answers read "Not given", as in the email. */
 export const briefDetails = ({ from = '', email = '', company = '', project = '', budget = '', timeline = '' }) =>
   [
     from && `Name: ${from}`,
     email && `Email: ${email}`,
-    company && `Company: ${company}`,
+    `Company: ${company || 'Not given'}`,
     project && `Project type: ${project}`,
-    budget && `Budget: ${budget}`,
-    timeline && `Timeline: ${timeline}`,
+    `Budget: ${budget || 'Not given'}`,
+    `Timeline: ${timeline || 'Not given'}`,
   ].filter(Boolean);
 
 /** The whole brief as plain text: the message, then the details. */

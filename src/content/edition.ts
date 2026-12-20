@@ -1025,14 +1025,13 @@ export const contactSection = {
       email: { label: 'Your email', placeholder: 'you@company.com' },
       company: { label: 'Company', placeholder: 'Company name' },
       project: { label: 'Project type' },
-      budget: { label: 'Budget (optional)' },
+      budget: { label: 'Budget (any currency)', placeholder: 'e.g. LKR 300,000, $2,000 or not sure yet' },
       timeline: { label: 'Timeline (optional)' },
       message: { label: 'Message', placeholder: 'What are you building STOP When must it launch STOP' },
     },
     projectTypes: ['Web app', 'Online store', 'Mobile app', 'AI feature', 'Not sure'],
-    /** Optional selects. The first, empty option is the "no answer" choice. */
+    /** The optional Timeline select. The first, empty option is the "no answer" choice. (Budget is free text.) */
     unanswered: '\u2014 Choose \u2014',
-    budgets: ['Under $500', '$500\u20132k', '$2k\u20135k', '$5k+', 'Not sure'],
     timelines: ['ASAP', '1\u20133 months', 'Later'],
     submit: 'Send telegram \u2192',
     /** Shown under the form, and while the visitor is typing. */

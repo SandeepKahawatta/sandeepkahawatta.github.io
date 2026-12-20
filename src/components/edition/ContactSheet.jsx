@@ -36,6 +36,7 @@ const tabLink = (tab, contact) => {
 };
 
 const SEND_TIMEOUT_MS = 15000;
+const BUDGET_MAX = 60;
 const EMPTY_FORM = { from: '', email: '', company: '', project: '', budget: '', timeline: '', message: '' };
 
 /** Copies text; falls back to a hidden textarea where the async clipboard is unavailable. */
@@ -117,7 +118,7 @@ const ContactSheet = ({ profile }) => {
   const visibleTabIds = c.tabs.filter((tab) => tabLink(tab, profile.contact)).map((tab) => tab.id);
   const head = hasLetters ? c.withLetters : c.noLetters;
 
-  const brief = { ...form, from: form.from.trim(), email: form.email.trim(), message: form.message.trim() };
+  const brief = { ...form, from: form.from.trim(), email: form.email.trim(), budget: form.budget.trim(), message: form.message.trim() };
   const subject = buildSubject(t.subject, brief.from);
   const mailtoHref = buildMailto({ to: profile.contact.email, subject, ...brief });
 
@@ -279,12 +280,7 @@ const ContactSheet = ({ profile }) => {
               <div className="ed-tg__row">
                 <label className="ed-tg__field">
                   {t.fields.budget.label}
-                  <select value={form.budget} onChange={set('budget')}>
-                    <option value="">{t.unanswered}</option>
-                    {t.budgets.map((b) => (
-                      <option key={b} value={b}>{b}</option>
-                    ))}
-                  </select>
+                  <input type="text" value={form.budget} onChange={set('budget')} maxLength={BUDGET_MAX} placeholder={t.fields.budget.placeholder} />
                 </label>
                 <label className="ed-tg__field">
                   {t.fields.timeline.label}
