@@ -756,6 +756,10 @@ html.dark .ed-polaroid .ed-halftone__dots { mix-blend-mode: multiply; opacity: v
   font-size: calc(15px * var(--s));
   line-height: calc(16px * var(--s));
 }
+/* Below 1200px the card is too small for two lines; keep the line, drop the kicker */
+@media (max-width: 1199px) {
+  .ed-card__kicker { display: none; }
+}
 /* Pins on: lands just before the first string reaches it */
 .ed-evidence.is-idle .ed-evidence__item { opacity: 0; }
 .ed-evidence.is-drawing .ed-evidence__item { animation: ed-pin-on 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) var(--delay, 0ms) both; }
