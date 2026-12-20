@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="robots" content="noindex" />
+  <title>Page not found | The Daily Dev</title>
+  <meta name="description" content="This story was spiked. The page you were looking for is not in this edition." />
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <!-- Night Ed.: if the visitor chose it on the main site, honour it. Optional: with no script the page
+       follows the system setting (see the prefers-color-scheme rule below). Same storage key as index.html. -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('daily-dev-theme');
+        if (t === 'dark' || t === 'light') document.documentElement.className = t;
+      } catch (e) { /* storage unavailable: follow the system */ }
+    })();
+  </script>
+  <style>
+    /* Same self-hosted faces as the site (src/fonts.css). Absolute paths: GitHub Pages serves this file at
+       whatever address was mistyped, so nothing here may be relative. */
+    @font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 700 900; font-display: swap; src: url("/fonts/playfair-display.woff2") format("woff2"); }
+    @font-face { font-family: "Source Serif 4"; font-style: italic; font-weight: 400; font-display: swap; src: url("/fonts/source-serif-4-italic-400.woff2") format("woff2"); }
+    @font-face { font-family: "Courier Prime"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/courier-prime-700.woff2") format("woff2"); }
+    /* The masthead face of the site header: the 7 kB subset with just the letters of "The Daily Dev" */
+    @font-face { font-family: "Newsreader"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("/fonts/newsreader-masthead.woff2") format("woff2"); unicode-range: U+20,U+44,U+54,U+61,U+65,U+68,U+69,U+6C,U+76,U+79; }
+    /* Georgia scaled to Playfair's width, so the headline does not jump when Playfair arrives */
+    @font-face { font-family: "Playfair Fallback"; font-style: normal; font-weight: 700 900; src: local("Georgia Bold"), local("Georgia-Bold"); size-adjust: 92%; ascent-override: 117.6%; descent-override: 27.3%; line-gap-override: 0%; }
+
+    :root {
+      --paper: #FBFAF7; --ink: #111111; --desk: #1C1A17; --red: #E10D17; --red-text: #C70A13;
+      --muted: #4F4A43; --rule: #C9C2B4; --yellow: #F2C200;
+    }
+    /* Night Ed.: by system setting, unless the visitor picked Day; or by their saved choice */
+    @media (prefers-color-scheme: dark) {
+      :root:not(.light) {
+        --paper: #1A1815; --ink: #EDE6D6; --desk: #0B0A09; --red-text: #FF5A5F; --muted: #A89F90; --rule: #4A443C;
+      }
+    }
+    :root.dark {
+      --paper: #1A1815; --ink: #EDE6D6; --desk: #0B0A09; --red-text: #FF5A5F; --muted: #A89F90; --rule: #4A443C;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--desk); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      background: var(--desk);
+      color: var(--ink);
+      font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 720px;
+      padding: 28px 24px 40px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .folio {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 14px;
+      font-family: "Courier Prime", "Courier New", monospace;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .mast {
+      display: block;
+      padding: 10px 0 12px;
+      border-top: 3px solid var(--ink);
+      border-bottom: 3px double var(--ink);
+      color: var(--ink);
+      font-family: "Newsreader", Georgia, "Times New Roman", serif;
+      font-weight: 700;
+      font-size: clamp(34px, 9vw, 56px);
+      line-height: 1.1;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    main { margin-top: clamp(32px, 7vw, 56px); }
+    .kicker {
+      margin: 0 0 14px;
+      font-family: "Courier Prime", "Courier New", monospace;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--red-text);
+    }
+    h1 {
+      margin: 0;
+      font-family: "Playfair Display", "Playfair Fallback", Georgia, "Times New Roman", serif;
+      font-weight: 900;
+      font-size: clamp(38px, 10.5vw, 76px);
+      line-height: 1.02;
+      letter-spacing: -0.01em;
+      text-wrap: balance;
+    }
+    /* The red pen of the front page headline, drawn as a background so the text stays plain text */
+    .spiked {
+      background: linear-gradient(var(--red), var(--red)) 0 49% / 100% 0.085em no-repeat;
+    }
+    .line {
+      margin: 18px 0 30px;
+      max-width: 34em;
+      text-wrap: balance;
+      font-style: italic;
+      font-size: clamp(18px, 4.6vw, 22px);
+      line-height: 1.45;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      padding: 0 28px;
+      border: 2px solid var(--ink);
+      background: var(--red);
+      color: #ffffff;
+      font-family: "Courier Prime", "Courier New", monospace;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+    .btn:focus-visible, .mast:focus-visible {
+      outline: 3px solid var(--yellow);
+      outline-offset: 3px;
+      box-shadow: 0 0 0 3px var(--ink);
+    }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .btn { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+      .btn:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink); }
+    }
+    @media (hover: hover) and (prefers-reduced-motion: reduce) {
+      .btn:hover { box-shadow: 4px 4px 0 var(--ink); }
+    }
+    @media (max-width: 480px) {
+      .sheet { padding: 20px 18px 32px; }
+      .btn { width: 100%; padding: 0 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <header>
+      <p class="folio"><span>Vol. 404</span><span>Issue no. 1</span></p>
+      <a class="mast" href="/">The Daily Dev</a>
+    </header>
+    <main>
+      <p class="kicker">Correction</p>
+      <h1>This story was <span class="spiked">spiked</span>.</h1>
+      <p class="line">Not in this edition. The front page is still running.</p>
+      <a class="btn" href="/">Back to the front page &rarr;</a>
+    </main>
+  </div>
+</body>
+</html>

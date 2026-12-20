@@ -113,7 +113,7 @@ export interface ResearchStat {
   label: string;
 }
 
-/** Published research (printed on the AI Desk, Step 5). */
+/** Research (printed on the AI Desk, Step 5). Not yet published: no "published" or "peer" wording anywhere. */
 export interface ResearchEntry {
   id: string;
   org: string;
@@ -328,7 +328,7 @@ export const frontPage: FrontPageContent = {
     },
     {
       label: 'AI in-house',
-      text: 'Published research at SLIIT that cut simulated traffic waiting time by 81.8%.',
+      text: 'Final-year research at SLIIT that cut simulated traffic waiting time by 81.8%.',
     },
   ],
   continued: { label: 'Continued on C1: how a brief becomes a launch →', href: '#process' },
@@ -672,7 +672,7 @@ export const caseArticle = {
 /** Moved from the old Field Reports section (data/experience.js) and data/projects.js. */
 export const research: ResearchEntry = {
   id: 'traffic-research',
-  org: 'SLIIT — Published AI Research',
+  org: 'SLIIT — AI Research',
   role: 'Final Year Researcher',
   kicker: 'Special report · The AI Desk',
   headline: 'AI That Cut Traffic Waiting Time by 81.8%',
@@ -690,7 +690,7 @@ export const research: ResearchEntry = {
     src: trafficImage,
     alt: 'Dashboard of the GNN Optimizer traffic-control system: live queue, speed, emissions and throughput tiles above a queue-length chart and a network speed-flow chart',
   },
-  stamp: 'Peer-published',
+  stamp: 'Research',
   cta: { label: 'Read the full report \u2192' },
 };
 
@@ -937,7 +937,7 @@ export const awards: Award[] = [
     id: 'bsc-sliit',
     title: 'BSc (Hons) in Information Technology Specialization in Software Engineering',
     issuer: 'Sri Lanka Institute of Information Technology (SLIIT)',
-    year: '2022 – Expected 2026',
+    year: '2022 – 2026',
     detail: 'Education',
   },
 ];

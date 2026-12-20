@@ -251,6 +251,16 @@ body {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* Solid icons (ticker pause / play): filled, with a hairline stroke to round the corners */
+.ed-ico--solid {
+  fill: currentColor;
+  stroke-width: 1;
+}
+/* (no display here: the static shell hides one of its two glyphs with .nb-pause__glyph--*) */
+.nb-pause .ed-ico {
+  width: 16px;
+  height: 16px;
+}
 .nb-toggle .ed-ico,
 .ed-mast__tog .ed-ico {
   display: inline-block;
@@ -863,7 +873,7 @@ html.dark .nb-ticker {
   justify-content: center;
   height: 100%;
   padding-inline: 1rem;
-  background: #ff0000;
+  background: var(--ed-red); /* #E10D17: white on it is 4.9:1 (the old #ff0000 was 3.99:1) */
   color: #ffffff;
   font-family: "Inter", sans-serif;
   font-weight: 700;

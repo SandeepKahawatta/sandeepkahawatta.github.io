@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ticker, tickerLabel } from '../content/edition';
+import { PauseIcon, PlayIcon } from './Icons';
 
 // Items come from content/edition.ts; the span below uppercases them to match the print look.
 const HEADLINES = `${ticker.join(' — ')} —`;
@@ -34,7 +35,7 @@ const BreakingNews = () => {
         aria-label={paused ? 'Play headlines' : 'Pause headlines'}
         className="nb-pause"
       >
-        <span aria-hidden="true">{paused ? '>' : 'II'}</span>
+        {paused ? <PlayIcon /> : <PauseIcon />}
       </button>
     </div>
   );

@@ -89,7 +89,7 @@ export function renderShell(c) {
       [0, 1, 2].map(() => `<span class="nb-ticker__item">${esc(headlines)}</span>`).join('') +
       `</div></div>` +
       `<span class="nb-pause nb-pause--static" aria-hidden="true">` +
-      `<span class="nb-pause__glyph--pause">II</span><span class="nb-pause__glyph--play">&gt;</span></span>` +
+      icon('pause', 'ed-ico--solid nb-pause__glyph--pause') + icon('play', 'ed-ico--solid nb-pause__glyph--play') + `</span>` +
       `</div></div>`,
     `</header>`,
     `</div>`,

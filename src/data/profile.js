@@ -5,11 +5,11 @@ export const profile = {
   role: "Software Engineer | Full-Stack Developer | AI/ML Researcher",
   location: "Raddolugama, Sri Lanka",
   availability: "Open to freelance projects and full-time software engineering roles",
-  bio: "Results-driven Software Engineering undergraduate at SLIIT (Class of 2026) specializing in full-stack web and mobile development. Expert in the MERN stack, NestJS, TypeScript, and React Native with production-grade experience across web applications, LMS, mobile, e-commerce, and real-time dashboard platforms. Published final-year researcher in Multi-Agent Reinforcement Learning and Graph Neural Networks, achieving an 81.8% reduction in simulated urban traffic waiting time.",
+  bio: "Results-driven Software Engineering graduate of SLIIT (2026) specializing in full-stack web and mobile development. Expert in the MERN stack, NestJS, TypeScript, and React Native with production-grade experience across web applications, LMS, mobile, e-commerce, and real-time dashboard platforms. Final-year researcher in Multi-Agent Reinforcement Learning and Graph Neural Networks, achieving an 81.8% reduction in simulated urban traffic waiting time.",
   contact: {
     phone: "+94 710 511 207",
     email: "sandeepkahawatta9@gmail.com",
-    linkedin: "http://www.linkedin.com/in/sandeep-kahawatta-a7b5a8216",
+    linkedin: "https://www.linkedin.com/in/sandeep-kahawatta-a7b5a8216",
     github: "https://github.com/SandeepKahawatta"
   }
 };
