@@ -1837,8 +1837,15 @@ a.ed-ai__cta:focus-visible {
 .ed-prs__snap {
   position: absolute;
   left: 0;
+  /* Helper only, never visible: fully transparent, no background/border/outline, no events.
+     (Not visibility:hidden, display:none or size 0 + contain: Chrome then ignores the snap area.) */
   width: 1px;
   height: 1px;
+  opacity: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  pointer-events: none;
   /* Progress --p maps to scrollY = top - H + p * (height - stage), where H = --header-h and
      stage = 100svh - H is the stage's real height. Snapping centres this target in the
      viewport (scrollY = target - 50svh), so target = p * (height - stage) - H + 50svh. */
@@ -3159,7 +3166,7 @@ html.dark .ed-ct {
 .ed-mast__tog::after {
   content: "";
   position: absolute;
-  inset: -12px -6px;
+  inset: -14px -6px; /* 17px padding box + 28px = 45px tall tap area (1px border included) */
 }
 .ed-mast__tog:focus-visible {
   outline: 3px solid var(--ed-yellow);
@@ -3317,9 +3324,10 @@ html.dark .ed-ct {
 
 /* ---- Start a project: the site's .ed-btn--red, sized for the bar ---- */
 .nb-cta {
+  position: relative;
   min-height: 44px;
-  padding: 0 16px;
-  font-size: 14px;
+  padding: 0 18px;
+  font-size: 13px;
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -3327,23 +3335,36 @@ html.dark .ed-ct {
 
 /* ---- Night Ed. toggle: same face as the links ---- */
 .nb-toggle {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 0 14px;
+  min-height: 36px; /* quieter than the CTA; the tap area is widened by ::after (--hit) */
+  padding: 0 12px;
   border: 1px solid currentColor;
   background: transparent;
   color: inherit;
   font-family: var(--ed-mono);
   font-weight: 700;
-  font-size: 14px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
   flex-shrink: 0;
 }
+/* Invisible tap area: keeps every header button at 44px or more without a bigger visible box.
+   --hit is the (negative) inset from the padding edge, so it includes the border width:
+   0 = the box already is 44px. */
+.nb-cta::after,
+.nb-toggle::after,
+.nb-menu::after {
+  content: "";
+  position: absolute;
+  inset: var(--hit, 0);
+}
+/* nav row in the sheet: Night Ed. is 36px visible, 44px to tap (the CTA is a true 44px) */
+.ed-mast__nav .nb-toggle { --hit: -5px; } /* 36px + 1px border: 4px past the box each side */
 .nb-toggle:hover { color: #C70A13; }
 html.dark .nb-toggle:hover { color: #FF5A5F; }
 /* the date row already carries the toggle on phones */
@@ -3367,6 +3388,7 @@ html.dark .nb-toggle:hover { color: #FF5A5F; }
 .nb__cond-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 .nb__cond-toggle { display: none; }
 .nb-menu {
+  position: relative;
   min-height: 44px;
   min-width: 44px;
   padding: 0 14px;
@@ -3382,6 +3404,12 @@ html.dark .nb-toggle:hover { color: #FF5A5F; }
 }
 .nb__cta-long { display: none; }
 .nb__cta-short { display: inline; }
+/* Condensed bar (56px): the buttons are 40px visible with a 44px tap area; Night Ed. and Menu stay quieter */
+.nb__bar .nb-cta,
+.nb__bar .nb-toggle,
+.nb__bar .nb-menu { min-height: 40px; --hit: -3px; } /* 1px borders: 2px past the box each side */
+.nb__bar .nb-cta { --hit: -4px; }                      /* 2px border */
+.nb__bar .nb-menu { border-width: 1px; font-size: 12px; }
 
 @media (min-width: 1024px) {
   /* 1024-1279: brand | links | actions share the row, tightened so it never overflows */
@@ -3525,7 +3553,9 @@ html.dark .nb-index__row[aria-current="location"] .nb-index__page { color: #FF5A
   padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--ed-ink);
 }
-.nb-cta--wide, .nb-toggle--wide { width: 100%; min-height: 52px; }
+/* Index panel: same hierarchy, bigger for thumbs. CTA filled, Night Ed. secondary */
+.nb-cta--wide { width: 100%; min-height: 52px; font-size: 14px; }
+.nb-toggle--wide { width: 100%; min-height: 44px; font-size: 12px; --hit: 0; }
 
 /* ---- Under reduced motion: everything is static except the reading-progress line (an
    indicator, not decoration), and the ticker only moves if the reader presses play ---- */
