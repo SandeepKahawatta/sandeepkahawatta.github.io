@@ -1,18 +1,16 @@
-/* Self-hosted fonts (latin subsets, woff2, from Google Fonts: all SIL OFL). Inlined into <head> by the
-   edition-critical plugin in vite.config.js, so text never waits on a stylesheet. Header faces:
-   Newsreader, Inter, Courier Prime. Client Edition faces: Playfair Display, Source Serif 4, Caveat,
-   Special Elite (Courier Prime is shared). Only Playfair 900 and Courier Prime 700 are preloaded. */
+/* Self-hosted fonts (latin subsets, woff2, from Google Fonts: all SIL OFL). CRITICAL set: inlined into <head> by the
+   edition-critical plugin in vite.config.js, so text never waits on a stylesheet. Only the faces the first screen
+   paints with are declared here: Playfair Display, Courier Prime 400/700, Caveat, the two small header subsets
+   (masthead, ticker label), Special Elite on desktop (the "above the fold" note), and the metric-matched fallbacks.
+   Everything else is in fonts-late.css, injected after the page has mounted (see loadLateFonts in lib/boot.js).
+   The files are subset to the characters the site uses by `npm run fonts` (scripts/build-fonts.mjs), which also
+   rewrites the two unicode-range lines below. Preloaded in index.html: the same set. */
 @font-face { font-family: "Caveat"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/caveat-700.woff2") format("woff2"); }
-@font-face { font-family: "Courier Prime"; font-style: italic; font-weight: 400; font-display: swap; src: url("/fonts/courier-prime-italic-400.woff2") format("woff2"); }
-@font-face { font-family: "Courier Prime"; font-style: italic; font-weight: 700; font-display: swap; src: url("/fonts/courier-prime-italic-700.woff2") format("woff2"); }
 @font-face { font-family: "Courier Prime"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/courier-prime-400.woff2") format("woff2"); }
 @font-face { font-family: "Courier Prime"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/courier-prime-700.woff2") format("woff2"); }
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("/fonts/inter.woff2") format("woff2"); }
 /* Subset of Inter: just the glyphs of the ticker label "Breaking News" (6 kB instead of 48 kB). Declared after the
    full face, so these code points come from here and the full face is fetched only if other text needs it. */
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("/fonts/inter-ticker.woff2") format("woff2"); unicode-range: U+20,U+41,U+42,U+45,U+47,U+49,U+4B,U+4E,U+52,U+53,U+57,U+61,U+65,U+67,U+69,U+6B,U+6E,U+72,U+73,U+77; }
-@font-face { font-family: "Newsreader"; font-style: italic; font-weight: 200 800; font-display: swap; src: url("/fonts/newsreader-italic.woff2") format("woff2"); }
-@font-face { font-family: "Newsreader"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("/fonts/newsreader.woff2") format("woff2"); }
 /* Subset of Newsreader: just the glyphs of the masthead "The Daily Dev" (7 kB instead of 132 kB), preloaded.
    Same variable axes as the full file, so the masthead renders identically. Regenerate if brand.name changes:
    subset the full file to the new name's glyphs and update unicode-range. */
@@ -39,6 +37,5 @@
 @font-face { font-family: "Playfair Fallback Android"; font-style: italic; font-weight: 400 900; src: local("Noto Serif Italic"), local("NotoSerif-Italic"); size-adjust: 91%; ascent-override: 118.9%; descent-override: 27.6%; line-gap-override: 0%; }
 @font-face { font-family: "Playfair Fallback Android"; font-style: normal; font-weight: 700 900; src: local("Noto Serif Bold"), local("NotoSerif-Bold"); size-adjust: 98.2%; ascent-override: 110.2%; descent-override: 25.6%; line-gap-override: 0%; }
 @font-face { font-family: "Caveat Fallback Android"; font-style: normal; font-weight: 700; src: local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 75.8%; ascent-override: 126.6%; descent-override: 39.6%; line-gap-override: 0%; }
-@font-face { font-family: "Source Serif 4"; font-style: italic; font-weight: 400; font-display: swap; src: url("/fonts/source-serif-4-italic-400.woff2") format("woff2"); }
-@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("/fonts/source-serif-4.woff2") format("woff2"); }
-@font-face { font-family: "Special Elite"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/special-elite-400.woff2") format("woff2"); }
+/* Special Elite is only above the fold from 1024px up (the "above the fold" note); on phones it is in fonts-late.css. */
+@media (min-width: 1024px) { @font-face { font-family: "Special Elite"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/special-elite-400.woff2") format("woff2"); } }

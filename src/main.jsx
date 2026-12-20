@@ -7,7 +7,7 @@ import App from './App.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import MountFlag from './components/MountFlag.jsx'
 import { captureBootSheet } from './lib/entrance'
-import { whenStylesReady } from './lib/boot'
+import { loadLateFonts, whenShellPainted, whenStylesReady } from './lib/boot'
 import { installChunkReload } from './lib/chunkLoad'
 
 // A stale deploy (a lazy chunk that no longer exists) reloads the page once; see lib/chunkLoad.js
@@ -17,8 +17,9 @@ installChunkReload()
 captureBootSheet()
 
 // The static first paint (index.html) is already a readable page. React replaces it once the main
-// stylesheet is in (4s at most: it never waits for ever), so nothing below the fold paints unstyled.
-whenStylesReady().then(() => {
+// stylesheet is in (4s at most: it never waits for ever, so nothing below the fold paints unstyled) AND the shell's
+// own headline has painted (1s at most), so the static headline, not React's copy of it, is the LCP element.
+Promise.all([whenStylesReady(), whenShellPainted()]).then(() => {
   createRoot(document.getElementById('root')).render(
     <StrictMode>
       <ErrorBoundary>
@@ -27,4 +28,6 @@ whenStylesReady().then(() => {
       </ErrorBoundary>
     </StrictMode>,
   )
+  // The fonts the first screen does not use are declared (and so fetched) only now, once the browser is idle
+  loadLateFonts()
 })
