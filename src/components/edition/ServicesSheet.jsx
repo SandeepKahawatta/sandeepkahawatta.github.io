@@ -1,6 +1,6 @@
 import Sheet from './Sheet';
 import { trackEvent } from '../../lib/analytics';
-import { servicesSection, services, crossword, awards } from '../../content/edition';
+import { servicesSection, services, crossword, awards, cvAvailable } from '../../content/edition';
 
 /**
  * Build the crossword grid from the entries. Nothing is hand-placed: each
@@ -125,13 +125,15 @@ const ServicesSheet = () => {
             <p className="ed-xw__toolbox">
               <strong>{s.toolboxLead}</strong> {crossword.toolbox.join(', ')}.
             </p>
-            <a
-              className="ed-xw__cv"
-              href={s.toolboxTail.href}
-              onClick={() => trackEvent('cv-download-services')}
-            >
-              {s.toolboxTail.label}
-            </a>
+            {cvAvailable && (
+              <a
+                className="ed-xw__cv"
+                href={s.toolboxTail.href}
+                onClick={() => trackEvent('cv-download-services')}
+              >
+                {s.toolboxTail.label}
+              </a>
+            )}
           </div>
 
           <aside className="ed-svc__aside">

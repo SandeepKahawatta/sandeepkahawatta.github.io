@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Github, Linkedin, Mail, Scissors } from 'lucide-react';
 import { trackEvent } from '../lib/analytics';
-import { footerSection } from '../content/edition';
+import { footerSection, cvAvailable } from '../content/edition';
 
 const FRONT_ID = 'front';
 const FLIGHT_MS = 600;
@@ -207,7 +207,8 @@ const Footer = ({ profile }) => {
             </ul>
           </div>
 
-          {/* Column 4: CV Download */}
+          {/* Column 4: CV Download (hidden until the new CV is in: see cvAvailable in content/edition.ts) */}
+          {cvAvailable && (
           <div className="md:col-span-2">
              <div className="border border-[#3A3631] p-4 text-center bg-[#221F1B]">
                 <p className="font-news font-bold text-xl mb-2 text-[#FBFAF7]">{pe.title}</p>
@@ -217,6 +218,7 @@ const Footer = ({ profile }) => {
                 </a>
              </div>
           </div>
+          )}
 
         </div>
 

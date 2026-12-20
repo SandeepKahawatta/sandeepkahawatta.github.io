@@ -1023,6 +1023,14 @@ export interface FooterLink {
   href: string;
 }
 
+/**
+ * The CV download. Flip to true ONLY when public/resume.pdf is the new CV: no "Published", no "Expected",
+ * no "Collage", no dead links, no References. While false, every link to the file is hidden (the footer's
+ * Print Edition box and the crossword's "Full list in the CV"); the file itself stays in public/.
+ * (Checked 2026-12-20: the file is still the OLD CV, so this is false.)
+ */
+export const cvAvailable = false;
+
 /** Footer (Step 8 + Fix 8A). Index links, client CTA, social labels and the Print Edition box. */
 export const footerSection = {
   /** Same order as the nav row, led by the front page. */
