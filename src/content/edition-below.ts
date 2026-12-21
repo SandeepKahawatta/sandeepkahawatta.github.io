@@ -8,7 +8,6 @@
 import type { EditionImage, ProjectKind, Project, ResearchEntry, Service, ProcessStep, Crossword, Award, Letter } from './edition';
 
 import { ticker } from './edition';
-import trafficImage from '../assets/projects/traffic-research.webp';
 
 /** A picture built by scripts/build-project-shots.mjs: public/images/projects/<id>/<id>-<w>.webp */
 const projectPicture = (
@@ -30,6 +29,14 @@ const projectPicture = (
   };
 };
 
+/** The research dashboard screenshot (public/images/projects/traffic-research/, built by `npm run shots`). */
+const trafficPicture = projectPicture(
+  'traffic-research',
+  [720, 1240],
+  613,
+  'Dashboard of the GNN Optimizer traffic-control system: live queue, speed, emissions and throughput tiles above a queue-length chart and a network speed-flow chart'
+);
+
 /**
  * IMAGE AUDIT. Only a real screenshot of the project is printed as a screenshot. Anything else is either
  * labelled as a concept illustration or shown as the typographic plate. Checked by eye:
@@ -39,7 +46,7 @@ const projectPicture = (
  *                          (other companies' names painted out of the generated files)          -> shown, labelled
  *   rfid-app.webp          AI illustration, garbled UI text                                      -> plate
  *   evoting.webp           AI mock-up showing a US government seal                               -> plate
- *   traffic-research       the real dashboard UI of the research project                         -> shown
+ *   traffic-research       the real dashboard UI of the research project (copied by `npm run shots`) -> shown
  *
  * Rebuild the files with `npm run shots`. To give a project a real picture later: add
  * project-shots-src/<id>.png, add it to REAL in scripts/build-project-shots.mjs and set `image`.
@@ -47,27 +54,37 @@ const projectPicture = (
 export const projects: Project[] = [
   {
     id: 'getrides',
+    indexable: true,
     title: 'GetRides.co — Bid-Based Vehicle Booking Platform',
+    shortTitle: 'Bid-Based Ride Marketplace in Sri Lanka – GetRides.co',
+    seo: {
+      description:
+        'A bid-based ride marketplace for Sri Lanka: travellers post a trip and verified drivers compete with offers. Backend and payments case study.',
+    },
     kicker: 'Tourism · Marketplace',
     tag: 'ONGOING · CLIENT WORK',
     role: 'Full-stack developer (team project)',
     kind: 'client',
     client: 'GetRides.co',
     status: 'Ongoing',
+    year: '2026',
+    timeline: '6 months',
     headline: 'Tourists Post the Trip, Drivers Bid for It',
     deck: 'Four rental types, real-time bidding, and contact details kept private until payment is confirmed.',
     summary:
       'A bid-based ride marketplace for tourists: travellers post a trip, verified drivers compete with price offers.',
+    brief:
+      'Travellers and local clients in Sri Lanka needed a fairer way to book drivers. The client wanted a marketplace that replaces fixed pricing with competition: post a trip, receive offers from verified drivers, choose the best one.',
     built:
       'GetRides.co is a bid-based vehicle-booking marketplace for the tourism market, where tourists post a ride request and drivers compete with price bids. It serves four audiences through the public, client, driver and admin portals.',
+    highlightsTitle: 'My part',
     highlights: [
-      'Real-time bidding over Socket.io, with a priority-driver window',
-      'Contact details hidden until payment is confirmed',
-      'Stripe + PayHere payments with webhook auto-confirmation',
-      '4 rental types: one-time ride, hourly, day tour, multi-day',
-      '38+ pages across public, client, driver and admin portals',
+      'The bid-based backend: trip posting, real-time offers from drivers, and accepting an offer',
+      'Payment integration workflows',
+      'Contact details kept private until payment is confirmed',
     ],
     infra: 'Deployed on AWS (ECS Fargate + Amplify) behind Cloudflare, with CI/CD via GitHub Actions.',
+    result: 'Live at getrides.co, with driver onboarding and provider approvals running.',
     figures: [
       { value: '4', label: 'Rental types' },
       { value: '38+', label: 'Pages' },
@@ -91,18 +108,35 @@ export const projects: Project[] = [
   },
   {
     id: 'elber',
+    indexable: true,
     title: 'Elber E-commerce Platform',
+    shortTitle: 'Elber.lk Online Store – Next.js & NestJS E-commerce',
+    seo: {
+      description:
+        'Production e-commerce store for Elber.lk: a Next.js storefront and NestJS API serving a 400+ product catalogue of engineering and maker parts.',
+    },
     kicker: 'E-commerce',
     tag: 'PRODUCTION',
-    role: 'Full-Stack Developer',
+    role: 'Full-stack developer (client work)',
     kind: 'client',
     client: 'Elber',
+    year: '2025',
+    timeline: '6 months',
     headline: 'Elber Online Store Goes Live, Takes Real Orders',
     deck: 'Product catalogue, shopping cart and checkout, serving real customers in production.',
     summary:
       'Built on a NestJS RESTful API with Mongoose and Firebase Storage for product media, with a Next.js storefront.',
+    brief:
+      'Elber needed a commercial, production-ready online store to sell its catalogue of engineering and maker parts, from stepper motors to 3D-printing materials.',
     built:
-      'Developed a production-ready e-commerce platform covering product catalog, shopping cart, and checkout workflows. Built a NestJS RESTful API with Mongoose ORM and integrated Firebase Storage for product media hosting.',
+      'Developed a production-ready e-commerce platform covering product catalog, shopping cart, and checkout workflows.',
+    highlights: [
+      'Next.js storefront with product catalogue and categories',
+      'NestJS REST API with MongoDB; Firebase Storage for product media',
+      'Shopping cart and checkout workflow',
+      'OAuth sign-in',
+    ],
+    result: 'Live in production at elber.lk with 400+ products, serving real customers.',
     figures: [{ value: '400+', label: 'Products' }],
     stack: ['NestJS', 'Next.js', 'React', 'MongoDB', 'TypeScript', 'Firebase Storage'],
     image: projectPicture(
@@ -116,24 +150,35 @@ export const projects: Project[] = [
   },
   {
     id: 'lms',
+    indexable: true,
     title: 'Learning Management System',
+    shortTitle: 'White-Label LMS with Secure Exams',
+    seo: {
+      description:
+        'A multi-tenant, white-label LMS with timed online exams, automatic grading, encrypted exam keys and rotating QR attendance. Built with Next.js and Supabase.',
+    },
     kicker: 'Education · Web app',
-    role: 'Full-Stack Developer',
+    role: 'Full-stack developer',
     kind: 'product',
+    year: '2026',
+    timeline: '1 month',
     headline: 'Multi-Role LMS Ships With Real-Time Chat',
     summary:
       'Separate roles for admins, teachers and students, live chat, and anti-fraud QR attendance with rotating codes.',
+    brief:
+      'Educational institutes needed one platform to run secure online exams and track attendance without manual work, under their own brand.',
     built:
-      'A full-featured multi-role learning management system, architected from scratch with Admin, Teacher and Student portals secured by JWT authentication and role-based access control.',
+      'A multi-tenant, white-label learning management system with separate portals for admins, teachers and students.',
     highlights: [
-      'Real-time batch chat over WebSockets and Supabase Realtime',
-      'Live bell-icon notification system',
-      'Dual-mode anti-fraud QR attendance: rotating codes and camera scanning',
-      'Secure timed exams: auto-graded MCQs, manual essay scoring, timer auto-submit',
-      'Downloadable PDF certificates and analytics dashboards for attendance and grade insights',
+      'Multi-tenant, white-label platform with separate roles for admins, teachers and students, plus live chat',
+      'Timed exam engine with automatic grading (scheduled with pg_cron)',
+      'AES-256-GCM encrypted exam keys and tab-switch detection',
+      'Rotating cryptographic QR codes for attendance',
     ],
+    result:
+      'Became a core product: since September 2026 it is offered to institutes as a white-label SaaS by ACMEVIA.',
     figures: [{ value: '3', label: 'Portals' }],
-    stack: ['Next.js', 'Supabase', 'WebSockets', 'Chart.js', 'Recharts'],
+    stack: ['Next.js', 'TypeScript', 'PostgreSQL (Supabase)', 'Vercel'],
     image: projectPicture(
       'lms',
       [720, 1440],
@@ -145,6 +190,7 @@ export const projects: Project[] = [
   },
   {
     id: 'techart-rfid',
+    indexable: false,
     title: 'Techart Solutions — RFID Web App',
     kicker: 'Enterprise RFID',
     tag: 'CLIENT WORK',
@@ -163,6 +209,7 @@ export const projects: Project[] = [
   },
   {
     id: 'traffic-research',
+    indexable: false,
     title: 'Multi-Agent Urban Traffic Signal Optimization',
     kicker: 'Special report · The AI Desk',
     role: 'Final Year Researcher',
@@ -188,16 +235,12 @@ export const projects: Project[] = [
       { value: '~3.17ms', label: 'P50 inference' },
     ],
     stack: ['Python', 'PyTorch', 'PyTorch Geometric', 'GNN', 'MAPPO', 'Flask', 'React', 'Redis', 'Docker', 'SUMO'],
-    image: {
-      src: trafficImage,
-      alt: 'Dashboard of the GNN Optimizer traffic-control system: live queue, speed, emissions and throughput tiles above a queue-length chart and a network speed-flow chart',
-      width: 1240,
-      height: 613,
-    },
+    image: trafficPicture,
     placement: 'research',
   },
   {
     id: 'ceylon-herb-care',
+    indexable: false,
     title: 'Ceylon Herb Care',
     kicker: 'E-commerce',
     role: 'Full-Stack Developer',
@@ -222,6 +265,7 @@ export const projects: Project[] = [
   },
   {
     id: 'finance-tracker',
+    indexable: false,
     title: 'Personal Finance Tracker',
     kicker: 'Backend · Fintech',
     role: 'Backend Engineer',
@@ -245,6 +289,7 @@ export const projects: Project[] = [
   },
   {
     id: 'e-voting',
+    indexable: false,
     title: 'Secure Multilingual E-Voting System',
     kicker: 'Full-stack · Govtech',
     role: 'Full-Stack Developer',
@@ -261,6 +306,7 @@ export const projects: Project[] = [
   },
   {
     id: 'minimed',
+    indexable: false,
     title: 'MiniMed — Mobile Health App',
     kicker: 'Mobile · Health',
     role: 'Mobile Developer',
@@ -286,6 +332,7 @@ export const projects: Project[] = [
   },
   {
     id: 'fashion-globe',
+    indexable: false,
     title: 'Fashion Globe — Sales Optimisation System',
     kicker: 'Retail · MERN stack',
     kind: 'academic',
@@ -301,6 +348,7 @@ export const projects: Project[] = [
   },
   {
     id: 'cleancity',
+    indexable: false,
     title: 'CleanCity — Smart Waste Collection System',
     kicker: 'Smart waste collection',
     kind: 'academic',
@@ -318,7 +366,7 @@ export const projects: Project[] = [
 
 /** The kinds of project, as printed in the fact box (the client's own name is used for 'client'). */
 export const projectKindLabel: Record<Exclude<ProjectKind, 'client'>, string> = {
-  product: 'In-house SaaS product',
+  product: 'White-label SaaS product',
   academic: 'Academic project',
   personal: 'Personal project',
 };
@@ -346,6 +394,41 @@ export const caseArticle = {
   repoLabel: 'Repo',
 };
 
+/**
+ * The standalone case pages (/case/<id>/) and the hub (/case/): their fixed copy. The project text itself comes from
+ * `projects`; the article headings come from `caseArticle` above, so a page reads like the popup. Printed into static
+ * HTML at build time by scripts/case-page.mjs (no script is needed to read them).
+ */
+export const casePage = {
+  skip: 'Skip to content',
+  breadcrumbLabel: 'Breadcrumb',
+  crumbHome: 'The Daily Dev',
+  crumbHub: 'Case files',
+  mastLabel: 'The Daily Dev, front page',
+  themeToNight: 'Switch to night edition (dark mode)',
+  themeToDay: 'Switch to day edition (light mode)',
+  themeNight: 'Night Ed.',
+  themeDay: 'Day Ed.',
+  moreTitle: 'More case files',
+  readCase: 'Read the case \u2192',
+  nextLead: 'Next story:',
+  boardLink: 'Back to the case board',
+  hubLink: 'All case files',
+  frontLink: 'Front page',
+  contactLink: 'Contact',
+  newTab: '(opens in a new tab)',
+};
+
+/** The hub of case pages, /case/: it lists the indexable cases only. */
+export const caseHub = {
+  title: 'Web App and E-commerce Case Studies',
+  description:
+    'Case studies by Sandeep Kahawaththa, a freelance full-stack developer in Sri Lanka: the brief, what was built, the stack and the result.',
+  kicker: 'The Daily Dev \u00B7 Special Supplement',
+  heading: 'Case files',
+  intro: 'Shipped work, told one case at a time: the brief, what I built, the stack and the result.',
+};
+
 /** Moved from the old Field Reports section (data/experience.js) and data/projects.js. */
 export const research: ResearchEntry = {
   id: 'traffic-research',
@@ -363,10 +446,7 @@ export const research: ResearchEntry = {
   clientAngle:
     'What it means for your product: forecasting, recommendations or automation, built by someone who has shipped a model that runs in milliseconds.',
   stack: ['Python', 'PyTorch', 'PyTorch Geometric', 'MAPPO', 'Flask'],
-  image: {
-    src: trafficImage,
-    alt: 'Dashboard of the GNN Optimizer traffic-control system: live queue, speed, emissions and throughput tiles above a queue-length chart and a network speed-flow chart',
-  },
+  image: trafficPicture,
   stamp: 'Research',
   cta: { label: 'Read the full report \u2192' },
 };
@@ -710,6 +790,7 @@ export const footerSection = {
   index: [
     { label: 'Front Page', href: '#front' },
     { label: 'Work \u2014 The Case Board', href: '#work' },
+    { label: 'All case files', href: '/case/' },
     { label: 'AI Desk', href: '#research' },
     { label: 'Process', href: '#process' },
     { label: 'Services', href: '#services' },

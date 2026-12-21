@@ -46,6 +46,13 @@ const ILLUSTRATIONS = [
     patches: [],
   },
   {
+    // Not an illustration: the real dashboard UI of the research project, copied out the same way (no patches)
+    // so that the case page (a static file) and the AI Desk can point at a public URL.
+    id: 'traffic-research',
+    file: 'traffic-research.webp',
+    patches: [],
+  },
+  {
     id: 'minimed',
     file: 'minimed.webp',
     // "VaccineTrack" on the tilted header of the phone mock-up

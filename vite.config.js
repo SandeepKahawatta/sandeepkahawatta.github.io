@@ -1,18 +1,9 @@
-import { Buffer } from 'node:buffer'
-import { readFileSync, writeFileSync } from 'node:fs'
-import { defineConfig, transformWithEsbuild } from 'vite'
+import { readFileSync } from 'node:fs'
+import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { renderShell } from './scripts/edition-shell.mjs'
-
-/** Loads src/content/edition.ts (text, and `contact.email`) for the HTML plugins. */
-async function loadContent() {
-  const source = readFileSync(new URL('./src/content/edition.ts', import.meta.url), 'utf8')
-    // image imports are stubbed: only the text is needed
-    .replace(/^import (\w+) from '[^']+';?$/gm, "const $1 = '';")
-  const { code } = await transformWithEsbuild(source, 'edition.ts', { loader: 'ts' })
-  const edition = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'))
-  return { ...edition, email: edition.contact.email }
-}
+import { loadAll, loadEdition } from './scripts/load-content.mjs'
+import { renderAll } from './scripts/case-page.mjs'
 
 /**
  * Prints the static first paint into <div id="root"> (see scripts/edition-shell.mjs): the top of the
@@ -24,7 +15,7 @@ function editionShell() {
   return {
     name: 'edition-shell',
     async transformIndexHtml(html) {
-      const content = await loadContent()
+      const content = await loadEdition()
       // {{CONTACT_EMAIL}} (the JSON-LD in index.html) is filled in from content/edition.ts, like the shell
       return html.replace(placeholder, renderShell(content)).replaceAll('{{CONTACT_EMAIL}}', content.email)
     },
@@ -72,27 +63,55 @@ function editionLateCss() {
 }
 
 /**
- * Build only: stamps <lastmod> in the built sitemap.xml with the build date (UTC), so it never goes stale.
- * public/sitemap.xml keeps a plain date as the template; only dist/ is rewritten.
+ * The case pages: /case/<id>/ for every project, the hub /case/ and sitemap.xml, printed as static HTML from
+ * src/content/edition-below.ts (scripts/case-page.mjs), so each one is readable without JavaScript and works on
+ * GitHub Pages as folders with an index.html. Nothing in public/ is needed: the sitemap lists the home page, the
+ * hub and the projects with `indexable: true`, and its <lastmod> is the build date (UTC).
+ *
+ * Build: the files are emitted into dist/. Dev server: the same HTML is served (read fresh on each request), a
+ * path without its trailing slash is redirected like GitHub Pages does, and an unknown /case/ path gets the real
+ * 404 page, so dev and production behave alike.
  */
-function sitemapLastmod() {
-  let outDir = 'dist'
+function casePages() {
+  const generate = async () => renderAll((await loadAll()).below)
+  /** The served file for a request path, or null when the path is not ours. */
+  const route = (path) => {
+    if (path === '/sitemap.xml') return { key: 'sitemap.xml', type: 'application/xml; charset=utf-8' }
+    const m = /^\/case(?:\/([^/]+))?(\/)?$/.exec(path)
+    if (!m) return null
+    return { key: m[1] ? `case/${m[1]}/index.html` : 'case/index.html', type: 'text/html; charset=utf-8', slash: Boolean(m[2]), dir: true }
+  }
   return {
-    name: 'sitemap-lastmod',
-    apply: 'build',
-    configResolved(config) { outDir = config.build.outDir },
-    closeBundle() {
-      const file = new URL(`./${outDir}/sitemap.xml`, import.meta.url)
-      const today = new Date().toISOString().slice(0, 10)
-      const xml = readFileSync(file, 'utf8')
-      writeFileSync(file, xml.replace(/<lastmod>[^<]*<\/lastmod>/g, `<lastmod>${today}</lastmod>`))
+    name: 'case-pages',
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        const hit = route((req.url ?? '').split('?')[0])
+        if (!hit) return next()
+        if (hit.dir && !hit.slash) {
+          res.statusCode = 301
+          res.setHeader('Location', `${(req.url ?? '').split('?')[0]}/`)
+          return res.end()
+        }
+        try {
+          const files = await generate()
+          const body = files.get(hit.key)
+          res.statusCode = body ? 200 : 404
+          res.setHeader('Content-Type', body ? hit.type : 'text/html; charset=utf-8')
+          res.end(body ?? readFileSync(new URL('./public/404.html', import.meta.url), 'utf8'))
+        } catch (error) {
+          next(error)
+        }
+      })
+    },
+    async generateBundle() {
+      for (const [fileName, source] of await generate()) this.emitFile({ type: 'asset', fileName, source })
     },
   }
 }
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), editionShell(), editionCritical(), editionLateCss(), sitemapLastmod()],
+  plugins: [react(), editionShell(), editionCritical(), editionLateCss(), casePages()],
   base: '/',
   // Pre-bundle every dependency up front. framer-motion is imported only by a lazy chunk (PressRunStage), so the dev server would otherwise discover it mid-session, re-optimize, and
   // invalidate the cached react / react-dom / jsx-dev-runtime ("504 Outdated Optimize Dep").

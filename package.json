@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/check-cases.mjs",
+    "check:cases": "node scripts/check-cases.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "frames": "node scripts/build-press-frames.mjs",

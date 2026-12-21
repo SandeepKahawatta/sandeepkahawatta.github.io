@@ -27,6 +27,20 @@ export interface Project {
   id: string;
   /** Official project name (also the article title and analytics key). */
   title: string;
+  /**
+   * The case page's search title and H1: it leads with WHAT WAS BUILT ("Bid-Based Ride Marketplace in Sri Lanka
+   * – GetRides.co"). Unset = `title`. The build appends " | Sandeep Kahawaththa" only if the whole title stays
+   * within 60 characters (scripts/case-page.mjs).
+   */
+  shortTitle?: string;
+  /** SEO fields of the case page (/case/<id>/). The description is hand-written: 70-160 characters. */
+  seo?: { description: string };
+  /**
+   * Should search engines index the case page? true = in the sitemap and listed on /case/; false = the page
+   * still exists (the popup links to it) but carries noindex and is left out of the sitemap and the hub.
+   * Required, so every project is decided on purpose. Flip to true only when the page has real content.
+   */
+  indexable: boolean;
   /** Small label above the headline, e.g. its category. */
   kicker: string;
   /** Badge on the clipping, e.g. "PRODUCTION". */
@@ -52,6 +66,8 @@ export interface Project {
   built?: string;
   /** Up to 5 short bullets, printed under "Highlights" after the lede in `built`. */
   highlights?: string[];
+  /** Label of those bullets when "Highlights" is not accurate, e.g. "My part" on a team project. */
+  highlightsTitle?: string;
   /** One closing line about how it is deployed (printed after the highlights). */
   infra?: string;
   /** THE RESULT: outcome text. Leave unset until it is a real outcome: nothing is printed without it. */
@@ -256,7 +272,12 @@ export interface FrontPageContent {
   opening: string;
   brief: BriefRow[];
   continued: { label: string; href: string };
-  actions: { primary: { label: string; href: string }; secondary: { label: string; href: string } };
+  actions: {
+    primary: { label: string; href: string };
+    secondary: { label: string; href: string };
+    /** A plain text link after the two buttons: the hub of case pages (a real link, in the static shell too). */
+    tertiary: { label: string; href: string };
+  };
   proofTitle: string;
   proof: ProofStat[];
   indexTitle: string;
@@ -313,6 +334,7 @@ export const frontPage: FrontPageContent = {
   actions: {
     primary: { label: 'Start a project →', href: '#contact' },
     secondary: { label: 'See live work', href: '#work' },
+    tertiary: { label: 'All case files \u2192', href: '/case/' },
   },
   proofTitle: 'Proof, by the numbers',
   proof: [

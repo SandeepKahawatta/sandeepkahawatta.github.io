@@ -134,8 +134,12 @@ const ScrollShell = ({ onFail }) => {
         )}
       </div>
 
-      {/* Invisible scroll-snap targets at the middle of each beat (proximity snapping, CSS) */}
+      {/* Invisible scroll-snap targets (proximity snapping, CSS): one at the very start of the section, then one
+          at the middle of each beat. The first is exactly where an anchor jump (#process) lands (the section's
+          top edge under the condensed bar). Without it the nearest target was the middle of the intro beat, and
+          proximity snapping pulled #process 120-190px past where every other section lands. */}
       <div className="ed-prs__snaps" aria-hidden="true">
+        <span className="ed-prs__snap" style={{ '--p': 0 }} />
         {BEATS.map((b) => (
           <span key={b.id} className="ed-prs__snap" style={{ '--p': (b.range[0] + b.range[1]) / 2 }} />
         ))}

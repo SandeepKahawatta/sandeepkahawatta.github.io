@@ -408,7 +408,26 @@ body {
   margin-top: 26px;
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 14px;
+}
+/* "All case files": a plain text link after the two buttons (the hub of case pages, /case/) */
+.ed-front__casefiles {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--ed-mono);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ed-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+@media (hover: hover) {
+  .ed-front__casefiles:hover { color: var(--ed-red-text); }
 }
 
 /* DESKTOP (1024px and up): the headline is sized by width alone, and the space for the calls to action is

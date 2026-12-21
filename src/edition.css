@@ -1816,8 +1816,10 @@ button.ed-ai__cta:focus-visible {
   pointer-events: none;
   /* Progress --p maps to scrollY = top - H + p * (height - stage), where H = --header-h and
      stage = 100svh - H is the stage's real height. Snapping centres this target in the
-     viewport (scrollY = target - 50svh), so target = p * (height - stage) - H + 50svh. */
-  top: calc(var(--p) * (100% - (100svh - var(--header-h))) - var(--header-h) + 50svh);
+     viewport (scrollY = target - 50svh), so target = p * (height - stage) - H + 50svh.
+     The 1px: this box starts inside the section's 1px top border, so p = 0 is one pixel lower than the
+     section's top edge, where #process lands. Taking it off puts the p = 0 target exactly on the landing. */
+  top: calc(var(--p) * (100% - (100svh - var(--header-h))) - var(--header-h) + 50svh - 1px);
   scroll-snap-align: center;
 }
 @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {

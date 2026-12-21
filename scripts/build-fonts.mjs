@@ -6,7 +6,7 @@
  *
  * Which characters: Basic Latin (U+20-7E) and Latin-1 (U+A0-FF) always (names and messages typed into the contact
  * form are set in these fonts), plus every other character that appears in the site's source: src/, index.html,
- * scripts/edition-shell.mjs and public/404.html, including \uXXXX escapes and HTML entities. Run it again whenever
+ * scripts/edition-shell.mjs, scripts/case-page.mjs and public/404.html, including \uXXXX escapes and HTML entities. Run it again whenever
  * the content gains a new symbol (an arrow, a currency sign, a quote style...): the report lists the extras it found.
  *
  * Two files are tiny special subsets with a unicode-range (the masthead title and the ticker label, 6-7 kB). They are
@@ -70,6 +70,7 @@ const sources = [
   ...walk(join(root, 'src')).filter((f) => ['.js', '.jsx', '.ts', '.tsx', '.css'].includes(extname(f))),
   join(root, 'index.html'),
   join(root, 'scripts/edition-shell.mjs'),
+  join(root, 'scripts/case-page.mjs'), // the case pages (static HTML) are set in the same fonts
   join(root, 'public/404.html'),
 ];
 const used = new Set();

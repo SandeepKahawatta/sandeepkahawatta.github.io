@@ -67,6 +67,13 @@ const FrontPage = ({ theme, onToggleTheme, activeSection }) => {
             <a className="ed-btn" href={c.actions.secondary.href}>
               {c.actions.secondary.label}
             </a>
+            <a
+              className="ed-front__casefiles"
+              href={c.actions.tertiary.href}
+              onClick={() => trackEvent('click_all_case_files')}
+            >
+              {c.actions.tertiary.label}
+            </a>
           </div>
 
           {/* The fold, in the gap under the bar (decorative; same markup as the static shell) */}
