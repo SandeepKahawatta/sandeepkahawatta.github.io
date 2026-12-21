@@ -12,7 +12,10 @@
  *   - every link to /case/... lands on a page that exists
  *   - no placeholder text and no "undefined" reaches a page
  *   - every picture sits in the halftone wrapper (black and white under a dot screen), and the bar has "Start a project"
- *   - every line of the site's source that prints a result of the traffic research (81.8%, 79.7%, 62.2%) says "vs baseline signal controllers, in simulation"; no source or page names the baseline type (actuated, fixed-time)
+ *   - every line of the site's source that prints a result of the traffic research (81.8%, 79.7%, 62.2%) says "vs baseline signal controllers, in simulation"
+ *     (the words "baseline" and "simulat" on the same line, or in the same headline + deck pair); no source or page names the baseline type (actuated, fixed-time)
+ *   - the home page (index.html): meta description says "worldwide" and "Sri Lanka" (70-160 characters), the JSON-LD parses and
+ *     names Sri Lanka and Worldwide as areaServed and English and Sinhala as languages
  * Warnings (do not fail): an indexable page under 150 words, an unusual description length.
  * When dist/ exists it also checks that the build wrote the same files.
  */
@@ -160,10 +163,18 @@ const walkFiles = (dir) =>
     return statSync(p).isDirectory() ? walkFiles(p) : [p];
   });
 const sourceFiles = [...walkFiles(root('src')).filter((f) => /\.(js|jsx|ts|tsx)$/.test(f)), root('index.html'), root('README.md')];
+/** A figure may also be labelled by the other half of its headline + deck pair (two neighbouring lines of one entry). */
+const PAIR = /^\s*(headline|deck):/;
+const pairLabelled = (lines, i) => {
+  if (!PAIR.test(lines[i])) return false;
+  const near = lines.slice(Math.max(0, i - 2), i + 3).filter((l) => PAIR.test(l)).join(' ');
+  return /simulat/i.test(near) && /baseline/i.test(near);
+};
 for (const file of sourceFiles) {
-  readFileSync(file, 'utf8').split(/\r?\n/).forEach((line, i) => {
+  const lines = readFileSync(file, 'utf8').split(/\r?\n/);
+  lines.forEach((line, i) => {
     const where = `${file.replace(root(''), '')}:${i + 1}`;
-    if (RESULT.test(line.replace(/\\u2212/g, '')) && !(/simulat/i.test(line) && /baseline/i.test(line))) {
+    if (RESULT.test(line.replace(/\\u2212/g, '')) && !(/simulat/i.test(line) && /baseline/i.test(line)) && !pairLabelled(lines, i)) {
       err(where, `prints a research result without "vs baseline signal controllers, in simulation": ${line.trim().slice(0, 90)}`);
     }
     if (BASELINE_TYPE.test(line)) err(where, `names the type of the baseline (unconfirmed): ${line.trim().slice(0, 90)}`);
@@ -172,6 +183,28 @@ for (const file of sourceFiles) {
 
 for (const [file, html] of files) {
   if (BASELINE_TYPE.test(html)) err(file, 'names the type of the baseline (unconfirmed)');
+}
+
+// ---- the home page: foreign-client signals (meta description, JSON-LD)
+{
+  const home = readFileSync(root('index.html'), 'utf8');
+  const meta = (re) => re.exec(home)?.[1] ?? '';
+  const desc = decode(meta(/<meta name="description"\s+content="([^"]*)"/));
+  if (!/worldwide/i.test(desc) || !/sri lanka/i.test(desc)) err('index.html', `meta description must say "worldwide" and "Sri Lanka": ${desc}`);
+  if (desc.length < DESC_MIN || desc.length > DESC_MAX) err('index.html', `meta description is ${desc.length} characters (${DESC_MIN}-${DESC_MAX})`);
+  const blocks = [...home.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => {
+    try {
+      return JSON.parse(m[1].replaceAll('{{CONTACT_EMAIL}}', 'x@example.com'));
+    } catch (error) {
+      err('index.html', `JSON-LD does not parse: ${error.message}`);
+      return null;
+    }
+  }).filter(Boolean);
+  const names = (v) => JSON.stringify(v ?? []);
+  const serves = blocks.some((b) => /Sri Lanka/.test(names(b.areaServed)) && /Worldwide/.test(names(b.areaServed)));
+  const speaks = blocks.some((b) => /English/.test(names(b.availableLanguage ?? b.knowsLanguage)) && /Sinhala/.test(names(b.availableLanguage ?? b.knowsLanguage)));
+  if (!serves) err('index.html', 'JSON-LD: areaServed must name Sri Lanka and Worldwide');
+  if (!speaks) err('index.html', 'JSON-LD: the languages must be English and Sinhala');
 }
 
 // ---- dist: did the build write the same files?

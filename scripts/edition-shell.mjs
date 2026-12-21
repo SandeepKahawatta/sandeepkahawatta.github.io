@@ -104,9 +104,10 @@ export function renderShell(c) {
     `<p class="ed-front__deck">${esc(f.deck)}</p>`,
     `<div class="ed-front__bar"><div class="ed-front__byline"><span class="ed-front__by">By <span class="ed-front__signature">${esc(f.byline.by)}</span></span>` +
       `<span>${esc(f.byline.role)}</span></div>`,
-    `<div class="ed-front__actions"><a class="ed-btn ed-btn--red" href="${esc(f.actions.primary.href)}">${esc(f.actions.primary.label)}</a>` +
+    `<div class="ed-front__cta"><div class="ed-front__actions"><a class="ed-btn ed-btn--red" href="${esc(f.actions.primary.href)}">${esc(f.actions.primary.label)}</a>` +
       `<a class="ed-btn" href="${esc(f.actions.secondary.href)}">${esc(f.actions.secondary.label)}</a>` +
-      `<a class="ed-front__casefiles" href="${esc(f.actions.tertiary.href)}">${esc(f.actions.tertiary.label)}</a></div>`,
+      `<a class="ed-front__casefiles" href="${esc(f.actions.tertiary.href)}">${esc(f.actions.tertiary.label)}</a></div>` +
+      `<p class="ed-front__remote">${esc(f.actions.remote)}</p></div>`,
     FOLD,
     `</div></div>`,
     ribbon,

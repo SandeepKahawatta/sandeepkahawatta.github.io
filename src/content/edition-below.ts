@@ -7,7 +7,7 @@
 
 import type { EditionImage, ProjectKind, Project, ResearchEntry, Service, ProcessStep, Crossword, Award, Letter } from './edition';
 
-import { ticker } from './edition';
+import { remoteLine, ticker } from './edition';
 
 /** A picture built by scripts/build-project-shots.mjs: public/images/projects/<id>/<id>-<w>.webp */
 const projectPicture = (
@@ -224,8 +224,8 @@ export const projects: Project[] = [
     kind: 'academic',
     kindDetail: 'Final-year research, SLIIT',
     year: 'April 2026',
-    headline: 'AI That Cut Traffic Waiting Time by 81.8% vs Baseline Signal Controllers, in Simulation',
-    deck: 'An AI that times traffic signals across a city network, and knows when not to trust itself.',
+    headline: 'AI Traffic Signals That Know When Not to Trust Themselves',
+    deck: '81.8% less waiting time than baseline signal controllers, in simulation.',
     summary:
       'A graph-neural-network controller that times traffic signals across a city network, with an uncertainty check and a safe fallback, tested in SUMO simulation.',
     brief:
@@ -449,7 +449,7 @@ export const research: ResearchEntry = {
   org: 'SLIIT — AI Research',
   role: 'Final-year researcher (group project)',
   kicker: 'Special report · The AI Desk',
-  headline: 'AI That Cut Traffic Waiting Time by 81.8% vs Baseline Signal Controllers, in Simulation',
+  headline: 'AI Traffic Signals That Know When Not to Trust Themselves',
   summary:
     'A graph-neural-network controller that times traffic signals across a city network, with an uncertainty check and a safe fallback, tested in SUMO simulation.',
   stats: [
@@ -730,6 +730,13 @@ export const contactSection = {
     title: 'Contact the Desk',
     strap: 'Tear off a tab or send a telegram. Replies within 24 hours.',
   },
+  /** One line for clients abroad, under the heading (the same words as under the front page's buttons). */
+  remote: remoteLine,
+  /**
+   * Which currencies invoices are issued in and how clients can pay. [PLACEHOLDER]: not supplied yet, so empty, and
+   * nothing is printed until it is filled in (never guess a currency or a payment method).
+   */
+  invoices: '',
   lettersLabel: 'Letters from clients',
   airmailLabel: 'Par avion \u00B7 By air mail',
   stampLabel: 'Postage stamp',

@@ -2244,6 +2244,13 @@ html.dark .ed-ct {
   text-shadow: -0.025em 0 rgba(0, 160, 214, 0.55), 0.022em 0.01em rgba(225, 13, 23, 0.5);
   overflow-wrap: anywhere;
 }
+.ed-ct__remote {
+  margin: 10px 0 0;
+  font-family: var(--ed-body);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ed-muted);
+}
 .ed-ct__strap {
   margin: 16px 0 0;
   font-family: var(--ed-display);

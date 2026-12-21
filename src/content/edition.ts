@@ -261,6 +261,10 @@ export interface IndexEntry {
   href: string;
 }
 
+/** One line for clients abroad: where the work is done from and when it overlaps their day. Printed under the front
+ * page's calls to action and in the contact section. */
+export const remoteLine = 'Remote, worldwide. GMT+5:30 \u2014 overlaps UK/Europe mornings and Australia/Asia afternoons.';
+
 export interface FrontPageContent {
   kicker: string;
   /** Two headline lines; the second one is struck through. */
@@ -277,6 +281,8 @@ export interface FrontPageContent {
     secondary: { label: string; href: string };
     /** A plain text link after the two buttons: the hub of case pages (a real link, in the static shell too). */
     tertiary: { label: string; href: string };
+    /** Under the buttons: see `remoteLine`. */
+    remote: string;
   };
   proofTitle: string;
   proof: ProofStat[];
@@ -335,6 +341,7 @@ export const frontPage: FrontPageContent = {
     primary: { label: 'Start a project →', href: '#contact' },
     secondary: { label: 'See live work', href: '#work' },
     tertiary: { label: 'All case files \u2192', href: '/case/' },
+    remote: remoteLine,
   },
   proofTitle: 'Proof, by the numbers',
   proof: [

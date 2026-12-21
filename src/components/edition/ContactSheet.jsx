@@ -180,6 +180,9 @@ const ContactSheet = ({ profile }) => {
             <p className="ed-ct__kicker">{head.kicker}</p>
             <h2 id="contact-title" className="ed-ct__title">{head.title}</h2>
             <p className="ed-ct__strap">{head.strap}</p>
+            {/* For clients abroad. The invoice line (currencies, how to pay) stays out until it is supplied. */}
+            <p className="ed-ct__remote">{c.remote}</p>
+            {c.invoices && <p className="ed-ct__remote">{c.invoices}</p>}
           </header>
 
           {hasLetters && (

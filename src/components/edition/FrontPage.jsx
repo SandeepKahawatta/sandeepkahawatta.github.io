@@ -56,24 +56,28 @@ const FrontPage = ({ theme, onToggleTheme, activeSection }) => {
             <span>{c.byline.role}</span>
           </div>
 
-          <div className="ed-front__actions">
-            <a
-              className="ed-btn ed-btn--red"
-              href={c.actions.primary.href}
-              onClick={() => { trackEvent('hire-me-front-page'); trackEvent('click_start_project'); }}
-            >
-              {c.actions.primary.label}
-            </a>
-            <a className="ed-btn" href={c.actions.secondary.href}>
-              {c.actions.secondary.label}
-            </a>
-            <a
-              className="ed-front__casefiles"
-              href={c.actions.tertiary.href}
-              onClick={() => trackEvent('click_all_case_files')}
-            >
-              {c.actions.tertiary.label}
-            </a>
+          <div className="ed-front__cta">
+            <div className="ed-front__actions">
+              <a
+                className="ed-btn ed-btn--red"
+                href={c.actions.primary.href}
+                onClick={() => { trackEvent('hire-me-front-page'); trackEvent('click_start_project'); }}
+              >
+                {c.actions.primary.label}
+              </a>
+              <a className="ed-btn" href={c.actions.secondary.href}>
+                {c.actions.secondary.label}
+              </a>
+              <a
+                className="ed-front__casefiles"
+                href={c.actions.tertiary.href}
+                onClick={() => trackEvent('click_all_case_files')}
+              >
+                {c.actions.tertiary.label}
+              </a>
+            </div>
+            {/* For clients abroad: below the buttons, so they do not move */}
+            <p className="ed-front__remote">{c.actions.remote}</p>
           </div>
 
           {/* The fold, in the gap under the bar (decorative; same markup as the static shell) */}
