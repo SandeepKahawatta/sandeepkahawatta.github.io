@@ -811,6 +811,31 @@ html.dark .ed-polaroid .ed-halftone__dots { mix-blend-mode: multiply; opacity: v
 .ed-board__head > .ed-clip {
   max-width: 100%;
 }
+/* "All case files": phones only (from 768px it sits in the front-page hero). A paper label on the board. */
+.ed-board__all {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  background: var(--ed-paper);
+  color: var(--ed-ink);
+  border: 2px solid var(--ed-ink);
+  font-family: var(--ed-mono);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 3px 3px 0 var(--ed-ink);
+}
+.ed-board__all:hover { color: var(--ed-red-text); }
+.ed-board__all:focus-visible {
+  outline: 3px solid var(--ed-yellow);
+  outline-offset: 3px;
+}
+@media (min-width: 768px) {
+  .ed-board__all { display: none; }
+}
 .ed-board__title-paper {
   padding: 22px 30px 26px !important;
 }

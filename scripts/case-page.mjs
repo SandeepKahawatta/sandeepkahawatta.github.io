@@ -81,13 +81,13 @@ const PRELOAD = ['playfair-display', 'source-serif-4', 'courier-prime-700', 'new
 
 const NIGHT =
   '--ed-paper:#1A1815;--ed-ink:#EDE6D6;--ed-desk:#0B0A09;--ed-red-text:#FF5A5F;--ed-muted:#A89F90;--ed-rule:#4A443C;' +
-  '--ed-clip-paper:#24211C;--ed-sheet-shadow:0 28px 70px rgba(0,0,0,.85);';
+  '--ed-clip-paper:#24211C;--ed-dot:#EDE6D6;--ed-sheet-shadow:0 28px 70px rgba(0,0,0,.85);';
 
 /** Same tokens as src/critical.css (day and Night Ed.). Night follows the visitor's choice, else the system setting. */
 const TOKENS = `
 :root {
   --ed-paper: #FBFAF7; --ed-ink: #111111; --ed-desk: #1C1A17; --ed-red: #E10D17; --ed-red-text: #C70A13;
-  --ed-muted: #4F4A43; --ed-rule: #C9C2B4; --ed-yellow: #F2C200; --ed-clip-paper: #EEEAE1;
+  --ed-muted: #4F4A43; --ed-rule: #C9C2B4; --ed-yellow: #F2C200; --ed-clip-paper: #EEEAE1; --ed-dot: #000000;
   --ed-sheet-shadow: 0 28px 70px rgba(0,0,0,.6);
   --ed-display: "Playfair Display", "Playfair Fallback", "Playfair Fallback Android", Georgia, serif;
   --ed-body: "Source Serif 4", Georgia, serif;
@@ -110,7 +110,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--ed-yellow); out
 .cp-sheet { max-width: 960px; margin: 0 auto; background: var(--ed-paper); box-shadow: var(--ed-sheet-shadow); }
 
 /* ---- top strip, masthead ---- */
-.cp-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px clamp(10px, 3vw, 24px) 6px clamp(16px, 5vw, 56px); border-bottom: 2px solid var(--ed-ink); }
+.cp-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 6px clamp(10px, 3vw, 24px) 6px clamp(16px, 5vw, 56px); border-bottom: 2px solid var(--ed-ink); }
+.cp-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .cp-strip { margin: 0; font: 700 12px/1.35 var(--ed-mono); letter-spacing: .14em; text-transform: uppercase; }
 .cp-tog { flex: none; min-width: 44px; min-height: 44px; padding: 0 14px; border: 2px solid var(--ed-ink); background: transparent; color: var(--ed-ink); font: 700 13px var(--ed-mono); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
 .cp-tog .cp-tt-day { display: none; }
@@ -139,7 +140,14 @@ html.dark .cp-tog .cp-tt-day { display: inline; }
 .cp-byline > span:not(:last-child)::after { content: '\\00B7'; margin: 0 .7em; }
 
 .cp-hero { margin: 24px 0 0; }
-.cp-hero img { display: block; width: 100%; height: auto; border: 1px solid var(--ed-ink); background: var(--ed-clip-paper); }
+/* Pictures are printed like the case board clippings: black and white under a dot screen (components/edition/Halftone.jsx) */
+.cp-halftone { --dot-opacity: .22; --dot-size: 4px; position: relative; display: block; overflow: hidden; border: 1px solid var(--ed-ink); background: var(--ed-clip-paper); }
+.cp-halftone > img { display: block; width: 100%; height: auto; max-width: 100%; filter: grayscale(1) contrast(1.15); }
+.cp-halftone::after { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle, var(--ed-dot) 1px, transparent 1.6px); background-size: var(--dot-size) var(--dot-size); opacity: var(--dot-opacity); mix-blend-mode: multiply; }
+html.dark .cp-halftone::after { mix-blend-mode: screen; opacity: calc(var(--dot-opacity) * .5); }
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not(.dark) .cp-halftone::after { mix-blend-mode: screen; opacity: calc(var(--dot-opacity) * .5); }
+}
 .cp-hero--illustration img { aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 0; }
 .cp-fig { margin: 8px 0 0; font: 13px/1.4 var(--ed-mono); letter-spacing: .04em; color: var(--ed-muted); }
 
@@ -183,6 +191,7 @@ html.dark .cp-tog .cp-tt-day { display: inline; }
 .cp-end { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 44px; padding-top: 24px; border-top: 4px double var(--ed-ink); }
 .cp-end-title { flex: 1 1 100%; margin: 0; font-family: var(--ed-display); font-weight: 900; font-size: clamp(26px, 4vw, 36px); line-height: 1.1; }
 .cp-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border: 2px solid var(--ed-ink); background: var(--ed-red); color: #fff; font: 700 15px var(--ed-mono); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; }
+.cp-btn--bar { min-height: 44px; padding: 0 18px; font-size: 13px; white-space: nowrap; }
 .cp-next { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 0; color: var(--ed-ink); font: 700 14px/1.35 var(--ed-mono); letter-spacing: .08em; text-transform: uppercase; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .cp-next:hover { color: var(--ed-red-text); }
 .cp-next-lead { color: var(--ed-muted); margin-right: .5em; }
@@ -216,7 +225,7 @@ html.dark .cp-tog .cp-tt-day { display: inline; }
 @media (hover: hover) and (prefers-reduced-motion: reduce) { .cp-btn:hover { box-shadow: 4px 4px 0 var(--ed-ink); } }
 @media (hover: hover) { .cp-tog:hover { background: var(--ed-ink); color: var(--ed-paper); } }
 @media (max-width: 520px) {
-  .cp-btn { width: 100%; }
+  .cp-end .cp-btn { width: 100%; }
   .cp-strip { font-size: 11px; letter-spacing: .1em; }
   .cp-tog { padding: 0 10px; font-size: 12px; }
 }
@@ -296,7 +305,10 @@ ${CSS}
 <div class="cp-sheet${bodyClass ? ` ${bodyClass}` : ''}">
 <div class="cp-bar">
 <p class="cp-strip">${esc(t.strip)}</p>
+<div class="cp-actions">
+<a class="cp-btn cp-btn--bar" href="/#contact">${esc(c.barCta)}</a>
 <button type="button" class="cp-tog" data-ed-theme onclick="edToggleTheme()" aria-label="${esc(c.themeToNight)}"><span class="cp-tt-night">${esc(c.themeNight)}</span><span class="cp-tt-day">${esc(c.themeDay)}</span></button>
+</div>
 </div>
 <a class="cp-mast" href="/" aria-label="${esc(c.mastLabel)}">The Daily Dev</a>
 <nav class="cp-crumbs" aria-label="${esc(c.breadcrumbLabel)}"><ol>
@@ -385,8 +397,8 @@ export function renderCasePage(p, data, { hasOg = hasOgFile } = {}) {
   // ---- picture (a project without one prints no hero, like the popup)
   const hero = p.image
     ? `<figure class="cp-hero${p.image.illustration ? ' cp-hero--illustration' : ''}">` +
-      `<img src="${esc(p.image.src)}"${p.image.srcSet ? ` srcset="${esc(p.image.srcSet)}" sizes="(min-width: 960px) 848px, calc(100vw - 36px)"` : ''} ` +
-      `alt="${esc(p.image.alt)}" width="${p.image.width ?? 1240}" height="${p.image.height ?? 571}" fetchpriority="high" decoding="async">` +
+      `<div class="cp-halftone"><img src="${esc(p.image.src)}"${p.image.srcSet ? ` srcset="${esc(p.image.srcSet)}" sizes="(min-width: 960px) 848px, calc(100vw - 36px)"` : ''} ` +
+      `alt="${esc(p.image.alt)}" width="${p.image.width ?? 1240}" height="${p.image.height ?? 571}" fetchpriority="high" decoding="async"></div>` +
       `<figcaption class="cp-fig">${p.image.illustration ? esc(t.illustrationCaption) : `${esc(t.figLabel)} \u2014 ${esc(p.title)}`}</figcaption></figure>`
     : '';
 

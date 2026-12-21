@@ -10,7 +10,7 @@ My personal portfolio, designed as a broadsheet newspaper: the cover story is my
 
 ## Who am I
 
-Software Engineering graduate of SLIIT (2026) — full-stack developer with production experience (MERN, NestJS, TypeScript, React Native) and final-year research in Multi-Agent Reinforcement Learning and Graph Neural Networks (81.8% reduction in simulated urban traffic waiting time).
+Software Engineering graduate of SLIIT (2026) — full-stack developer with production experience (MERN, NestJS, TypeScript, React Native) and final-year research in Multi-Agent Reinforcement Learning and Graph Neural Networks (81.8% reduction in urban traffic waiting time in simulation).
 
 - **LinkedIn:** [sandeep-kahawatta](https://www.linkedin.com/in/sandeep-kahawatta-a7b5a8216)
 - **Email:** sandeep@sandeepkahawatta.me

@@ -129,6 +129,10 @@ const CaseBoard = ({ onOpenProject }) => {
             {c.strap}
             <span className="ed-board__strap-wide"> {'\u00B7'} {c.strapWide}</span>
           </p>
+          {/* Phones only: above 768px this link is in the front-page hero */}
+          <a className="ed-board__all" href={c.allCases.href} onClick={() => trackEvent('click_all_case_files')}>
+            {c.allCases.label}
+          </a>
         </div>
 
         <div className="ed-board__grid">

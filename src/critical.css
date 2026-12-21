@@ -429,6 +429,10 @@ body {
 @media (hover: hover) {
   .ed-front__casefiles:hover { color: var(--ed-red-text); }
 }
+/* Phones: the link is next to the Case Board instead (.ed-board__all), not in the hero */
+@media (max-width: 767.98px) {
+  .ed-front__casefiles { display: none; }
+}
 
 /* DESKTOP (1024px and up): the headline is sized by width alone, and the space for the calls to action is
    found elsewhere: a tighter ticker -> kicker -> headline run, and the buttons share the byline row. */

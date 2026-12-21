@@ -11,10 +11,12 @@
  *   - the hub lists the indexable cases and nothing else
  *   - every link to /case/... lands on a page that exists
  *   - no placeholder text and no "undefined" reaches a page
+ *   - every picture sits in the halftone wrapper (black and white under a dot screen), and the bar has "Start a project"
+ *   - every line of the site's source that prints a result of the traffic research (81.8%, 79.7%, 62.2%) says "in simulation"
  * Warnings (do not fail): an indexable page under 150 words, an unusual description length.
  * When dist/ exists it also checks that the build wrote the same files.
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadAll } from './load-content.mjs';
 import {
@@ -71,7 +73,9 @@ function checkPage(file, html, { url, indexable, title, description, label }) {
       err(label, `JSON-LD does not parse: ${e.message}`);
     }
   }
+  if (!/<a class="cp-btn cp-btn--bar" href="\/#contact">/.test(html)) err(label, 'the top bar has no "Start a project" button to /#contact');
   for (const m of html.matchAll(/<img [^>]*>/g)) {
+    if (!html.slice(Math.max(0, m.index - 30), m.index).includes('<div class="cp-halftone">')) err(label, 'image outside the halftone wrapper');
     const img = m[0];
     const src = /src="([^"]*)"/.exec(img)?.[1];
     const alt = /alt="([^"]*)"/.exec(img)?.[1];
@@ -146,6 +150,22 @@ if (existsSync(root('public/sitemap.xml'))) err('sitemap.xml', 'public/sitemap.x
 const robotsTxt = existsSync(root('public/robots.txt')) ? readFileSync(root('public/robots.txt'), 'utf8') : '';
 if (/Disallow:\s*\/case/i.test(robotsTxt)) err('robots.txt', 'disallows /case/: a crawler could not see the noindex of those pages');
 if (!/Sitemap:\s*https:\/\/sandeepkahawatta\.me\/sitemap\.xml/.test(robotsTxt)) err('robots.txt', 'does not point at the sitemap');
+
+// ---- results of the research are always "in simulation" (every line of source that prints one)
+const RESULT = /\b(81\.8|79\.7|79\.70|62\.2)\s?%/;
+const walkFiles = (dir) =>
+  readdirSync(dir).flatMap((f) => {
+    const p = `${dir}/${f}`;
+    return statSync(p).isDirectory() ? walkFiles(p) : [p];
+  });
+const sourceFiles = [...walkFiles(root('src')).filter((f) => /\.(js|jsx|ts|tsx)$/.test(f)), root('index.html'), root('README.md')];
+for (const file of sourceFiles) {
+  readFileSync(file, 'utf8').split(/\r?\n/).forEach((line, i) => {
+    if (RESULT.test(line.replace(/\\u2212/g, '')) && !/simulat/i.test(line)) {
+      err(`${file.replace(root(''), '')}:${i + 1}`, `prints a research result without "in simulation": ${line.trim().slice(0, 90)}`);
+    }
+  });
+}
 
 // ---- dist: did the build write the same files?
 let distNote = 'dist/ not found: skipped (run after `npm run build`)';

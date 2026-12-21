@@ -37,6 +37,9 @@ const trafficPicture = projectPicture(
   'Dashboard of the GNN Optimizer traffic-control system: live queue, speed, emissions and throughput tiles above a queue-length chart and a network speed-flow chart'
 );
 
+/** The research project's stack, shared by its case page and the AI Desk. */
+const trafficStack = ['PyTorch', 'SUMO', 'React', 'FastAPI', 'Redis'];
+
 /**
  * IMAGE AUDIT. Only a real screenshot of the project is printed as a screenshot. Anything else is either
  * labelled as a concept illustration or shown as the typographic plate. Checked by eye:
@@ -209,32 +212,42 @@ export const projects: Project[] = [
   },
   {
     id: 'traffic-research',
-    indexable: false,
+    indexable: true,
     title: 'Multi-Agent Urban Traffic Signal Optimization',
+    shortTitle: 'Multi-Agent Traffic Signal Control with Graph Neural Nets',
+    seo: {
+      description:
+        'Graph-neural-network traffic signal control with an uncertainty check and safe fallback: 79.7% lower weighted cost than fixed-time signals in simulation.',
+    },
     kicker: 'Special report · The AI Desk',
-    role: 'Final Year Researcher',
+    role: 'Final-year researcher (group project)',
     kind: 'academic',
     kindDetail: 'Final-year research, SLIIT',
     year: 'April 2026',
-    headline: 'AI That Cut Traffic Waiting Time by 81.8%',
+    headline: 'AI That Cut Traffic Waiting Time by 81.8% in Simulation',
+    deck: 'An AI that times traffic signals across a city network, and knows when not to trust itself.',
     summary:
-      'UQ-RecurrentHGAT pairs graph attention networks with multi-agent reinforcement learning (MAPPO) to adapt traffic signals across a whole city in real time.',
+      'A graph-neural-network controller that times traffic signals across a city network, with an uncertainty check and a safe fallback, tested in SUMO simulation.',
+    brief:
+      'Fixed-time traffic signals can\u2019t adapt to changing traffic across connected intersections. AI controllers can adapt, but during unusual events like a sudden accident they can be confidently wrong, which can produce unsafe signal timings.',
     built:
-      'UQ-RecurrentHGAT is a novel AI architecture fusing Heterogeneous Graph Attention Networks (HGAT) with Multi-Agent Proximal Policy Optimization (MAPPO) for real-time adaptive signal control across entire city networks.',
+      'A group final-year project: a traffic signal controller built on graph neural networks, with an uncertainty check that hands control to a deterministic fallback when it cannot be trusted.',
+    highlightsTitle: 'My part',
     highlights: [
-      'Physically-grounded heterogeneous graph of Lane and Intersection nodes, with static edge attributes for lane-capacity-aware decisions',
-      '2-hop residual HGAT with skip connections to prevent over-smoothing, plus a GRU temporal memory module',
-      'Bayesian epistemic uncertainty via vectorized Monte Carlo Dropout (K = 20 passes)',
-      'P50 inference latency of ~3.17 ms, validating edge-computing deployment viability',
-      'Against SUMO actuated baselines: 81.8% less average network waiting time, 62.2% less queue length, 79.7% lower total weighted cost',
+      'RecurrentHGAT (PyTorch): a 2-hop residual heterogeneous graph attention network over connected intersections, with a GRU for traffic changes over time',
+      'Uncertainty check with Monte-Carlo dropout: when uncertainty passes a calibrated threshold, control hands over to a deterministic fallback controller (safe-fail)',
+      'SUMO simulation data pipeline and feature extraction',
+      'Real-time monitoring dashboard: React, FastAPI, Redis, SUMO',
     ],
+    result:
+      'In SUMO simulation, 79.70% lower weighted cost than a fixed-time baseline, with lower average delay, shorter queues and less CO\u2082.',
     figures: [
-      { value: '\u221281.8%', label: 'Waiting time' },
-      { value: '\u221262.2%', label: 'Queue length' },
-      { value: '\u221279.7%', label: 'Weighted cost' },
+      { value: '\u221281.8%', label: 'Waiting time, in simulation' },
+      { value: '\u221262.2%', label: 'Queue length, in simulation' },
+      { value: '\u221279.7%', label: 'Weighted cost, in simulation' },
       { value: '~3.17ms', label: 'P50 inference' },
     ],
-    stack: ['Python', 'PyTorch', 'PyTorch Geometric', 'GNN', 'MAPPO', 'Flask', 'React', 'Redis', 'Docker', 'SUMO'],
+    stack: trafficStack,
     image: trafficPicture,
     placement: 'research',
   },
@@ -414,6 +427,7 @@ export const casePage = {
   nextLead: 'Next story:',
   boardLink: 'Back to the case board',
   hubLink: 'All case files',
+  barCta: 'Start a project',
   frontLink: 'Front page',
   contactLink: 'Contact',
   newTab: '(opens in a new tab)',
@@ -433,19 +447,19 @@ export const caseHub = {
 export const research: ResearchEntry = {
   id: 'traffic-research',
   org: 'SLIIT — AI Research',
-  role: 'Final Year Researcher',
+  role: 'Final-year researcher (group project)',
   kicker: 'Special report · The AI Desk',
-  headline: 'AI That Cut Traffic Waiting Time by 81.8%',
+  headline: 'AI That Cut Traffic Waiting Time by 81.8% in Simulation',
   summary:
-    'UQ-RecurrentHGAT combines heterogeneous graph attention networks with multi-agent reinforcement learning (MAPPO) to adapt traffic signals across a whole city network in real time, benchmarked against SUMO’s standard actuated signals.',
+    'A graph-neural-network controller that times traffic signals across a city network, with an uncertainty check and a safe fallback, tested in SUMO simulation.',
   stats: [
-    { value: '\u221281.8%', label: 'Waiting time' },
-    { value: '\u221262.2%', label: 'Queue length' },
+    { value: '\u221281.8%', label: 'Waiting time, in simulation' },
+    { value: '\u221262.2%', label: 'Queue length, in simulation' },
     { value: '~3.17ms', label: 'P50 inference' },
   ],
   clientAngle:
     'What it means for your product: forecasting, recommendations or automation, built by someone who has shipped a model that runs in milliseconds.',
-  stack: ['Python', 'PyTorch', 'PyTorch Geometric', 'MAPPO', 'Flask'],
+  stack: trafficStack,
   image: trafficPicture,
   stamp: 'Research',
   cta: { label: 'Read the full report \u2192' },
@@ -469,6 +483,8 @@ export const caseBoard = {
     },
   },
   actions: { live: 'Visit live site →', fullCase: 'Read the full case →', archiveCase: 'Read more →' },
+  /** The hub of case pages: phones only (above 768px it is in the front-page hero instead). */
+  allCases: { label: 'All case files \u2192', href: '/case/' },
   /** Small tag on a clipping whose picture is a concept illustration, not a screenshot. */
   illustrationTag: 'Illustration',
   resultLabel: 'Result',
@@ -563,7 +579,7 @@ export const services: Service[] = [
     id: 'ai',
     title: 'AI Features',
     description: 'Forecasting, recommendations and automation added to an existing product.',
-    receipt: '\u221281.8% wait time',
+    receipt: '\u221281.8% wait time, in simulation',
     inverted: true,
   },
 ];
