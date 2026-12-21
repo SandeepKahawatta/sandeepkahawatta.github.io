@@ -7,6 +7,9 @@
  *   - the canonical, the robots meta (noindex exactly when indexable is false), the JSON-LD (parses, has the
  *     CreativeWork and the BreadcrumbList), one <h1>
  *   - every image exists in public/ and has alt text
+ *   - the share image of every page (og:image, og:image:width/height/alt, twitter:card = summary_large_image, twitter:image):
+ *     an absolute URL of a real 1200x630 JPEG under 300 kB; the hub and every indexable case have their own
+ *     (public/images/og/<id>.jpg, made by `npm run og`), noindex cases and the home page use the site image
  *   - the sitemap lists the home page, the hub and the indexable cases, and nothing else
  *   - the hub lists the indexable cases and nothing else
  *   - every link to /case/... lands on a page that exists
@@ -21,9 +24,10 @@
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 import { loadAll } from './load-content.mjs';
 import {
-  DESC_MAX, DESC_MIN, HUB_PATH, SITE, TITLE_MAX, caseDescription, caseTitle, casePath, caseUrl, hubTitle, indexableCases, renderAll,
+  DESC_MAX, DESC_MIN, HUB_OG_ID, HUB_PATH, SITE, TITLE_MAX, caseDescription, caseTitle, casePath, caseUrl, hubTitle, indexableCases, renderAll,
 } from './case-page.mjs';
 
 const root = (rel) => fileURLToPath(new URL(`../${rel}`, import.meta.url));
@@ -141,6 +145,31 @@ const wantHub = new Set(indexableCases(projects).map((p) => casePath(p.id)));
 for (const l of wantHub) if (!hubLinks.has(l)) err('case/ (hub)', `does not list ${l}`);
 for (const l of hubLinks) if (!wantHub.has(l)) err('case/ (hub)', `lists ${l}, which is not indexable`);
 rows.unshift({ page: HUB_PATH, indexable: true, 'title length': hubRes.title.length, 'desc length': caseHub.description.length, words: hubRes.words, robots: '' });
+
+// ---- share images: every page names an absolute 1200x630 JPEG and says what it shows
+const OG_MAX_KB = 300;
+const ogPages = [
+  { label: 'case/ (hub)', html: hubHtml, own: HUB_OG_ID },
+  ...projects.map((p) => ({ label: `case/${p.id}`, html: files.get(`${casePath(p.id).slice(1)}index.html`), own: p.indexable ? p.id : null })),
+  { label: 'index.html', html: readFileSync(root('index.html'), 'utf8'), own: null },
+];
+for (const { label, html, own } of ogPages) {
+  const og = pick(html, /<meta property="og:image" content="([^"]*)"/);
+  const want = own ? `${SITE}/images/og/${own}.jpg` : `${SITE}/og-image.jpg`;
+  if (og !== want) err(label, `og:image is ${og}, expected ${want}`);
+  if (pick(html, /<meta name="twitter:image" content="([^"]*)"/) !== og) err(label, 'twitter:image differs from og:image');
+  if (pick(html, /<meta name="twitter:card" content="([^"]*)"/) !== 'summary_large_image') err(label, 'twitter:card is not summary_large_image');
+  if (pick(html, /<meta property="og:image:width"\s+content="([^"]*)"/) !== '1200') err(label, 'og:image:width is not 1200');
+  if (pick(html, /<meta property="og:image:height"\s+content="([^"]*)"/) !== '630') err(label, 'og:image:height is not 630');
+  if (!pick(html, /<meta property="og:image:alt"\s+content="([^"]+)"/)) err(label, 'og:image:alt missing');
+  if (!pick(html, /<meta name="twitter:image:alt"\s+content="([^"]+)"/)) err(label, 'twitter:image:alt missing');
+  if (!og?.startsWith(`${SITE}/`) || !publicFile(og.slice(SITE.length))) { err(label, `share image file not found in public/: ${og}`); continue; }
+  const file = root(`public${og.slice(SITE.length)}`);
+  const kb = statSync(file).size / 1000;
+  const meta = await sharp(file).metadata();
+  if (meta.format !== 'jpeg' || meta.width !== 1200 || meta.height !== 630) err(label, `${og} is ${meta.width}x${meta.height} ${meta.format}, expected 1200x630 jpeg`);
+  if (kb > OG_MAX_KB) err(label, `${og} is ${kb.toFixed(0)} kB (max ${OG_MAX_KB})`);
+}
 
 // ---- sitemap
 const sitemap = files.get('sitemap.xml');

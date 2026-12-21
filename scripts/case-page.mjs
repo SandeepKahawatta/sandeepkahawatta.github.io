@@ -24,7 +24,7 @@ export const DESC_MAX = 160;
 const SUFFIX = ` | ${OWNER}`;
 const PERSON_ID = `${SITE}/#person`;
 const GOATCOUNTER = 'https://sandeepkahawatta.goatcounter.com/count';
-/** The site-wide share picture (1200x630) until a case has its own in public/images/og/<id>.jpg (Step 13D). */
+/** The site-wide share picture (1200x630). Pages with their own public/images/og/<id>.jpg (npm run og) use that instead; the hub's is og/case.jpg. */
 const DEFAULT_OG = {
   url: `${SITE}/og-image.jpg`,
   alt: 'The Daily Dev front page: the masthead and the headline "Your app is still a draft: live, with real users."',
@@ -43,6 +43,8 @@ export const caseUrl = (id) => `${SITE}${casePath(id)}`;
 export const hubTitle = (hub) => withSuffix(hub.title);
 export const indexableCases = (projects) => projects.filter((p) => p.indexable);
 
+/** File name (no extension) of the hub's share image: public/images/og/case.jpg. */
+export const HUB_OG_ID = 'case';
 const hasOgFile = (id) => existsSync(new URL(`../public/images/og/${id}.jpg`, import.meta.url));
 
 // ---------------------------------------------------------------- small helpers
@@ -390,7 +392,7 @@ export function renderCasePage(p, data, { hasOg = hasOgFile } = {}) {
   const url = caseUrl(p.id);
   const description = caseDescription(p);
   const og = hasOg(p.id)
-    ? { url: `${SITE}/images/og/${p.id}.jpg`, alt: `${lead}: case study by ${OWNER}` }
+    ? { url: `${SITE}/images/og/${p.id}.jpg`, alt: `The Daily Dev: “${p.headline ?? lead}”. ${lead}, a case study by ${OWNER}.` }
     : null;
 
   // ---- head of the story
@@ -517,7 +519,7 @@ export function renderCasePage(p, data, { hasOg = hasOgFile } = {}) {
 
 // ---------------------------------------------------------------- the hub
 
-export function renderHubPage(data) {
+export function renderHubPage(data, { hasOg = hasOgFile } = {}) {
   const { projects, casePage: c, caseHub: h } = data;
   const cases = indexableCases(projects);
   const url = `${SITE}${HUB_PATH}`;
@@ -564,7 +566,9 @@ export function renderHubPage(data) {
     canonical: url,
     robots: '',
     ogType: 'website',
-    og: null,
+    og: hasOg(HUB_OG_ID)
+      ? { url: `${SITE}/images/og/${HUB_OG_ID}.jpg`, alt: `The Daily Dev, Special Supplement: ${h.heading}. The case studies by ${OWNER}, headline by headline.` }
+      : null,
     ld,
     crumbs: crumbItems(c, null),
     main,
@@ -586,7 +590,7 @@ export function renderSitemap(data, lastmod) {
 /** Every generated file: served path (no leading slash) -> contents. */
 export function renderAll(data, { lastmod = new Date().toISOString().slice(0, 10), hasOg } = {}) {
   const files = new Map();
-  files.set(`${HUB_PATH.slice(1)}index.html`, renderHubPage(data));
+  files.set(`${HUB_PATH.slice(1)}index.html`, renderHubPage(data, { hasOg }));
   for (const p of data.projects) files.set(`${casePath(p.id).slice(1)}index.html`, renderCasePage(p, data, { hasOg }));
   files.set('sitemap.xml', renderSitemap(data, lastmod));
   return files;
