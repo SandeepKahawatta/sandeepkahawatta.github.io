@@ -2,6 +2,7 @@ import { Clipping, Halftone, Plate } from './index';
 import RedString from './RedString';
 import { caseBoard, projects } from '../../content/edition-below';
 import { trackEvent, slugify } from '../../lib/analytics';
+import { casePathFor, isPlainClick } from '../../lib/caseRoute';
 
 const byId = (id) => projects.find((p) => p.id === id);
 const archive = projects.filter((p) => p.placement === 'archive');
@@ -39,18 +40,26 @@ const Visual = ({ project, strength, className, sizes }) =>
 
 const Stack = ({ items }) => <p className="ed-case__stack">{items.join(' \u00B7 ')}</p>;
 
-/** Opens the case article; a real <button>. Hands the button over so the article can unfold from its clipping. */
+/**
+ * Opens the case article. A real link to the case's own page (/case/<id>/): a plain click opens the popup (the article
+ * unfolds from its clipping, found by data-case-id) and pushes that address; Ctrl/Cmd/Shift/middle-click and "open in a
+ * new tab" load the standalone page.
+ */
 const CaseButton = ({ project, onOpen, label = caseBoard.actions.fullCase }) => (
-  <button
-    type="button"
+  <a
     className="ed-case__link"
+    href={casePathFor(project.id)}
     aria-haspopup="dialog"
     data-case-id={project.id}
-    onClick={(e) => onOpen(project, e.currentTarget)}
+    onClick={(e) => {
+      if (!isPlainClick(e)) return;
+      e.preventDefault();
+      onOpen(project);
+    }}
   >
     {label}
     <span className="sr-only"> about {project.title}</span>
-  </button>
+  </a>
 );
 
 const LiveLink = ({ project }) => (

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import './case-article.css';
 import Halftone from './edition/Halftone';
 import { caseArticle as t, letters, projectKindLabel } from '../content/edition-below';
-import { nextProject } from '../lib/caseRoute';
+import { isPlainClick, nextProject } from '../lib/caseRoute';
 import { slugify, trackEvent } from '../lib/analytics';
 
 /**
@@ -506,6 +506,7 @@ const CaseArticle = ({ project, closing, onRequestClose, onNext, onStart, onExit
                 className="ed-btn ed-btn--red ca__cta"
                 href={t.ctaHref}
                 onClick={(e) => {
+                  if (!isPlainClick(e)) return; // Ctrl/Cmd/Shift/middle-click: the link itself, /#contact in a new tab
                   e.preventDefault();
                   onStart();
                 }}

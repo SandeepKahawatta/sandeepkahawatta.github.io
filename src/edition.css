@@ -1423,7 +1423,7 @@ html.dark .ed-dark {
   text-transform: uppercase;
   color: var(--ed-ink);
 }
-button.ed-ai__cta {
+.ed-ai__cta {
   padding: 0;
   border: 0;
   background: none;
@@ -1435,10 +1435,10 @@ button.ed-ai__cta {
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
 }
-button.ed-ai__cta:hover {
+.ed-ai__cta:hover {
   color: var(--ed-red-text);
 }
-button.ed-ai__cta:focus-visible {
+.ed-ai__cta:focus-visible {
   outline: 3px solid var(--ed-yellow);
   outline-offset: 4px;
 }

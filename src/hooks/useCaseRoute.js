@@ -1,14 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { caseDataReady, caseIdFromHash, findProject, hashFor, loadCaseData, nextProject, stripHash } from '../lib/caseRoute';
+import {
+  caseDataReady, caseIdFromPath, casePathFor, findProject, leaveCaseUrl, legacyCaseId, loadCaseData, nextProject, stripHash,
+} from '../lib/caseRoute';
 import { slugify, trackCaseEvent, trackEvent } from '../lib/analytics';
 
 /**
- * The case article's route. `#case/<id>` is the source of truth:
- *  - opening a clipping pushes a history entry (Back closes the article);
- *  - loading or editing the URL to `#case/<id>` opens it (a "deep" entry: closing strips the hash instead of
- *    going back, so it never leaves the site);
- *  - an unknown id opens nothing, throws nothing and the hash is removed;
- *  - "Next story" swaps the entry (one Back still closes);
+ * The case article's route. The path `/case/<id>/` is the source of truth (the same address as the standalone page):
+ *  - a plain click on a clipping pushes `/case/<id>/` (Back closes the popup); close = history.back() when the popup
+ *    pushed that entry, so the history ends exactly where it began;
+ *  - Back / Forward onto a `/case/<id>/` entry opens it, onto any other entry closes it;
+ *  - a page that is itself loaded on `/case/<id>/` (not the case on GitHub Pages, which serves the standalone page
+ *    there) is a "deep" entry: closing swaps the address for `/` instead of going back, so it never leaves the site;
+ *  - an unknown id opens nothing, throws nothing and the address goes back to `/`;
+ *  - "Next story" swaps the entry (replaceState: one Back still closes);
+ *  - the red button leaves for `/#contact` (never `/case/<id>/#contact`);
+ *  - an old `#case/<id>` hash (typed into a page that is already open) is turned into the path, see `openLegacy`;
  *  - nothing here scrolls the page: the article restores the exact scroll position itself.
  *
  * @param {{ ready: boolean }} options  `ready`: the front page has mounted (deep links open after it)
@@ -36,7 +42,7 @@ export const useCaseRoute = ({ ready }) => {
       if (live.current.activeId) return;
       trackEvent(`project-open-${slugify(project.title)}`);
       trackCaseEvent('open_case', project.id);
-      window.history.pushState({ edCase: project.id }, '', hashFor(project.id));
+      window.history.pushState({ edCase: project.id }, '', casePathFor(project.id));
       show(project.id);
     },
     [show]
@@ -48,7 +54,7 @@ export const useCaseRoute = ({ ready }) => {
     if (state?.edCase && !state.deep) {
       window.history.back(); // popstate does the rest
     } else {
-      stripHash();
+      leaveCaseUrl();
       setClosing('fold');
     }
   }, []);
@@ -60,11 +66,11 @@ export const useCaseRoute = ({ ready }) => {
     if (!to) return;
     trackCaseEvent('click_next_story', from);
     trackCaseEvent('open_case', to.id);
-    window.history.replaceState({ ...window.history.state, edCase: to.id }, '', hashFor(to.id));
+    window.history.replaceState({ ...window.history.state, edCase: to.id }, '', casePathFor(to.id));
     setActiveId(to.id);
   }, []);
 
-  /** The red button: close, then land on #contact. */
+  /** The red button: close, then land on /#contact. */
   const start = useCallback(() => {
     if (!live.current.activeId || live.current.closing) return;
     trackEvent('click_start_project');
@@ -75,7 +81,7 @@ export const useCaseRoute = ({ ready }) => {
   const exited = useCallback(() => {
     const goContact = after.current === 'contact';
     after.current = null;
-    if (goContact) window.history.replaceState(null, '', '#contact');
+    if (goContact) window.history.replaceState(null, '', '/#contact'); // absolute: never /case/<id>/#contact
     setActiveId(null);
     setClosing(false);
     if (goContact) {
@@ -90,27 +96,27 @@ export const useCaseRoute = ({ ready }) => {
     }
   }, []);
 
-  // Back / Forward and a hand-edited hash: the hash decides. The projects are in a lazy chunk, so an id is looked up
-  // once that has loaded (at once, when it already has).
+  // Back / Forward: the path decides. The projects are in a lazy chunk, so an id is looked up once that has loaded
+  // (at once, when it already has).
   useEffect(() => {
     const apply = (id) => {
       const { activeId: current, closing: isClosing } = live.current;
       const project = findProject(id);
       if (!project) {
-        stripHash();
+        leaveCaseUrl();
         if (current && !isClosing) setClosing('fold');
         return;
       }
       if (project.id !== current) {
         if (!window.history.state?.edCase) {
-          window.history.replaceState({ edCase: project.id, deep: true }, '', hashFor(project.id));
+          window.history.replaceState({ edCase: project.id, deep: true }, '', casePathFor(project.id));
         }
         trackCaseEvent('open_case', project.id);
         show(project.id);
       }
     };
     const sync = () => {
-      const id = caseIdFromHash();
+      const id = caseIdFromPath();
       if (id === null) {
         const { activeId: current, closing: isClosing } = live.current;
         if (current && !isClosing) setClosing('fold');
@@ -120,21 +126,42 @@ export const useCaseRoute = ({ ready }) => {
       loadCaseData()
         .catch(() => {})
         .then(() => {
-          if (caseIdFromHash() === id) apply(id); // the hash may have moved on meanwhile
+          if (caseIdFromPath() === id) apply(id); // the address may have moved on meanwhile
         });
     };
     window.addEventListener('popstate', sync);
-    window.addEventListener('hashchange', sync);
-    return () => {
-      window.removeEventListener('popstate', sync);
-      window.removeEventListener('hashchange', sync);
-    };
+    return () => window.removeEventListener('popstate', sync);
   }, [show]);
 
-  // Page loaded on #case/<id>: open it once the front page is on screen (two frames after it mounted)
+  // An OLD `#case/<id>` link typed into a page that is already open (the script in index.html's head redirects the
+  // ones that start a page load): a known id becomes the popup at `/case/<id>/`, taking the place of the hash entry;
+  // an unknown one just loses its hash.
+  useEffect(() => {
+    const openLegacy = () => {
+      const id = legacyCaseId();
+      if (id === null) return;
+      const go = () => {
+        if (legacyCaseId() !== id) return; // the hash moved on meanwhile
+        const project = findProject(id);
+        if (!project) {
+          stripHash();
+          return;
+        }
+        window.history.replaceState({ edCase: project.id }, '', casePathFor(project.id));
+        trackCaseEvent('open_case', project.id);
+        show(project.id);
+      };
+      if (caseDataReady()) go();
+      else loadCaseData().catch(() => {}).then(go);
+    };
+    window.addEventListener('hashchange', openLegacy);
+    return () => window.removeEventListener('hashchange', openLegacy);
+  }, [show]);
+
+  // Page loaded on /case/<id>/: open it once the front page is on screen (two frames after it mounted)
   useEffect(() => {
     if (!ready) return undefined;
-    const id = caseIdFromHash();
+    const id = caseIdFromPath();
     if (id === null) return undefined;
     let first = 0;
     let second = 0;
@@ -145,10 +172,10 @@ export const useCaseRoute = ({ ready }) => {
         if (cancelled) return;
         const project = findProject(id);
         if (!project) {
-          stripHash();
+          leaveCaseUrl();
           return;
         }
-        window.history.replaceState({ edCase: project.id, deep: true }, '', hashFor(project.id));
+        window.history.replaceState({ edCase: project.id, deep: true }, '', casePathFor(project.id));
         first = window.requestAnimationFrame(() => {
           second = window.requestAnimationFrame(() => {
             trackCaseEvent('open_case', project.id);

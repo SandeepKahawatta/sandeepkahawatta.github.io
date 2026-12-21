@@ -75,7 +75,8 @@ const siteFontFaces = () =>
 /** Source Serif 4 is loaded late on the front page (lib/boot.js); on these pages it is the body face, so it is declared. */
 const BODY_FACES =
   `@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 200 900; font-display: swap; src: url("/fonts/source-serif-4.woff2") format("woff2"); }\n` +
-  `@font-face { font-family: "Source Serif 4"; font-style: italic; font-weight: 400; font-display: swap; src: url("/fonts/source-serif-4-italic-400.woff2") format("woff2"); }`;
+  `@font-face { font-family: "Source Serif 4"; font-style: italic; font-weight: 400; font-display: swap; src: url("/fonts/source-serif-4-italic-400.woff2") format("woff2"); }\n` +
+  `@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 200 900; font-display: swap; src: url("/fonts/source-serif-4-subscript.woff2") format("woff2"); unicode-range: U+2082; }`;
 
 const PRELOAD = ['playfair-display', 'source-serif-4', 'courier-prime-700', 'newsreader-masthead'];
 
@@ -266,6 +267,10 @@ function page({ title, description, canonical, robots, ogType, og, bodyClass = '
     try { localStorage.setItem('daily-dev-theme', dark ? 'dark' : 'light'); } catch (e) { /* not saved */ }
     window.edThemeLabels();
   };
+  // The front page opens a case as a popup and pushes /case/<id>/ as its address. If this page is a reload of that entry,
+  // Back can change the address (to /) while this document stays: reload then, so the address and the page agree.
+  var here = location.pathname;
+  addEventListener('popstate', function () { if (location.pathname !== here) location.reload(); });
 })();
 </script>
 <title>${esc(title)}</title>

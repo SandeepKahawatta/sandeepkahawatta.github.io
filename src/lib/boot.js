@@ -83,6 +83,8 @@ export const whenShellPainted = (capMs = 1000) =>
 const LATE_FONTS = [
   { family: 'Source Serif 4', file: 'source-serif-4-italic-400', descriptors: { style: 'italic', weight: '400' } },
   { family: 'Source Serif 4', file: 'source-serif-4', descriptors: { style: 'normal', weight: '200 900' } },
+  // The latin file has no subscript two (the "2" of CO2 in the research result): a 1 kB file with only U+2082
+  { family: 'Source Serif 4', file: 'source-serif-4-subscript', descriptors: { style: 'normal', weight: '200 900', unicodeRange: 'U+2082' } },
   { family: 'Special Elite', file: 'special-elite-400', descriptors: { style: 'normal', weight: '400' }, narrowOnly: true },
 ];
 

@@ -217,19 +217,19 @@ export const projects: Project[] = [
     shortTitle: 'Multi-Agent Traffic Signal Control with Graph Neural Nets',
     seo: {
       description:
-        'Graph-neural-network traffic signal control with an uncertainty check and safe fallback: 79.7% lower weighted cost than fixed-time signals in simulation.',
+        'Graph-neural-network traffic signals with an uncertainty check and safe fallback: 79.7% lower weighted cost than baseline signal controllers in simulation.',
     },
     kicker: 'Special report · The AI Desk',
     role: 'Final-year researcher (group project)',
     kind: 'academic',
     kindDetail: 'Final-year research, SLIIT',
     year: 'April 2026',
-    headline: 'AI That Cut Traffic Waiting Time by 81.8% in Simulation',
+    headline: 'AI That Cut Traffic Waiting Time by 81.8% vs Baseline Signal Controllers, in Simulation',
     deck: 'An AI that times traffic signals across a city network, and knows when not to trust itself.',
     summary:
       'A graph-neural-network controller that times traffic signals across a city network, with an uncertainty check and a safe fallback, tested in SUMO simulation.',
     brief:
-      'Fixed-time traffic signals can\u2019t adapt to changing traffic across connected intersections. AI controllers can adapt, but during unusual events like a sudden accident they can be confidently wrong, which can produce unsafe signal timings.',
+      'Traffic signals can\u2019t adapt to changing traffic across connected intersections. AI controllers can adapt, but during unusual events like a sudden accident they can be confidently wrong, which can produce unsafe signal timings.',
     built:
       'A group final-year project: a traffic signal controller built on graph neural networks, with an uncertainty check that hands control to a deterministic fallback when it cannot be trusted.',
     highlightsTitle: 'My part',
@@ -240,12 +240,12 @@ export const projects: Project[] = [
       'Real-time monitoring dashboard: React, FastAPI, Redis, SUMO',
     ],
     result:
-      'In SUMO simulation, 79.70% lower weighted cost than a fixed-time baseline, with lower average delay, shorter queues and less CO\u2082.',
+      'In SUMO simulation, 79.70% lower weighted cost than baseline signal controllers, with lower average delay, shorter queues and less CO\u2082.',
     figures: [
-      { value: '\u221281.8%', label: 'Waiting time, in simulation' },
-      { value: '\u221262.2%', label: 'Queue length, in simulation' },
-      { value: '\u221279.7%', label: 'Weighted cost, in simulation' },
-      { value: '~3.17ms', label: 'P50 inference' },
+      { value: '\u221281.8%', label: 'Waiting time vs baseline signal controllers, in simulation' },
+      { value: '\u221262.2%', label: 'Queue length vs baseline signal controllers, in simulation' },
+      { value: '\u221279.7%', label: 'Weighted cost vs baseline signal controllers, in simulation' },
+      { value: '~3.17ms', label: 'Inference time per decision (median)' },
     ],
     stack: trafficStack,
     image: trafficPicture,
@@ -401,7 +401,7 @@ export const caseArticle = {
   illustrationCaption: 'Concept illustration',
   ctaTitle: 'Want a story like this?',
   ctaButton: 'Start a project \u2192',
-  ctaHref: '#contact',
+  ctaHref: '/#contact', // absolute: the popup's address is /case/<id>/, where a bare #contact would point at the wrong page
   nextLead: 'Next story:',
   liveLabel: 'Live site',
   repoLabel: 'Repo',
@@ -449,13 +449,13 @@ export const research: ResearchEntry = {
   org: 'SLIIT — AI Research',
   role: 'Final-year researcher (group project)',
   kicker: 'Special report · The AI Desk',
-  headline: 'AI That Cut Traffic Waiting Time by 81.8% in Simulation',
+  headline: 'AI That Cut Traffic Waiting Time by 81.8% vs Baseline Signal Controllers, in Simulation',
   summary:
     'A graph-neural-network controller that times traffic signals across a city network, with an uncertainty check and a safe fallback, tested in SUMO simulation.',
   stats: [
-    { value: '\u221281.8%', label: 'Waiting time, in simulation' },
-    { value: '\u221262.2%', label: 'Queue length, in simulation' },
-    { value: '~3.17ms', label: 'P50 inference' },
+    { value: '\u221281.8%', label: 'Waiting time vs baseline signal controllers, in simulation' },
+    { value: '\u221262.2%', label: 'Queue length vs baseline signal controllers, in simulation' },
+    { value: '~3.17ms', label: 'Inference time per decision (median)' },
   ],
   clientAngle:
     'What it means for your product: forecasting, recommendations or automation, built by someone who has shipped a model that runs in milliseconds.',
@@ -579,7 +579,7 @@ export const services: Service[] = [
     id: 'ai',
     title: 'AI Features',
     description: 'Forecasting, recommendations and automation added to an existing product.',
-    receipt: '\u221281.8% wait time, in simulation',
+    receipt: '\u221281.8% wait time vs baseline signal controllers, in simulation',
     inverted: true,
   },
 ];

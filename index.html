@@ -3,6 +3,21 @@
 
 <head>
   <meta charset="UTF-8" />
+  <!-- Old case links (#case/<id>): a known id goes to that case's own page, /case/<id>/; an unknown one just loses its
+       hash. Runs before anything else (before paint, before React). The ids are filled in at build time from
+       src/content/edition-below.ts, so a new project needs nothing here. The app has the same rule for a hash that
+       changes while the page is open (hashchange, in src/hooks/useCaseRoute.js). -->
+  <script>
+    (function () {
+      var m = /^#case\/([^\/]*)\/*$/.exec(location.hash);
+      if (!m) return;
+      var id = '';
+      try { id = decodeURIComponent(m[1]); } catch (e) { /* malformed: unknown */ }
+      var known = {{CASE_IDS}};
+      if (known.indexOf(id) !== -1) location.replace('/case/' + encodeURIComponent(id) + '/');
+      else history.replaceState(null, '', location.pathname + location.search);
+    })();
+  </script>
   <!-- Apply the saved/system theme before first paint to avoid a light flash in dark mode. Also the
        Day / Night toggle of the static first paint, which works before React has loaded (the React
        toggle takes over on mount; both use the same storage key). -->

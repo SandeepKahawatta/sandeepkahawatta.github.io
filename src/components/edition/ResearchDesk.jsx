@@ -1,11 +1,11 @@
 import { Clipping, Halftone, Stamp } from './index';
 import { research } from '../../content/edition-below';
-import { findProject } from '../../lib/caseRoute';
+import { casePathFor, findProject, isPlainClick } from '../../lib/caseRoute';
 
 /**
  * Special report: The AI Desk (#research), a dark section.
- * All copy comes from content/edition.ts. The call-to-action opens the
- * `traffic-research` case article (a real <button>, no dead link).
+ * All copy comes from content/edition.ts. The call-to-action is a real link to the `traffic-research` case page: a plain
+ * click opens it as the popup, Ctrl/Cmd/Shift/middle-click load the standalone page.
  */
 const ResearchDesk = ({ onOpenProject }) => {
   const r = research;
@@ -44,15 +44,19 @@ const ResearchDesk = ({ onOpenProject }) => {
           <p className="ed-ai__stack">{r.stack.join(' \u00B7 ')}</p>
 
           {onOpenProject ? (
-            <button
-              type="button"
+            <a
               className="ed-ai__cta"
+              href={casePathFor(r.id)}
               aria-haspopup="dialog"
-              data-case-id="traffic-research"
-              onClick={() => onOpenProject(findProject(research.id))}
+              data-case-id={r.id}
+              onClick={(e) => {
+                if (!isPlainClick(e)) return;
+                e.preventDefault();
+                onOpenProject(findProject(r.id));
+              }}
             >
               {r.cta.label}
-            </button>
+            </a>
           ) : null}
         </div>
       </div>

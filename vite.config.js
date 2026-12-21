@@ -16,8 +16,10 @@ function editionShell() {
     name: 'edition-shell',
     async transformIndexHtml(html) {
       const content = await loadEdition()
+      // {{CASE_IDS}}: the ids of the projects, for the script in index.html that redirects the old #case/<id> links
+      const ids = JSON.stringify((await loadAll()).below.projects.map((p) => p.id))
       // {{CONTACT_EMAIL}} (the JSON-LD in index.html) is filled in from content/edition.ts, like the shell
-      return html.replace(placeholder, renderShell(content)).replaceAll('{{CONTACT_EMAIL}}', content.email)
+      return html.replace(placeholder, renderShell(content)).replaceAll('{{CONTACT_EMAIL}}', content.email).replaceAll('{{CASE_IDS}}', ids)
     },
   }
 }

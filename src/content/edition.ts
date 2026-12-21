@@ -297,7 +297,7 @@ export const tickerLabel = 'Breaking News';
 export const ticker: string[] = [
   'Elber e-commerce platform live in production',
   'Multi-role LMS ships with real-time chat & anti-fraud QR attendance',
-  'Research: AI signal control cuts waiting time by 81.8% in simulation',
+  'Research: AI signal control cuts waiting time by 81.8% vs baseline signal controllers, in simulation',
   ...(bookingMonth ? [`Now booking client projects for ${bookingMonth}`] : []),
 ];
 
@@ -327,7 +327,7 @@ export const frontPage: FrontPageContent = {
     },
     {
       label: 'AI in-house',
-      text: 'Final-year research at SLIIT that cut traffic waiting time by 81.8% in simulation.',
+      text: 'Final-year research at SLIIT that cut traffic waiting time by 81.8% vs baseline signal controllers, in simulation.',
     },
   ],
   continued: { label: 'Continued on C1: how a brief becomes a launch →', href: '#process' },
@@ -341,7 +341,7 @@ export const frontPage: FrontPageContent = {
     { value: '10+', label: 'Projects shipped' },
     { value: 'Live', label: 'Store, real orders', accent: true },
     { value: 'B2B', label: 'Enterprise client' },
-    { value: '81.8%', label: 'AI wait-time cut, in simulation' },
+    { value: '81.8%', label: 'AI wait-time cut vs baseline signal controllers, in simulation' },
   ],
   indexTitle: 'Inside this edition',
   index: [

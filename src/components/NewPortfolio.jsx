@@ -6,17 +6,18 @@ import FrontPage from './edition/FrontPage';
 import { useActiveSection } from '../hooks/useActiveSection';
 import { useTheme } from '../hooks/useTheme';
 import { useCaseRoute } from '../hooks/useCaseRoute';
-import { caseIdFromHash, findProject, loadCaseData, stripHash } from '../lib/caseRoute';
+import { caseIdFromPath, casePathFor, findProject, leaveCaseUrl, loadCaseData } from '../lib/caseRoute';
 import { lazySection, loadWithRetry } from '../lib/chunkLoad';
 import { restoreY } from '../lib/scrollMemory';
 import { loadLateFonts } from '../lib/boot';
 import { nav, masthead } from '../content/edition';
 
 // The case article is a lazy chunk: fetched on the first "Read" click, warmed up when the browser is idle a
-// few seconds after load, or fetched at once when the page is opened on a #case/<id> link (the import
-// starts here, while React is still mounting the front page). If it cannot load, a small card offers a retry.
+// few seconds after load, or fetched at once when the page is opened on a /case/<id>/ address (the import
+// starts here, while React is still mounting the front page). If it cannot load, the visitor is taken to the
+// standalone page of that case instead (see CaseArticleFailed).
 const articleChunk = lazySection(() => import('./CaseArticle'));
-if (typeof window !== 'undefined' && caseIdFromHash() !== null) {
+if (typeof window !== 'undefined' && caseIdFromPath() !== null) {
   articleChunk.preload();
   loadCaseData().catch(() => {}); // the projects (to find the id)
 }
@@ -96,6 +97,20 @@ const CaseArticleLoader = ({ article, route }) => {
   );
 };
 
+/**
+ * The article's chunk would not load (a blip that outlasted the retry, a stale deploy that could not reload).
+ * Every case has a standalone page that needs none of it, so go there. Offline there is nowhere to go: the card
+ * offers a retry (or to close) instead.
+ */
+const CaseArticleFailed = ({ id, retry, retries, onDismiss }) => {
+  const offline = typeof window !== 'undefined' && window.navigator.onLine === false;
+  useEffect(() => {
+    if (!offline) window.location.assign(casePathFor(id));
+  }, [id, offline]);
+  if (!offline) return null;
+  return <SectionError floating onRetry={retry} retries={retries} onDismiss={onDismiss} />;
+};
+
 const NewPortfolio = ({ profile }) => {
   // How many stages are mounted. A visitor who arrives mid-page (a #hash, a restored scroll position) gets them all
   // at once, as soon as the chunk is in, and is then taken to where they were going.
@@ -158,7 +173,7 @@ const NewPortfolio = ({ profile }) => {
         raf = window.requestAnimationFrame(go);
         return;
       }
-      if (arrival.hash && caseIdFromHash() === null) {
+      if (arrival.hash) {
         document.getElementById(decodeURIComponent(arrival.hash.slice(1)))?.scrollIntoView({ behavior: 'instant', block: 'start' });
       } else if (restoreY !== null) {
         window.scrollTo({ top: restoreY, behavior: 'instant' });
@@ -215,7 +230,7 @@ const NewPortfolio = ({ profile }) => {
   const activeSection = useActiveSection(SECTION_IDS, shown);
   const [theme, toggleTheme] = useTheme();
 
-  // #case/<id>: the article's route. A deep link opens once the page is all in (the article folds back into its clipping).
+  // /case/<id>/: the article's route. A page loaded on that address opens it once the page is all in (the article folds back into its clipping).
   const route = useCaseRoute({ ready: allMounted });
   const article = route.activeId ? findProject(route.activeId) : null;
   const [guardKey, setGuardKey] = useState(0);
@@ -264,12 +279,12 @@ const NewPortfolio = ({ profile }) => {
             onRetry={articleChunk.reset}
             render={() => <CaseArticleLoader article={article} route={route} />}
             fallback={({ retry, retries }) => (
-              <SectionError
-                floating
-                onRetry={retry}
+              <CaseArticleFailed
+                id={article.id}
+                retry={retry}
                 retries={retries}
                 onDismiss={() => {
-                  stripHash();
+                  leaveCaseUrl();
                   route.exited();
                   setGuardKey((k) => k + 1);
                 }}
