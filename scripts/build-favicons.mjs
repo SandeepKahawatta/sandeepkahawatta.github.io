@@ -1,6 +1,7 @@
 /**
  * Builds the raster icons from public/favicon.svg (the single source):
- *   public/favicon.ico          16x16 + 32x32 (PNG-encoded entries, supported by every current browser)
+ *   public/favicon.ico          16x16 + 32x32 + 48x48 (PNG-encoded entries, supported by every current browser)
+ *   public/favicon-48.png, favicon-96.png, favicon-192.png  square PNGs for Google results (multiples of 48)
  *   public/apple-touch-icon.png 180x180 (full bleed: iOS rounds the corners itself)
  * Run with `npm run favicons` after changing the SVG. The outputs are committed.
  */
@@ -16,7 +17,7 @@ const svg = fs.readFileSync(path.join(pub, 'favicon.svg'));
 const master = await sharp(svg, { density: 576 }).resize(512, 512).png().toBuffer();
 const png = (size) => sharp(master).resize(size, size, { kernel: 'lanczos3' }).png({ compressionLevel: 9 }).toBuffer();
 
-const sizes = [16, 32];
+const sizes = [16, 32, 48];
 const images = await Promise.all(sizes.map(png));
 
 const header = Buffer.alloc(6);
@@ -39,4 +40,5 @@ sizes.forEach((size, i) => {
 });
 fs.writeFileSync(path.join(pub, 'favicon.ico'), Buffer.concat([header, dir, ...images]));
 fs.writeFileSync(path.join(pub, 'apple-touch-icon.png'), await png(180));
-console.log('favicon.ico (16, 32) and apple-touch-icon.png (180) written to public/');
+for (const size of [48, 96, 192]) fs.writeFileSync(path.join(pub, `favicon-${size}.png`), await png(size));
+console.log('favicon.ico (16, 32, 48), favicon-48/96/192.png and apple-touch-icon.png (180) written to public/');
