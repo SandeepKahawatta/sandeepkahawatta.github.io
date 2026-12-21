@@ -17,6 +17,10 @@ installChunkReload()
 // A reload or Back/Forward puts the visitor back where they were (the sections below the fold mount later)
 installScrollMemory()
 
+// Real-user vitals (live domain only), loaded lazily once the page is idle: see lib/vitals.js
+// (not imported here: a few bytes of the first bundle, the rest in its own chunk)
+window.addEventListener('load', () => import('./lib/vitals').then((m) => m.startVitals()), { once: true })
+
 // Remember how far the static shell's entrance has got, so the real sheet can carry on from there
 captureBootSheet()
 

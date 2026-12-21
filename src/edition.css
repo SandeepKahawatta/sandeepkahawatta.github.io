@@ -2051,7 +2051,8 @@ html.dark .ed-ad--inverted {
   line-height: 1.45;
   color: var(--ed-ink);
 }
-.ed-xw__num { font-weight: 700; }
+/* 600, not 700: Source Serif 4 used to be declared 400-600, so 700 rendered as 600. Kept as it looked once the face was widened to 200-900 for the footer. */
+.ed-xw__num { font-weight: 600; }
 .ed-xw__toolbox {
   margin: 26px 0 0;
   padding-top: 18px;

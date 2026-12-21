@@ -2,7 +2,7 @@
    edition-critical plugin in vite.config.js, so text never waits on a stylesheet. Only the faces the first screen
    paints with are declared here: Playfair Display, Courier Prime 400/700, Caveat, the two small header subsets
    (masthead, ticker label), Special Elite on desktop (the "above the fold" note), and the metric-matched fallbacks.
-   Everything else (Source Serif 4, the full Newsreader, Special Elite on phones) is loaded after the first render
+   Everything else (Source Serif 4, Special Elite on phones) is loaded after the first render
    with the FontFace API, in one batch (loadLateFonts in lib/boot.js).
    The files are subset to the characters the site uses by `npm run fonts` (scripts/build-fonts.mjs), which also
    rewrites the two unicode-range lines below. Preloaded in index.html: the same set. */

@@ -19,7 +19,7 @@ Software Engineering graduate of SLIIT (2026) — full-stack developer with prod
 ## Tech stack
 
 - **React 19 + Vite 7** — SPA with fast dev/build tooling
-- **Tailwind CSS 4** — utility-first styling; the newspaper theme (Newsreader serif, halftone overlays, drop caps, dot leaders) lives in [src/index.css](src/index.css)
+- **Tailwind CSS 4** — utility-first styling; the newspaper theme (Source Serif 4 and Playfair Display type, a 7 kB Newsreader masthead subset, halftone overlays, drop caps, dot leaders) lives in [src/index.css](src/index.css)
 - **Framer Motion** — layout animations (headline promotion, modal transitions), with `MotionConfig reducedMotion="user"` respecting OS motion preferences
 - **lucide-react** — icons
 - **GitHub Actions** — every push to `main` builds with Vite and deploys `dist/` to GitHub Pages ([.github/workflows/deploy.yml](.github/workflows/deploy.yml))
