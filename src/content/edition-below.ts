@@ -733,10 +733,10 @@ export const contactSection = {
   /** One line for clients abroad, under the heading (the same words as under the front page's buttons). */
   remote: remoteLine,
   /**
-   * Which currencies invoices are issued in and how clients can pay. [PLACEHOLDER]: not supplied yet, so empty, and
-   * nothing is printed until it is filled in (never guess a currency or a payment method).
+   * What clients are told about invoices, printed under the remote line in the contact section. Left empty, nothing is
+   * printed (never guess a currency or a payment method).
    */
-  invoices: '',
+  invoices: 'Local and international clients welcome. Payment details on the invoice.',
   lettersLabel: 'Letters from clients',
   airmailLabel: 'Par avion \u00B7 By air mail',
   stampLabel: 'Postage stamp',
